@@ -14,7 +14,7 @@
 - [x] ml          - Machine learning (SVM, KNN, etc.)
 - [x] flann       - Nearest neighbor search
 - [x] photo       - Computational photography (denoise, HDR, etc.)
-- [ ] stitching   - Image stitching (panorama)
+- [x] stitching   - Image stitching (panorama)
 - [ ] dnn         - Deep neural networks
 - [ ] gapi        - Graph API
 

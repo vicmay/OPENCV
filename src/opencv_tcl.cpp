@@ -15,6 +15,7 @@ extern void RegisterObjdetectCommands(Tcl_Interp* interp);
 extern void RegisterMlCommands(Tcl_Interp* interp);
 extern void RegisterFlannCommands(Tcl_Interp* interp);
 extern void RegisterPhotoCommands(Tcl_Interp* interp);
+extern void RegisterStitchingCommands(Tcl_Interp* interp);
 
 extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) return TCL_ERROR;
@@ -33,6 +34,7 @@ extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     RegisterMlCommands(interp);
     RegisterFlannCommands(interp);
     RegisterPhotoCommands(interp);
+    RegisterStitchingCommands(interp);
     Tcl_PkgProvide(interp, "opencv", "0.1");
     return TCL_OK;
 }
