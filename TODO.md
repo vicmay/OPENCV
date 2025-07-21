@@ -9,7 +9,7 @@
 - [x] videoio     - Video/camera I/O (VideoCapture, VideoWriter)
 - [x] drawing     - Drawing functions (line, rectangle, putText, etc.)
 - [x] features2d  - Feature detection/matching (SIFT, ORB, etc.)
-- [ ] calib3d     - Camera calibration, 3D, stereo
+- [x] calib3d     - Camera calibration, 3D, stereo
 - [ ] objdetect   - Object detection (Haar, HOG, QR, etc.)
 - [ ] ml          - Machine learning (SVM, KNN, etc.)
 - [ ] flann       - Nearest neighbor search
