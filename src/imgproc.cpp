@@ -333,4 +333,9 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::HoughLines", HoughLines_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::matchTemplate", MatchTemplate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::connectedComponents", ConnectedComponents_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawContours", DrawContours_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::approxPolyDP", ApproxPolyDP_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::arcLength", ArcLength_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::boundingRect", BoundingRect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::HuMoments", HuMoments_Cmd, nullptr, nullptr);
 } 
