@@ -2,6 +2,7 @@
 #include <opencv2/opencv.hpp>
 #include "handles.h"
 #include <string>
+#include <unordered_map>
 
 using namespace opencv_tcl;
 
@@ -176,10 +177,52 @@ static int GetTrackbarPos_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj*
     return TCL_OK;
 }
 
-// opencv::setMouseCallback windowName callback
+// --- Mouse callback support ---
+static std::unordered_map<std::string, Tcl_Obj*> mouse_callbacks;
+
+static void tcl_mouse_callback(int event, int x, int y, int flags, void* userdata) {
+    auto* cbinfo = static_cast<std::pair<Tcl_Interp*, std::string>*>(userdata);
+    Tcl_Interp* interp = cbinfo->first;
+    const std::string& window = cbinfo->second;
+    auto it = mouse_callbacks.find(window);
+    if (it == mouse_callbacks.end() || !interp) return;
+    Tcl_Obj* callback = it->second;
+    if (!callback) return;
+    Tcl_IncrRefCount(callback);
+    Tcl_Obj* argv[6];
+    argv[0] = callback;
+    argv[1] = Tcl_NewIntObj(event);
+    argv[2] = Tcl_NewIntObj(x);
+    argv[3] = Tcl_NewIntObj(y);
+    argv[4] = Tcl_NewIntObj(flags);
+    argv[5] = Tcl_NewStringObj(window.c_str(), -1);
+    for (int i = 1; i <= 5; ++i) Tcl_IncrRefCount(argv[i]);
+    Tcl_EvalObjv(interp, 6, argv, TCL_EVAL_GLOBAL);
+    for (int i = 1; i <= 5; ++i) Tcl_DecrRefCount(argv[i]);
+    Tcl_DecrRefCount(callback);
+}
+
+// opencv::setMouseCallback windowName callbackProc
 static int SetMouseCallback_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    Tcl_SetResult(interp, (char*)"setMouseCallback: TCL callback support not yet implemented", TCL_STATIC);
-    return TCL_ERROR;
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName callbackProc");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    Tcl_Obj* callback = objv[2];
+    // Remove previous callback if any
+    auto it = mouse_callbacks.find(window);
+    if (it != mouse_callbacks.end()) {
+        Tcl_DecrRefCount(it->second);
+        mouse_callbacks.erase(it);
+    }
+    // Store new callback
+    Tcl_IncrRefCount(callback);
+    mouse_callbacks[window] = callback;
+    // Allocate userdata for callback
+    auto* cbinfo = new std::pair<Tcl_Interp*, std::string>(interp, window);
+    cv::setMouseCallback(window, tcl_mouse_callback, cbinfo);
+    return TCL_OK;
 }
 
 // opencv::selectROI windowName image_handle
