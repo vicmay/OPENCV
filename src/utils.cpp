@@ -91,3 +91,23 @@ Tcl_Obj* OpenCVUtils::CreateScalarList(Tcl_Interp* interp, const cv::Scalar& sca
     Tcl_ListObjAppendElement(interp, listObj, Tcl_NewDoubleObj(scalar[3]));
     return listObj;
 } 
+
+// --- OpenCVData management ---
+static const char* OPENCV_DATA_KEY = "OpenCVDataAssoc";
+
+OpenCVData* OpenCVUtils::GetOpenCVData(Tcl_Interp* interp) {
+    return static_cast<OpenCVData*>(Tcl_GetAssocData(interp, OPENCV_DATA_KEY, nullptr));
+}
+
+void OpenCVUtils::InitOpenCVData(Tcl_Interp* interp) {
+    if (!Tcl_GetAssocData(interp, OPENCV_DATA_KEY, nullptr)) {
+        auto* data = new OpenCVData();
+        Tcl_SetAssocData(interp, OPENCV_DATA_KEY, [](ClientData cdata, Tcl_Interp*) {
+            delete static_cast<OpenCVData*>(cdata);
+        }, data);
+    }
+}
+
+void OpenCVUtils::CleanupOpenCVData(Tcl_Interp* interp) {
+    Tcl_DeleteAssocData(interp, OPENCV_DATA_KEY);
+} 

@@ -3,6 +3,38 @@
 #include "handles.h"
 #include <vector>
 #include <string>
+#include "opencv_tcl.h"
+
+// Add stubs for missing _Cmd functions as regular C++ functions after includes:
+int Remap_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int Filter2D_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int SepFilter2D_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int BoxFilter_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int BilateralFilter_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int PyrUp_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int PyrDown_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int FindContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int Moments_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int HoughLines_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int MatchTemplate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ConnectedComponents_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ApproxPolyDP_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ArcLength_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int BoundingRect_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int HuMoments_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int MinEnclosingCircle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int FitEllipse_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int HoughCircles_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int FitLine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ConvexHull_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int HoughLinesP_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int PointPolygonTest_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ConnectedComponentsWithStats_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int FindNonZero_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int GrabCut_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int FloodFill_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int ConvexityDefects_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
 
 using namespace opencv_tcl;
 

@@ -37,5 +37,5 @@ TCL_CMD_IMPL(OpencvDetectMultiScale) {
 
 // Registration function for objdetect commands
 void RegisterObjdetectCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::detectMultiScale", OpencvDetectMultiScale, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::detectMultiScale", OpencvDetectMultiScale_Cmd, nullptr, nullptr);
 } 

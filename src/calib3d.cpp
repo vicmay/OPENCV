@@ -34,5 +34,5 @@ TCL_CMD_IMPL(OpencvFindChessboardCorners) {
 
 // Registration function for calib3d commands
 void RegisterCalib3dCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::findChessboardCorners", OpencvFindChessboardCorners, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::findChessboardCorners", OpencvFindChessboardCorners_Cmd, nullptr, nullptr);
 } 

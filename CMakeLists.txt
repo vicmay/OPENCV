@@ -24,6 +24,18 @@ set(SOURCES
     src/drawing.cpp
     src/feature_detection.cpp
     src/utils.cpp
+    src/ml.cpp
+    src/core.cpp
+    src/imgproc.cpp
+    src/imgcodecs.cpp
+    src/highgui.cpp
+    src/videoio.cpp
+    src/handles.cpp
+    src/calib3d.cpp
+    src/objdetect.cpp
+    src/flann.cpp
+    src/photo.cpp
+    src/stitching.cpp
 )
 
 # Create shared library

@@ -16,7 +16,8 @@ TCL_CMD_IMPL(OpencvFastNlMeansDenoising) {
         Tcl_SetResult(interp, (char*)"Invalid source matrix (must be single-channel)", TCL_STATIC);
         return TCL_ERROR;
     }
-    float h; if (Tcl_GetDoubleFromObj(interp, objv[2], &h) != TCL_OK) return TCL_ERROR;
+    double h_tmp; if (Tcl_GetDoubleFromObj(interp, objv[2], &h_tmp) != TCL_OK) return TCL_ERROR;
+    float h = static_cast<float>(h_tmp);
     int templateWindowSize = 7, searchWindowSize = 21;
     if (objc > 3) Tcl_GetIntFromObj(interp, objv[3], &templateWindowSize);
     if (objc > 4) Tcl_GetIntFromObj(interp, objv[4], &searchWindowSize);
@@ -37,9 +38,11 @@ TCL_CMD_IMPL(OpencvFastNlMeansDenoisingColored) {
         Tcl_SetResult(interp, (char*)"Invalid source matrix (must be 3-channel)", TCL_STATIC);
         return TCL_ERROR;
     }
-    float h, hColor;
-    if (Tcl_GetDoubleFromObj(interp, objv[2], &h) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[3], &hColor) != TCL_OK) return TCL_ERROR;
+    double h_tmp, hColor_tmp;
+    if (Tcl_GetDoubleFromObj(interp, objv[2], &h_tmp) != TCL_OK) return TCL_ERROR;
+    float h = static_cast<float>(h_tmp);
+    if (Tcl_GetDoubleFromObj(interp, objv[3], &hColor_tmp) != TCL_OK) return TCL_ERROR;
+    float hColor = static_cast<float>(hColor_tmp);
     int templateWindowSize = 7, searchWindowSize = 21;
     if (objc > 4) Tcl_GetIntFromObj(interp, objv[4], &templateWindowSize);
     if (objc > 5) Tcl_GetIntFromObj(interp, objv[5], &searchWindowSize);
@@ -70,10 +73,11 @@ TCL_CMD_IMPL(OpencvFastNlMeansDenoisingMulti) {
         srcImgs.push_back(img);
     }
     int imgToDenoiseIndex, temporalWindowSize;
-    float h;
+    double h_tmp;
     if (Tcl_GetIntFromObj(interp, objv[2], &imgToDenoiseIndex) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIntFromObj(interp, objv[3], &temporalWindowSize) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[4], &h) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, objv[4], &h_tmp) != TCL_OK) return TCL_ERROR;
+    float h = static_cast<float>(h_tmp);
     int templateWindowSize = 7, searchWindowSize = 21;
     if (objc > 5) Tcl_GetIntFromObj(interp, objv[5], &templateWindowSize);
     if (objc > 6) Tcl_GetIntFromObj(interp, objv[6], &searchWindowSize);
@@ -104,11 +108,13 @@ TCL_CMD_IMPL(OpencvFastNlMeansDenoisingColoredMulti) {
         srcImgs.push_back(img);
     }
     int imgToDenoiseIndex, temporalWindowSize;
-    float h, hColor;
+    double h_tmp, hColor_tmp;
     if (Tcl_GetIntFromObj(interp, objv[2], &imgToDenoiseIndex) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIntFromObj(interp, objv[3], &temporalWindowSize) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[4], &h) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[5], &hColor) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, objv[4], &h_tmp) != TCL_OK) return TCL_ERROR;
+    float h = static_cast<float>(h_tmp);
+    if (Tcl_GetDoubleFromObj(interp, objv[5], &hColor_tmp) != TCL_OK) return TCL_ERROR;
+    float hColor = static_cast<float>(hColor_tmp);
     int templateWindowSize = 7, searchWindowSize = 21;
     if (objc > 6) Tcl_GetIntFromObj(interp, objv[6], &templateWindowSize);
     if (objc > 7) Tcl_GetIntFromObj(interp, objv[7], &searchWindowSize);
@@ -192,10 +198,13 @@ TCL_CMD_IMPL(OpencvColorChange) {
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
     cv::Mat mask = MatWrapper::GetMatFromObj(interp, objv[2]);
-    float red_mul = 1.0f, green_mul = 1.0f, blue_mul = 1.0f;
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &red_mul);
-    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &green_mul);
-    if (objc > 5) Tcl_GetDoubleFromObj(interp, objv[5], &blue_mul);
+    double red_mul_tmp = 1.0, green_mul_tmp = 1.0, blue_mul_tmp = 1.0;
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &red_mul_tmp);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &green_mul_tmp);
+    if (objc > 5) Tcl_GetDoubleFromObj(interp, objv[5], &blue_mul_tmp);
+    float red_mul = static_cast<float>(red_mul_tmp);
+    float green_mul = static_cast<float>(green_mul_tmp);
+    float blue_mul = static_cast<float>(blue_mul_tmp);
     cv::Mat dst;
     cv::colorChange(src, mask, dst, red_mul, green_mul, blue_mul);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -210,9 +219,11 @@ TCL_CMD_IMPL(OpencvIlluminationChange) {
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
     cv::Mat mask = MatWrapper::GetMatFromObj(interp, objv[2]);
-    float alpha = 0.2f, beta = 0.4f;
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &alpha);
-    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &beta);
+    double alpha_tmp = 0.2, beta_tmp = 0.4;
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &alpha_tmp);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &beta_tmp);
+    float alpha = static_cast<float>(alpha_tmp);
+    float beta = static_cast<float>(beta_tmp);
     cv::Mat dst;
     cv::illuminationChange(src, mask, dst, alpha, beta);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -227,10 +238,12 @@ TCL_CMD_IMPL(OpencvTextureFlattening) {
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
     cv::Mat mask = MatWrapper::GetMatFromObj(interp, objv[2]);
-    float low_threshold = 30, high_threshold = 45;
+    double low_threshold_tmp = 30, high_threshold_tmp = 45;
     int kernel_size = 3;
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &low_threshold);
-    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &high_threshold);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &low_threshold_tmp);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &high_threshold_tmp);
+    float low_threshold = static_cast<float>(low_threshold_tmp);
+    float high_threshold = static_cast<float>(high_threshold_tmp);
     cv::Mat dst;
     cv::textureFlattening(src, mask, dst, low_threshold, high_threshold, kernel_size);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -244,10 +257,13 @@ TCL_CMD_IMPL(OpencvPencilSketch) {
         return TCL_ERROR;
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
-    float sigma_s = 60, sigma_r = 0.07f, shade_factor = 0.02f;
-    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s);
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r);
-    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &shade_factor);
+    double sigma_s_tmp = 60, sigma_r_tmp = 0.07, shade_factor_tmp = 0.02;
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s_tmp);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r_tmp);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &shade_factor_tmp);
+    float sigma_s = static_cast<float>(sigma_s_tmp);
+    float sigma_r = static_cast<float>(sigma_r_tmp);
+    float shade_factor = static_cast<float>(shade_factor_tmp);
     cv::Mat dst1, dst2;
     cv::pencilSketch(src, dst1, dst2, sigma_s, sigma_r, shade_factor);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
@@ -264,9 +280,11 @@ TCL_CMD_IMPL(OpencvStylization) {
         return TCL_ERROR;
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
-    float sigma_s = 60, sigma_r = 0.45f;
-    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s);
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r);
+    double sigma_s_tmp = 60, sigma_r_tmp = 0.45;
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s_tmp);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r_tmp);
+    float sigma_s = static_cast<float>(sigma_s_tmp);
+    float sigma_r = static_cast<float>(sigma_r_tmp);
     cv::Mat dst;
     cv::stylization(src, dst, sigma_s, sigma_r);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -296,9 +314,11 @@ TCL_CMD_IMPL(OpencvDetailEnhance) {
         return TCL_ERROR;
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
-    float sigma_s = 10, sigma_r = 0.15f;
-    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s);
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r);
+    double sigma_s_tmp = 10, sigma_r_tmp = 0.15;
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &sigma_s_tmp);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_r_tmp);
+    float sigma_s = static_cast<float>(sigma_s_tmp);
+    float sigma_r = static_cast<float>(sigma_r_tmp);
     cv::Mat dst;
     cv::detailEnhance(src, dst, sigma_s, sigma_r);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -313,10 +333,12 @@ TCL_CMD_IMPL(OpencvEdgePreservingFilter) {
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[1]);
     int flags = 1;
-    float sigma_s = 60, sigma_r = 0.4f;
+    double sigma_s_tmp = 60, sigma_r_tmp = 0.4;
     if (objc > 2) Tcl_GetIntFromObj(interp, objv[2], &flags);
-    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_s);
-    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &sigma_r);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &sigma_s_tmp);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &sigma_r_tmp);
+    float sigma_s = static_cast<float>(sigma_s_tmp);
+    float sigma_r = static_cast<float>(sigma_r_tmp);
     cv::Mat dst;
     cv::edgePreservingFilter(src, dst, flags, sigma_s, sigma_r);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
@@ -452,7 +474,7 @@ TCL_CMD_IMPL(OpencvDestroyMergeRobertson) {
 static std::unordered_map<std::string, cv::Ptr<cv::Tonemap>> tonemap_handles;
 static int tonemap_counter = 0;
 TCL_CMD_IMPL(OpencvCreateTonemap) {
-    float gamma = 1.0f;
+    double gamma = 1.0;
     if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
     std::string handle = "tonemap_" + std::to_string(++tonemap_counter);
     tonemap_handles[handle] = cv::createTonemap(gamma);
@@ -489,7 +511,7 @@ TCL_CMD_IMPL(OpencvDestroyTonemap) {
 static std::unordered_map<std::string, cv::Ptr<cv::TonemapDrago>> tonemapdrago_handles;
 static int tonemapdrago_counter = 0;
 TCL_CMD_IMPL(OpencvCreateTonemapDrago) {
-    float gamma = 1.0f, saturation = 1.0f, bias = 0.85f;
+    double gamma = 1.0, saturation = 1.0, bias = 0.85;
     if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
     if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &saturation);
     if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &bias);
@@ -528,7 +550,7 @@ TCL_CMD_IMPL(OpencvDestroyTonemapDrago) {
 static std::unordered_map<std::string, cv::Ptr<cv::TonemapMantiuk>> tonemapmantiuk_handles;
 static int tonemapmantiuk_counter = 0;
 TCL_CMD_IMPL(OpencvCreateTonemapMantiuk) {
-    float gamma = 1.0f, scale = 0.7f, saturation = 1.0f;
+    double gamma = 1.0, scale = 0.7, saturation = 1.0;
     if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
     if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &scale);
     if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &saturation);
@@ -567,7 +589,7 @@ TCL_CMD_IMPL(OpencvDestroyTonemapMantiuk) {
 static std::unordered_map<std::string, cv::Ptr<cv::TonemapReinhard>> tonemapreinhard_handles;
 static int tonemapreinhard_counter = 0;
 TCL_CMD_IMPL(OpencvCreateTonemapReinhard) {
-    float gamma = 1.0f, intensity = 0.0f, light_adapt = 1.0f, color_adapt = 0.0f;
+    double gamma = 1.0, intensity = 0.0, light_adapt = 1.0, color_adapt = 0.0;
     if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
     if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &intensity);
     if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &light_adapt);
@@ -771,50 +793,56 @@ TCL_CMD_IMPL(OpencvDestroyCalibrateRobertson) {
     return TCL_OK;
 }
 
+extern "C" {
+int OpencvCreateMergeMertens_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int OpencvMergeMertensProcess_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+int OpencvDestroyMergeMertens_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
+}
+
 void RegisterPhotoCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoising", OpencvFastNlMeansDenoising, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColored", OpencvFastNlMeansDenoisingColored, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingMulti", OpencvFastNlMeansDenoisingMulti, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColoredMulti", OpencvFastNlMeansDenoisingColoredMulti, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::denoise_TVL1", OpencvDenoiseTVL1, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::inpaint", OpencvInpaint, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::seamlessClone", OpencvSeamlessClone, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::colorChange", OpencvColorChange, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::illuminationChange", OpencvIlluminationChange, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::textureFlattening", OpencvTextureFlattening, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::pencilSketch", OpencvPencilSketch, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stylization", OpencvStylization, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::decolor", OpencvDecolor, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::detailEnhance", OpencvDetailEnhance, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::edgePreservingFilter", OpencvEdgePreservingFilter, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeMertens", OpencvCreateMergeMertens, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeMertensProcess", OpencvMergeMertensProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeMertens", OpencvDestroyMergeMertens, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeDebevec", OpencvCreateMergeDebevec, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeDebevecProcess", OpencvMergeDebevecProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeDebevec", OpencvDestroyMergeDebevec, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeRobertson", OpencvCreateMergeRobertson, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeRobertsonProcess", OpencvMergeRobertsonProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeRobertson", OpencvDestroyMergeRobertson, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemap", OpencvCreateTonemap, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapProcess", OpencvTonemapProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemap", OpencvDestroyTonemap, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapDrago", OpencvCreateTonemapDrago, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapDragoProcess", OpencvTonemapDragoProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapDrago", OpencvDestroyTonemapDrago, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapMantiuk", OpencvCreateTonemapMantiuk, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapMantiukProcess", OpencvTonemapMantiukProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapMantiuk", OpencvDestroyTonemapMantiuk, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapReinhard", OpencvCreateTonemapReinhard, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapReinhardProcess", OpencvTonemapReinhardProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapReinhard", OpencvDestroyTonemapReinhard, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createAlignMTB", OpencvCreateAlignMTB, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::alignMTBProcess", OpencvAlignMTBProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyAlignMTB", OpencvDestroyAlignMTB, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createCalibrateDebevec", OpencvCreateCalibrateDebevec, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::calibrateDebevecProcess", OpencvCalibrateDebevecProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateDebevec", OpencvDestroyCalibrateDebevec, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createCalibrateRobertson", OpencvCreateCalibrateRobertson, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::calibrateRobertsonProcess", OpencvCalibrateRobertsonProcess, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateRobertson", OpencvDestroyCalibrateRobertson, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoising", OpencvFastNlMeansDenoising_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColored", OpencvFastNlMeansDenoisingColored_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingMulti", OpencvFastNlMeansDenoisingMulti_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColoredMulti", OpencvFastNlMeansDenoisingColoredMulti_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::denoise_TVL1", OpencvDenoiseTVL1_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::inpaint", OpencvInpaint_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::seamlessClone", OpencvSeamlessClone_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::colorChange", OpencvColorChange_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::illuminationChange", OpencvIlluminationChange_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::textureFlattening", OpencvTextureFlattening_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::pencilSketch", OpencvPencilSketch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stylization", OpencvStylization_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::decolor", OpencvDecolor_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::detailEnhance", OpencvDetailEnhance_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::edgePreservingFilter", OpencvEdgePreservingFilter_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createMergeMertens", OpencvCreateMergeMertens_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mergeMertensProcess", OpencvMergeMertensProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyMergeMertens", OpencvDestroyMergeMertens_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createMergeDebevec", OpencvCreateMergeDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mergeDebevecProcess", OpencvMergeDebevecProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyMergeDebevec", OpencvDestroyMergeDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createMergeRobertson", OpencvCreateMergeRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mergeRobertsonProcess", OpencvMergeRobertsonProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyMergeRobertson", OpencvDestroyMergeRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemap", OpencvCreateTonemap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapProcess", OpencvTonemapProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemap", OpencvDestroyTonemap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapDrago", OpencvCreateTonemapDrago_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapDragoProcess", OpencvTonemapDragoProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapDrago", OpencvDestroyTonemapDrago_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapMantiuk", OpencvCreateTonemapMantiuk_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapMantiukProcess", OpencvTonemapMantiukProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapMantiuk", OpencvDestroyTonemapMantiuk_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapReinhard", OpencvCreateTonemapReinhard_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapReinhardProcess", OpencvTonemapReinhardProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapReinhard", OpencvDestroyTonemapReinhard_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createAlignMTB", OpencvCreateAlignMTB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::alignMTBProcess", OpencvAlignMTBProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyAlignMTB", OpencvDestroyAlignMTB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createCalibrateDebevec", OpencvCreateCalibrateDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calibrateDebevecProcess", OpencvCalibrateDebevecProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateDebevec", OpencvDestroyCalibrateDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createCalibrateRobertson", OpencvCreateCalibrateRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calibrateRobertsonProcess", OpencvCalibrateRobertsonProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateRobertson", OpencvDestroyCalibrateRobertson_Cmd, nullptr, nullptr);
 } 

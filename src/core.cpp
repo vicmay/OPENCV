@@ -3,6 +3,7 @@
 #include "handles.h"
 #include <vector>
 #include <string>
+#include "opencv_tcl.h"
 
 using namespace opencv_tcl;
 

@@ -43,6 +43,6 @@ TCL_CMD_IMPL(OpencvMlSVMTrainAuto) {
 
 // Registration function for ml commands
 void RegisterMlCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::mlSVMCreate", OpencvMlSVMCreate, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mlSVMTrainAuto", OpencvMlSVMTrainAuto, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mlSVMCreate", OpencvMlSVMCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mlSVMTrainAuto", OpencvMlSVMTrainAuto_Cmd, nullptr, nullptr);
 } 

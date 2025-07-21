@@ -39,5 +39,5 @@ TCL_CMD_IMPL(OpencvStitchImages) {
 
 // Registration function for stitching commands
 void RegisterStitchingCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::stitchImages", OpencvStitchImages, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitchImages", OpencvStitchImages_Cmd, nullptr, nullptr);
 } 

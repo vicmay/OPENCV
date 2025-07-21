@@ -71,6 +71,6 @@ TCL_CMD_IMPL(OpencvFlannKnnSearch) {
 
 // Registration function for flann commands
 void RegisterFlannCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::flannCreateIndex", OpencvFlannCreateIndex, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::flannKnnSearch", OpencvFlannKnnSearch, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannCreateIndex", OpencvFlannCreateIndex_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannKnnSearch", OpencvFlannKnnSearch_Cmd, nullptr, nullptr);
 } 
