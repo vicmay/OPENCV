@@ -36,6 +36,7 @@ set(SOURCES
     src/flann.cpp
     src/photo.cpp
     src/stitching.cpp
+    src/dnn.cpp
 )
 
 # Create shared library

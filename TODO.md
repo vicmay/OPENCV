@@ -15,7 +15,7 @@
 - [x] flann       - Nearest neighbor search
 - [x] photo       - Computational photography (denoise, HDR, etc.)
 - [x] stitching   - Image stitching (panorama)
-- [ ] dnn         - Deep neural networks
+- [x] dnn         - Deep neural networks
 - [ ] gapi        - Graph API
 
 ## Contrib/Extra Modules (optional)

@@ -293,20 +293,6 @@ TCL_CMD_IMPL(OpencvDnnSetInputShape) {
     it->second.setInputShape(lname, shape);
     return TCL_OK;
 }
-// opencv::dnnEnableWinograd net_handle enable
-TCL_CMD_IMPL(OpencvDnnEnableWinograd) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle enable");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
-    int enable;
-    if (Tcl_GetIntFromObj(interp, objv[2], &enable) != TCL_OK) return TCL_ERROR;
-    auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
-    it->second.enableWinograd(enable != 0);
-    return TCL_OK;
-}
 // opencv::dnnSetHalideScheduler net_handle scheduler
 TCL_CMD_IMPL(OpencvDnnSetHalideScheduler) {
     if (objc != 3) {
@@ -352,34 +338,29 @@ TCL_CMD_IMPL(OpencvDnnSetParam) {
     it->second.setParam(lname, pid, value);
     return TCL_OK;
 }
-// opencv::dnnGetFLOPS net_handle [inputShapes]
+// opencv::dnnGetFLOPS net_handle inputShapes
 TCL_CMD_IMPL(OpencvDnnGetFLOPS) {
-    if (objc != 2 && objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle ?inputShapes?");
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "net_handle inputShapes");
         return TCL_ERROR;
     }
     std::string handle = Tcl_GetString(objv[1]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
-    double flops = 0.0;
-    if (objc == 3) {
-        int len; Tcl_Obj** slist;
-        if (Tcl_ListObjGetElements(interp, objv[2], &len, &slist) != TCL_OK) return TCL_ERROR;
-        std::vector<std::vector<int>> shapes;
-        for (int i=0; i<len; ++i) {
-            int slen; Tcl_Obj** shapeList;
-            if (Tcl_ListObjGetElements(interp, slist[i], &slen, &shapeList) != TCL_OK) return TCL_ERROR;
-            std::vector<int> shape;
-            for (int j=0; j<slen; ++j) {
-                int v; if (Tcl_GetIntFromObj(interp, shapeList[j], &v) != TCL_OK) return TCL_ERROR;
-                shape.push_back(v);
-            }
-            shapes.push_back(shape);
+    int len; Tcl_Obj** slist;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len, &slist) != TCL_OK) return TCL_ERROR;
+    std::vector<std::vector<int>> shapes;
+    for (int i=0; i<len; ++i) {
+        int slen; Tcl_Obj** shapeList;
+        if (Tcl_ListObjGetElements(interp, slist[i], &slen, &shapeList) != TCL_OK) return TCL_ERROR;
+        std::vector<int> shape;
+        for (int j=0; j<slen; ++j) {
+            int v; if (Tcl_GetIntFromObj(interp, shapeList[j], &v) != TCL_OK) return TCL_ERROR;
+            shape.push_back(v);
         }
-        flops = it->second.getFLOPS(shapes);
-    } else {
-        flops = it->second.getFLOPS();
+        shapes.push_back(shape);
     }
+    double flops = it->second.getFLOPS(shapes);
     Tcl_SetObjResult(interp, Tcl_NewDoubleObj(flops));
     return TCL_OK;
 }
@@ -393,19 +374,6 @@ TCL_CMD_IMPL(OpencvDnnNetEmpty) {
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(it->second.empty()));
-    return TCL_OK;
-}
-// opencv::dnnNetSave net_handle filename
-TCL_CMD_IMPL(OpencvDnnNetSave) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle filename");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
-    std::string filename = Tcl_GetString(objv[2]);
-    auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
-    it->second.save(filename);
     return TCL_OK;
 }
 // opencv::dnnNetDump net_handle
@@ -422,7 +390,7 @@ TCL_CMD_IMPL(OpencvDnnNetDump) {
     return TCL_OK;
 }
 
-extern "C" void RegisterDnnCommands(Tcl_Interp* interp) {
+extern "C" DLLEXPORT void RegisterDnnCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::dnnReadNet", OpencvDnnReadNet_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnSetInput", OpencvDnnSetInput_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnForward", OpencvDnnForward_Cmd, nullptr, nullptr);
@@ -439,12 +407,10 @@ extern "C" void RegisterDnnCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::dnnGetLayer", OpencvDnnGetLayer_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnGetPerfProfile", OpencvDnnGetPerfProfile_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnSetInputShape", OpencvDnnSetInputShape_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnEnableWinograd", OpencvDnnEnableWinograd_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnSetHalideScheduler", OpencvDnnSetHalideScheduler_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnGetParam", OpencvDnnGetParam_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnSetParam", OpencvDnnSetParam_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnGetFLOPS", OpencvDnnGetFLOPS_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnNetEmpty", OpencvDnnNetEmpty_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnNetSave", OpencvDnnNetSave_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnNetDump", OpencvDnnNetDump_Cmd, nullptr, nullptr);
 } 
