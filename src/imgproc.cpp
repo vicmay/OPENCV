@@ -328,4 +328,9 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::bilateralFilter", BilateralFilter_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::pyrUp", PyrUp_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::pyrDown", PyrDown_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::findContours", FindContours_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::moments", Moments_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::HoughLines", HoughLines_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::matchTemplate", MatchTemplate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::connectedComponents", ConnectedComponents_Cmd, nullptr, nullptr);
 } 
