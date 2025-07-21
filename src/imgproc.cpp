@@ -321,4 +321,11 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::getAffineTransform", GetAffineTransform_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::getPerspectiveTransform", GetPerspectiveTransform_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::getRotationMatrix2D", GetRotationMatrix2D_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::remap", Remap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::filter2D", Filter2D_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::sepFilter2D", SepFilter2D_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::boxFilter", BoxFilter_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bilateralFilter", BilateralFilter_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::pyrUp", PyrUp_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::pyrDown", PyrDown_Cmd, nullptr, nullptr);
 } 
