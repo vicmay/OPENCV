@@ -174,6 +174,159 @@ static int ArrowedLine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
     cv::arrowedLine(*mat, pt1, pt2, color, thickness);
     return TCL_OK;
 }
+// opencv::fillConvexPoly mat_handle points color
+static int FillConvexPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle points color");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    int len; Tcl_Obj** plist;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len, &plist) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::Point> pts;
+    for (int i=0; i<len; ++i) pts.push_back(parse_point(interp, plist[i]));
+    cv::Scalar color = parse_scalar(interp, objv[3]);
+    cv::fillConvexPoly(*mat, pts, color);
+    return TCL_OK;
+}
+
+// opencv::drawContours mat_handle contours contourIdx color [thickness]
+static int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 5 && objc != 6) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle contours contourIdx color ?thickness?");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    int len; Tcl_Obj** clist;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len, &clist) != TCL_OK) return TCL_ERROR;
+    std::vector<std::vector<cv::Point>> contours;
+    for (int i=0; i<len; ++i) {
+        int plen; Tcl_Obj** plist;
+        if (Tcl_ListObjGetElements(interp, clist[i], &plen, &plist) != TCL_OK) continue;
+        std::vector<cv::Point> pts;
+        for (int j=0; j<plen; ++j) pts.push_back(parse_point(interp, plist[j]));
+        contours.push_back(pts);
+    }
+    int contourIdx; Tcl_GetIntFromObj(interp, objv[3], &contourIdx);
+    cv::Scalar color = parse_scalar(interp, objv[4]);
+    int thickness = 1;
+    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    cv::drawContours(*mat, contours, contourIdx, color, thickness);
+    return TCL_OK;
+}
+
+// opencv::drawChessboardCorners mat_handle patternSize corners patternWasFound
+static int DrawChessboardCorners_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle patternSize corners patternWasFound");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    cv::Size patternSize = parse_point(interp, objv[2]);
+    int len; Tcl_Obj** plist;
+    if (Tcl_ListObjGetElements(interp, objv[3], &len, &plist) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::Point2f> corners;
+    for (int i=0; i<len; ++i) {
+        int plen; Tcl_Obj** ptlist;
+        if (Tcl_ListObjGetElements(interp, plist[i], &plen, &ptlist) != TCL_OK || plen != 2) continue;
+        double x, y; Tcl_GetDoubleFromObj(interp, ptlist[0], &x); Tcl_GetDoubleFromObj(interp, ptlist[1], &y);
+        corners.emplace_back(x, y);
+    }
+    int patternWasFound; Tcl_GetIntFromObj(interp, objv[4], &patternWasFound);
+    cv::drawChessboardCorners(*mat, patternSize, corners, patternWasFound);
+    return TCL_OK;
+}
+
+// opencv::drawKeypoints mat_handle keypoints out_mat_handle color [flags]
+static int DrawKeypoints_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 5 && objc != 6) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle keypoints out_mat_handle color ?flags?");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    int len; Tcl_Obj** klist;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len, &klist) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::KeyPoint> keypoints;
+    for (int i=0; i<len; ++i) {
+        int plen; Tcl_Obj** ptlist;
+        if (Tcl_ListObjGetElements(interp, klist[i], &plen, &ptlist) != TCL_OK || plen < 2) continue;
+        double dx, dy, dsize = 1.0, dangle = -1.0, dresponse = 0.0; int octave = 0, class_id = -1;
+        Tcl_GetDoubleFromObj(interp, ptlist[0], &dx);
+        Tcl_GetDoubleFromObj(interp, ptlist[1], &dy);
+        if (plen > 2) Tcl_GetDoubleFromObj(interp, ptlist[2], &dsize);
+        if (plen > 3) Tcl_GetDoubleFromObj(interp, ptlist[3], &dangle);
+        if (plen > 4) Tcl_GetDoubleFromObj(interp, ptlist[4], &dresponse);
+        if (plen > 5) Tcl_GetIntFromObj(interp, ptlist[5], &octave);
+        if (plen > 6) Tcl_GetIntFromObj(interp, ptlist[6], &class_id);
+        keypoints.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
+    }
+    auto out_mat = get_mat(Tcl_GetString(objv[3]));
+    cv::Scalar color = parse_scalar(interp, objv[4]);
+    int flags = 0;
+    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &flags);
+    cv::drawKeypoints(*mat, keypoints, *out_mat, color, static_cast<cv::DrawMatchesFlags>(flags));
+    return TCL_OK;
+}
+
+// opencv::drawMatches img1_handle keypoints1 img2_handle keypoints2 matches out_mat_handle color [flags]
+static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 8 && objc != 9) {
+        Tcl_WrongNumArgs(interp, 1, objv, "img1_handle keypoints1 img2_handle keypoints2 matches out_mat_handle color ?flags?");
+        return TCL_ERROR;
+    }
+    auto img1 = get_mat(Tcl_GetString(objv[1]));
+    int len1; Tcl_Obj** klist1;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len1, &klist1) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::KeyPoint> keypoints1;
+    for (int i=0; i<len1; ++i) {
+        int plen; Tcl_Obj** ptlist;
+        if (Tcl_ListObjGetElements(interp, klist1[i], &plen, &ptlist) != TCL_OK || plen < 2) continue;
+        double dx, dy, dsize = 1.0, dangle = -1.0, dresponse = 0.0; int octave = 0, class_id = -1;
+        Tcl_GetDoubleFromObj(interp, ptlist[0], &dx);
+        Tcl_GetDoubleFromObj(interp, ptlist[1], &dy);
+        if (plen > 2) Tcl_GetDoubleFromObj(interp, ptlist[2], &dsize);
+        if (plen > 3) Tcl_GetDoubleFromObj(interp, ptlist[3], &dangle);
+        if (plen > 4) Tcl_GetDoubleFromObj(interp, ptlist[4], &dresponse);
+        if (plen > 5) Tcl_GetIntFromObj(interp, ptlist[5], &octave);
+        if (plen > 6) Tcl_GetIntFromObj(interp, ptlist[6], &class_id);
+        keypoints1.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
+    }
+    auto img2 = get_mat(Tcl_GetString(objv[3]));
+    int len2; Tcl_Obj** klist2;
+    if (Tcl_ListObjGetElements(interp, objv[4], &len2, &klist2) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::KeyPoint> keypoints2;
+    for (int i=0; i<len2; ++i) {
+        int plen; Tcl_Obj** ptlist;
+        if (Tcl_ListObjGetElements(interp, klist2[i], &plen, &ptlist) != TCL_OK || plen < 2) continue;
+        double dx, dy, dsize = 1.0, dangle = -1.0, dresponse = 0.0; int octave = 0, class_id = -1;
+        Tcl_GetDoubleFromObj(interp, ptlist[0], &dx);
+        Tcl_GetDoubleFromObj(interp, ptlist[1], &dy);
+        if (plen > 2) Tcl_GetDoubleFromObj(interp, ptlist[2], &dsize);
+        if (plen > 3) Tcl_GetDoubleFromObj(interp, ptlist[3], &dangle);
+        if (plen > 4) Tcl_GetDoubleFromObj(interp, ptlist[4], &dresponse);
+        if (plen > 5) Tcl_GetIntFromObj(interp, ptlist[5], &octave);
+        if (plen > 6) Tcl_GetIntFromObj(interp, ptlist[6], &class_id);
+        keypoints2.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
+    }
+    int mlen; Tcl_Obj** mlist;
+    if (Tcl_ListObjGetElements(interp, objv[5], &mlen, &mlist) != TCL_OK) return TCL_ERROR;
+    std::vector<cv::DMatch> matches;
+    for (int i=0; i<mlen; ++i) {
+        int plen; Tcl_Obj** elist;
+        if (Tcl_ListObjGetElements(interp, mlist[i], &plen, &elist) != TCL_OK || plen < 2) continue;
+        int queryIdx, trainIdx; double ddistance = 0.0;
+        Tcl_GetIntFromObj(interp, elist[0], &queryIdx);
+        Tcl_GetIntFromObj(interp, elist[1], &trainIdx);
+        if (plen > 2) Tcl_GetDoubleFromObj(interp, elist[2], &ddistance);
+        matches.emplace_back(queryIdx, trainIdx, (float)ddistance);
+    }
+    auto out_mat = get_mat(Tcl_GetString(objv[6]));
+    cv::Scalar color = parse_scalar(interp, objv[7]);
+    int flags = 2;
+    if (objc == 9) Tcl_GetIntFromObj(interp, objv[8], &flags);
+    cv::drawMatches(*img1, keypoints1, *img2, keypoints2, matches, *out_mat, color, color, std::vector<char>(), static_cast<cv::DrawMatchesFlags>(flags));
+    return TCL_OK;
+}
 // Registration
 void RegisterDrawingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::line", Line_Cmd, nullptr, nullptr);
@@ -185,4 +338,9 @@ void RegisterDrawingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::fillPoly", FillPoly_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::drawMarker", DrawMarker_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::arrowedLine", ArrowedLine_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fillConvexPoly", FillConvexPoly_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawContours", DrawContours_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawChessboardCorners", DrawChessboardCorners_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawKeypoints", DrawKeypoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawMatches", DrawMatches_Cmd, nullptr, nullptr);
 } 
