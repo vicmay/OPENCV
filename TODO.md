@@ -1,5 +1,7 @@
 # OpenCV TCL Binding TODO
 
+**All bindings must use camelCase and named/non-positional parameters.**
+
 ## Core OpenCV Modules
 
 - [x] core        - Matrix ops, math, basic ops
@@ -20,8 +22,8 @@
 
 ## Contrib/Extra Modules (optional)
 - [ ] xfeatures2d     - Extra 2D features (SURF, etc.)
-- [x] ximgproc        - Extra image processing
-- [ ] xphoto          - Extra computational photography
+- [x] ximgproc        - Extra image processing (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
+- [x] xphoto (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [ ] face            - Face recognition/analysis
 - [ ] text            - Text detection/OCR
 - [ ] tracking        - Advanced tracking

@@ -38,6 +38,7 @@ set(SOURCES
     src/stitching.cpp
     src/dnn.cpp
     src/ximgproc.cpp
+    src/xphoto.cpp
 )
 
 # Create shared library
