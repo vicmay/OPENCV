@@ -11,7 +11,7 @@
 - [x] features2d  - Feature detection/matching (SIFT, ORB, etc.)
 - [x] calib3d     - Camera calibration, 3D, stereo
 - [x] objdetect   - Object detection (Haar, HOG, QR, etc.)
-- [ ] ml          - Machine learning (SVM, KNN, etc.)
+- [x] ml          - Machine learning (SVM, KNN, etc.)
 - [ ] flann       - Nearest neighbor search
 - [ ] photo       - Computational photography (denoise, HDR, etc.)
 - [ ] stitching   - Image stitching (panorama)
