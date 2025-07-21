@@ -321,6 +321,115 @@ static int CopyTo_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const o
     return TCL_OK;
 }
 
+// Scalar add: opencv::addScalar mat_handle scalar_list
+static int AddScalar_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle scalar_list");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    if (!src) return TCL_ERROR;
+    cv::Scalar s = OpenCVUtils::GetScalarFromList(interp, objv[2]);
+    auto mat = std::make_shared<cv::Mat>();
+    cv::add(*src, s, *mat);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// Scalar multiply: opencv::multiplyScalar mat_handle scalar
+static int MultiplyScalar_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle scalar");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    if (!src) return TCL_ERROR;
+    double s;
+    if (Tcl_GetDoubleFromObj(interp, objv[2], &s) != TCL_OK) return TCL_ERROR;
+    auto mat = std::make_shared<cv::Mat>();
+    cv::multiply(*src, s, *mat);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// Dot product: opencv::dot mat1 mat2
+static int Dot_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat1 mat2");
+        return TCL_ERROR;
+    }
+    auto m1 = get_mat(Tcl_GetString(objv[1]));
+    auto m2 = get_mat(Tcl_GetString(objv[2]));
+    if (!m1 || !m2) return TCL_ERROR;
+    double result = m1->dot(*m2);
+    Tcl_SetObjResult(interp, Tcl_NewDoubleObj(result));
+    return TCL_OK;
+}
+// Norm: opencv::norm mat_handle
+static int Norm_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    double result = cv::norm(*m);
+    Tcl_SetObjResult(interp, Tcl_NewDoubleObj(result));
+    return TCL_OK;
+}
+// Sum: opencv::sum mat_handle
+static int Sum_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    cv::Scalar s = cv::sum(*m);
+    Tcl_SetObjResult(interp, OpenCVUtils::CreateScalarList(interp, s));
+    return TCL_OK;
+}
+// Mean: opencv::mean mat_handle
+static int Mean_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    cv::Scalar s = cv::mean(*m);
+    Tcl_SetObjResult(interp, OpenCVUtils::CreateScalarList(interp, s));
+    return TCL_OK;
+}
+// MeanStdDev: opencv::meanStdDev mat_handle
+static int MeanStdDev_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    cv::Scalar mean, stddev;
+    cv::meanStdDev(*m, mean, stddev);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, OpenCVUtils::CreateScalarList(interp, mean));
+    Tcl_ListObjAppendElement(interp, result, OpenCVUtils::CreateScalarList(interp, stddev));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// CountNonZero: opencv::countNonZero mat_handle
+static int CountNonZero_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    int count = cv::countNonZero(*m);
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(count));
+    return TCL_OK;
+}
+
 // Registration
 void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::matCreate", MatCreate_Cmd, nullptr, nullptr);
@@ -342,4 +451,12 @@ void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::transpose", Transpose_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::flip", Flip_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::copyTo", CopyTo_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::addScalar", AddScalar_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::multiplyScalar", MultiplyScalar_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dot", Dot_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::norm", Norm_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::sum", Sum_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mean", Mean_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::meanStdDev", MeanStdDev_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::countNonZero", CountNonZero_Cmd, nullptr, nullptr);
 } 
