@@ -92,6 +92,139 @@ static int SetWindowTitle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj*
     return TCL_OK;
 }
 
+// opencv::namedWindow windowName [flags]
+static int NamedWindow_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2 && objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName ?flags?");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    int flags = cv::WINDOW_AUTOSIZE;
+    if (objc == 3) Tcl_GetIntFromObj(interp, objv[2], &flags);
+    cv::namedWindow(window, flags);
+    return TCL_OK;
+}
+
+// opencv::setWindowProperty windowName prop value
+static int SetWindowProperty_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName prop value");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    int prop, value;
+    if (Tcl_GetIntFromObj(interp, objv[2], &prop) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[3], &value) != TCL_OK) return TCL_ERROR;
+    cv::setWindowProperty(window, prop, value);
+    return TCL_OK;
+}
+
+// opencv::getWindowProperty windowName prop
+static int GetWindowProperty_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName prop");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    int prop;
+    if (Tcl_GetIntFromObj(interp, objv[2], &prop) != TCL_OK) return TCL_ERROR;
+    double val = cv::getWindowProperty(window, prop);
+    Tcl_SetObjResult(interp, Tcl_NewDoubleObj(val));
+    return TCL_OK;
+}
+
+// opencv::createTrackbar trackbarName windowName value max
+static int CreateTrackbar_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "trackbarName windowName value max");
+        return TCL_ERROR;
+    }
+    const char* trackbar = Tcl_GetString(objv[1]);
+    const char* window = Tcl_GetString(objv[2]);
+    int value, maxval;
+    if (Tcl_GetIntFromObj(interp, objv[3], &value) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[4], &maxval) != TCL_OK) return TCL_ERROR;
+    // No callback for now; just use nullptr
+    cv::createTrackbar(trackbar, window, &value, maxval, nullptr);
+    return TCL_OK;
+}
+
+// opencv::setTrackbarPos trackbarName windowName value
+static int SetTrackbarPos_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "trackbarName windowName value");
+        return TCL_ERROR;
+    }
+    const char* trackbar = Tcl_GetString(objv[1]);
+    const char* window = Tcl_GetString(objv[2]);
+    int value;
+    if (Tcl_GetIntFromObj(interp, objv[3], &value) != TCL_OK) return TCL_ERROR;
+    cv::setTrackbarPos(trackbar, window, value);
+    return TCL_OK;
+}
+
+// opencv::getTrackbarPos trackbarName windowName
+static int GetTrackbarPos_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "trackbarName windowName");
+        return TCL_ERROR;
+    }
+    const char* trackbar = Tcl_GetString(objv[1]);
+    const char* window = Tcl_GetString(objv[2]);
+    int pos = cv::getTrackbarPos(trackbar, window);
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(pos));
+    return TCL_OK;
+}
+
+// opencv::setMouseCallback windowName callback
+static int SetMouseCallback_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    Tcl_SetResult(interp, (char*)"setMouseCallback: TCL callback support not yet implemented", TCL_STATIC);
+    return TCL_ERROR;
+}
+
+// opencv::selectROI windowName image_handle
+static int SelectROI_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName mat_handle");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    auto mat = get_mat(Tcl_GetString(objv[2]));
+    if (!mat) return TCL_ERROR;
+    cv::Rect roi = cv::selectROI(window, *mat);
+    Tcl_Obj* list = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.x));
+    Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.y));
+    Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.width));
+    Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.height));
+    Tcl_SetObjResult(interp, list);
+    return TCL_OK;
+}
+
+// opencv::selectROIs windowName image_handle
+static int SelectROIs_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "windowName mat_handle");
+        return TCL_ERROR;
+    }
+    const char* window = Tcl_GetString(objv[1]);
+    auto mat = get_mat(Tcl_GetString(objv[2]));
+    if (!mat) return TCL_ERROR;
+    std::vector<cv::Rect> rois;
+    cv::selectROIs(window, *mat, rois);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& roi : rois) {
+        Tcl_Obj* list = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.x));
+        Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.y));
+        Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.width));
+        Tcl_ListObjAppendElement(interp, list, Tcl_NewIntObj(roi.height));
+        Tcl_ListObjAppendElement(interp, result, list);
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+
 // Registration
 void RegisterHighguiCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::imshow", Imshow_Cmd, nullptr, nullptr);
@@ -101,4 +234,13 @@ void RegisterHighguiCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::moveWindow", MoveWindow_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::resizeWindow", ResizeWindow_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::setWindowTitle", SetWindowTitle_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::namedWindow", NamedWindow_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::setWindowProperty", SetWindowProperty_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::getWindowProperty", GetWindowProperty_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTrackbar", CreateTrackbar_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::setTrackbarPos", SetTrackbarPos_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::getTrackbarPos", GetTrackbarPos_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::setMouseCallback", SetMouseCallback_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::selectROI", SelectROI_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::selectROIs", SelectROIs_Cmd, nullptr, nullptr);
 } 
