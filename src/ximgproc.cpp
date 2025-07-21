@@ -601,18 +601,6 @@ TCL_CMD_IMPL(OpencvRidgeFilter) {
     return TCL_OK;
 }
 
-// opencv::brightEdges -src mat
-TCL_CMD_IMPL(OpencvBrightEdges) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-src")) { Tcl_SetResult(interp, (char*)"Missing -src", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat src = MatWrapper::GetMatFromObj(interp, args["-src"]);
-    cv::Mat dst;
-    cv::ximgproc::brightEdges(src, dst);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
-    return TCL_OK;
-}
-
 // opencv::fourierDescriptors -contour mat ?-nbElt int? ?-nbFD int?
 TCL_CMD_IMPL(OpencvFourierDescriptors) {
     std::map<std::string, Tcl_Obj*> args;
@@ -622,24 +610,8 @@ TCL_CMD_IMPL(OpencvFourierDescriptors) {
     int nbElt = -1, nbFD = -1;
     if (args.count("-nbElt")) Tcl_GetIntFromObj(interp, args["-nbElt"], &nbElt);
     if (args.count("-nbFD")) Tcl_GetIntFromObj(interp, args["-nbFD"], &nbFD);
-    cv::Mat dst = cv::ximgproc::fourierDescriptor(contour, nbElt, nbFD);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
-    return TCL_OK;
-}
-
-// opencv::runLengthMorphology -src mat -op int -se mat
-TCL_CMD_IMPL(OpencvRunLengthMorphology) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-src") || !args.count("-op") || !args.count("-se")) {
-        Tcl_SetResult(interp, (char*)"Missing required parameters", TCL_STATIC); return TCL_ERROR;
-    }
-    cv::Mat src = MatWrapper::GetMatFromObj(interp, args["-src"]);
-    int op;
-    Tcl_GetIntFromObj(interp, args["-op"], &op);
-    cv::Mat se = MatWrapper::GetMatFromObj(interp, args["-se"]);
     cv::Mat dst;
-    cv::ximgproc::runLengthMorphology(src, dst, op, se);
+    cv::ximgproc::fourierDescriptor(contour, dst, nbElt, nbFD);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
     return TCL_OK;
 }
@@ -726,17 +698,6 @@ TCL_CMD_IMPL(OpencvSuperpixelSEEDSGetNumberOfSuperpixels) {
     if (!seeds_handles.count(handle)) { Tcl_SetResult(interp, (char*)"Invalid SEEDS handle", TCL_STATIC); return TCL_ERROR; }
     int n = seeds_handles[handle]->getNumberOfSuperpixels();
     Tcl_SetObjResult(interp, Tcl_NewIntObj(n));
-    return TCL_OK;
-}
-
-// opencv::superpixelSEEDSEnforceLabelConnectivity -handle string
-TCL_CMD_IMPL(OpencvSuperpixelSEEDSEnforceLabelConnectivity) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    if (!seeds_handles.count(handle)) { Tcl_SetResult(interp, (char*)"Invalid SEEDS handle", TCL_STATIC); return TCL_ERROR; }
-    seeds_handles[handle]->enforceLabelConnectivity();
     return TCL_OK;
 }
 
@@ -901,74 +862,6 @@ TCL_CMD_IMPL(OpencvStructuredEdgeDetectionRelease) {
     return TCL_OK;
 }
 
-// Handle management for DisparityWLSFilter objects
-static std::unordered_map<std::string, cv::Ptr<cv::ximgproc::DisparityWLSFilter>> wls_handles;
-static int wls_counter = 0;
-
-// opencv::createDisparityWLSFilter -matcherLeft string
-TCL_CMD_IMPL(OpencvCreateDisparityWLSFilter) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-matcherLeft")) { Tcl_SetResult(interp, (char*)"Missing -matcherLeft", TCL_STATIC); return TCL_ERROR; }
-    // matcherLeft is a handle to a StereoMatcher object (not managed here)
-    // For now, assume matcherLeft is a pointer string (advanced users only)
-    void* matcherLeft = nullptr;
-    sscanf(Tcl_GetString(args["-matcherLeft"]), "%p", &matcherLeft);
-    auto wls = cv::ximgproc::createDisparityWLSFilter((cv::Ptr<cv::StereoMatcher>)(matcherLeft));
-    std::string handle = "wls_" + std::to_string(++wls_counter);
-    wls_handles[handle] = wls;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-
-// opencv::disparityWLSFilterFilter -handle string -left mat -disparityLeft mat -right mat -disparityRight mat
-TCL_CMD_IMPL(OpencvDisparityWLSFilterFilter) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle") || !args.count("-left") || !args.count("-disparityLeft") || !args.count("-right") || !args.count("-disparityRight")) {
-        Tcl_SetResult(interp, (char*)"Missing required parameters", TCL_STATIC); return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    if (!wls_handles.count(handle)) { Tcl_SetResult(interp, (char*)"Invalid WLS handle", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat left = MatWrapper::GetMatFromObj(interp, args["-left"]);
-    cv::Mat disparityLeft = MatWrapper::GetMatFromObj(interp, args["-disparityLeft"]);
-    cv::Mat right = MatWrapper::GetMatFromObj(interp, args["-right"]);
-    cv::Mat disparityRight = MatWrapper::GetMatFromObj(interp, args["-disparityRight"]);
-    cv::Mat filtered;
-    wls_handles[handle]->filter(disparityLeft, left, filtered, disparityRight);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, filtered));
-    return TCL_OK;
-}
-
-// opencv::disparityWLSFilterSetParams -handle string -param string -value double
-TCL_CMD_IMPL(OpencvDisparityWLSFilterSetParams) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle") || !args.count("-param") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required parameters", TCL_STATIC); return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    if (!wls_handles.count(handle)) { Tcl_SetResult(interp, (char*)"Invalid WLS handle", TCL_STATIC); return TCL_ERROR; }
-    std::string param = Tcl_GetString(args["-param"]);
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    auto wls = wls_handles[handle];
-    if (param == "lambda") wls->setLambda(value);
-    else if (param == "sigmaColor") wls->setSigmaColor(value);
-    else { Tcl_SetResult(interp, (char*)"Unknown parameter", TCL_STATIC); return TCL_ERROR; }
-    return TCL_OK;
-}
-
-// opencv::disparityWLSFilterRelease -handle string
-TCL_CMD_IMPL(OpencvDisparityWLSFilterRelease) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    wls_handles.erase(handle);
-    return TCL_OK;
-}
-
 extern "C" DLLEXPORT void RegisterXimgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::ximgprocVersion", OpencvXimgprocVersion_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::niBlackThreshold", OpencvNiBlackThreshold_Cmd, nullptr, nullptr);
@@ -1001,15 +894,12 @@ extern "C" DLLEXPORT void RegisterXimgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::fastLineDetectorDrawSegments", OpencvFastLineDetectorDrawSegments_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::fastLineDetectorRelease", OpencvFastLineDetectorRelease_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::ridgeFilter", OpencvRidgeFilter_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::brightEdges", OpencvBrightEdges_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::fourierDescriptors", OpencvFourierDescriptors_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::runLengthMorphology", OpencvRunLengthMorphology_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::createSuperpixelSEEDS", OpencvCreateSuperpixelSEEDS_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::superpixelSEEDSIterate", OpencvSuperpixelSEEDSIterate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::superpixelSEEDSGetLabels", OpencvSuperpixelSEEDSGetLabels_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::superpixelSEEDSGetLabelContourMask", OpencvSuperpixelSEEDSGetLabelContourMask_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::superpixelSEEDSGetNumberOfSuperpixels", OpencvSuperpixelSEEDSGetNumberOfSuperpixels_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::superpixelSEEDSEnforceLabelConnectivity", OpencvSuperpixelSEEDSEnforceLabelConnectivity_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::createEdgeBoxes", OpencvCreateEdgeBoxes_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::edgeBoxesGetBoundingBoxes", OpencvEdgeBoxesGetBoundingBoxes_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::edgeBoxesSetParams", OpencvEdgeBoxesSetParams_Cmd, nullptr, nullptr);
@@ -1019,8 +909,4 @@ extern "C" DLLEXPORT void RegisterXimgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::structuredEdgeDetectionComputeOrientation", OpencvStructuredEdgeDetectionComputeOrientation_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredEdgeDetectionEdgesNms", OpencvStructuredEdgeDetectionEdgesNms_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredEdgeDetectionRelease", OpencvStructuredEdgeDetectionRelease_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createDisparityWLSFilter", OpencvCreateDisparityWLSFilter_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::disparityWLSFilterFilter", OpencvDisparityWLSFilterFilter_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::disparityWLSFilterSetParams", OpencvDisparityWLSFilterSetParams_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::disparityWLSFilterRelease", OpencvDisparityWLSFilterRelease_Cmd, nullptr, nullptr);
 } 
