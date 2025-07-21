@@ -344,4 +344,7 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::fitLine", FitLine_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::convexHull", ConvexHull_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::HoughLinesP", HoughLinesP_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::pointPolygonTest", PointPolygonTest_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::connectedComponentsWithStats", ConnectedComponentsWithStats_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::findNonZero", FindNonZero_Cmd, nullptr, nullptr);
 } 
