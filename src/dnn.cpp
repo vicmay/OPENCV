@@ -422,7 +422,7 @@ TCL_CMD_IMPL(OpencvDnnNetDump) {
     return TCL_OK;
 }
 
-void RegisterDnnCommands(Tcl_Interp* interp) {
+extern "C" void RegisterDnnCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::dnnReadNet", OpencvDnnReadNet_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnSetInput", OpencvDnnSetInput_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::dnnForward", OpencvDnnForward_Cmd, nullptr, nullptr);
