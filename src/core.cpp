@@ -430,6 +430,248 @@ static int CountNonZero_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* c
     return TCL_OK;
 }
 
+// convertTo: opencv::convertTo src type ?alpha? ?beta?
+static int ConvertTo_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc < 3 || objc > 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "src type ?alpha? ?beta?");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    if (!src) return TCL_ERROR;
+    int rtype;
+    if (Tcl_GetIntFromObj(interp, objv[2], &rtype) != TCL_OK) return TCL_ERROR;
+    double alpha = 1.0, beta = 0.0;
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &alpha);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &beta);
+    auto mat = std::make_shared<cv::Mat>();
+    src->convertTo(*mat, rtype, alpha, beta);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// setTo: opencv::setTo mat_handle scalar_list
+static int SetTo_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle scalar_list");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    if (!mat) return TCL_ERROR;
+    cv::Scalar s = OpenCVUtils::GetScalarFromList(interp, objv[2]);
+    mat->setTo(s);
+    return TCL_OK;
+}
+// setIdentity: opencv::setIdentity mat_handle
+static int SetIdentity_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    if (!mat) return TCL_ERROR;
+    cv::setIdentity(*mat);
+    return TCL_OK;
+}
+// reshape: opencv::reshape mat_handle cn rows
+static int Reshape_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle cn rows");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    if (!mat) return TCL_ERROR;
+    int cn, rows;
+    if (Tcl_GetIntFromObj(interp, objv[2], &cn) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[3], &rows) != TCL_OK) return TCL_ERROR;
+    auto reshaped = std::make_shared<cv::Mat>(mat->reshape(cn, rows));
+    auto handle = new_mat_handle(reshaped);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// ROI: opencv::roi mat_handle x y w h
+static int Roi_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 6) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle x y w h");
+        return TCL_ERROR;
+    }
+    auto mat = get_mat(Tcl_GetString(objv[1]));
+    if (!mat) return TCL_ERROR;
+    int x, y, w, h;
+    if (Tcl_GetIntFromObj(interp, objv[2], &x) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[3], &y) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[4], &w) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[5], &h) != TCL_OK) return TCL_ERROR;
+    cv::Rect roi(x, y, w, h);
+    auto submat = std::make_shared<cv::Mat>((*mat)(roi));
+    auto handle = new_mat_handle(submat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// compare: opencv::compare src1 src2 cmpop
+static int Compare_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "src1 src2 cmpop");
+        return TCL_ERROR;
+    }
+    auto src1 = get_mat(Tcl_GetString(objv[1]));
+    auto src2 = get_mat(Tcl_GetString(objv[2]));
+    if (!src1 || !src2) return TCL_ERROR;
+    int cmpop;
+    if (Tcl_GetIntFromObj(interp, objv[3], &cmpop) != TCL_OK) return TCL_ERROR;
+    auto dst = std::make_shared<cv::Mat>();
+    cv::compare(*src1, *src2, *dst, cmpop);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// inRange: opencv::inRange src lowerb upperb
+static int InRange_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "src lowerb upperb");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    if (!src) return TCL_ERROR;
+    cv::Scalar lowerb = OpenCVUtils::GetScalarFromList(interp, objv[2]);
+    cv::Scalar upperb = OpenCVUtils::GetScalarFromList(interp, objv[3]);
+    auto dst = std::make_shared<cv::Mat>();
+    cv::inRange(*src, lowerb, upperb, *dst);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// hconcat: opencv::hconcat list_of_mat_handles
+static int HConcat_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "list_of_mat_handles");
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[1], &listLen, &listElems) != TCL_OK || listLen < 1) return TCL_ERROR;
+    std::vector<cv::Mat> mats;
+    for (int i = 0; i < listLen; ++i) {
+        auto m = get_mat(Tcl_GetString(listElems[i]));
+        if (!m) return TCL_ERROR;
+        mats.push_back(*m);
+    }
+    auto dst = std::make_shared<cv::Mat>();
+    cv::hconcat(mats, *dst);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// vconcat: opencv::vconcat list_of_mat_handles
+static int VConcat_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "list_of_mat_handles");
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[1], &listLen, &listElems) != TCL_OK || listLen < 1) return TCL_ERROR;
+    std::vector<cv::Mat> mats;
+    for (int i = 0; i < listLen; ++i) {
+        auto m = get_mat(Tcl_GetString(listElems[i]));
+        if (!m) return TCL_ERROR;
+        mats.push_back(*m);
+    }
+    auto dst = std::make_shared<cv::Mat>();
+    cv::vconcat(mats, *dst);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// Matrix info: opencv::matInfo mat_handle
+static int MatInfo_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(m->rows));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(m->cols));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(m->type()));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(m->channels()));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(m->depth()));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewBooleanObj(m->isContinuous()));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// Matrix element access: opencv::matAt mat_handle row col channel
+static int MatAt_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle row col channel");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    int row, col, ch;
+    if (Tcl_GetIntFromObj(interp, objv[2], &row) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[3], &col) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[4], &ch) != TCL_OK) return TCL_ERROR;
+    double val = m->at<cv::Vec3d>(row, col)[ch];
+    Tcl_SetObjResult(interp, Tcl_NewDoubleObj(val));
+    return TCL_OK;
+}
+// repeat: opencv::repeat mat_handle ny nx
+static int Repeat_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle ny nx");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    int ny, nx;
+    if (Tcl_GetIntFromObj(interp, objv[2], &ny) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[3], &nx) != TCL_OK) return TCL_ERROR;
+    auto dst = std::make_shared<cv::Mat>(cv::repeat(*m, ny, nx));
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// range: opencv::range start end
+static int Range_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "start end");
+        return TCL_ERROR;
+    }
+    int start, end;
+    if (Tcl_GetIntFromObj(interp, objv[1], &start) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[2], &end) != TCL_OK) return TCL_ERROR;
+    cv::Range r(start, end);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(r.start));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(r.end));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// diag: opencv::diag mat_handle
+static int Diag_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    auto dst = std::make_shared<cv::Mat>(cv::Mat::diag(*m));
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// trace: opencv::trace mat_handle
+static int Trace_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle");
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(objv[1]));
+    if (!m) return TCL_ERROR;
+    cv::Scalar s = cv::trace(*m);
+    Tcl_SetObjResult(interp, OpenCVUtils::CreateScalarList(interp, s));
+    return TCL_OK;
+}
+
 // Registration
 void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::matCreate", MatCreate_Cmd, nullptr, nullptr);
@@ -459,4 +701,19 @@ void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::mean", Mean_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::meanStdDev", MeanStdDev_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::countNonZero", CountNonZero_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::convertTo", ConvertTo_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::setTo", SetTo_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::setIdentity", SetIdentity_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::reshape", Reshape_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::roi", Roi_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::compare", Compare_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::inRange", InRange_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::hconcat", HConcat_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::vconcat", VConcat_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::matInfo", MatInfo_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::matAt", MatAt_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::repeat", Repeat_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::range", Range_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::diag", Diag_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::trace", Trace_Cmd, nullptr, nullptr);
 } 
