@@ -6,6 +6,7 @@
 #include <opencv2/xphoto/oilpainting.hpp>
 #include <opencv2/xphoto/tonemap.hpp>
 #include <opencv2/xphoto/white_balance.hpp>
+#include "handles.h"
 
 using namespace cv;
 using namespace cv::xphoto;
@@ -32,7 +33,7 @@ int XphotoBm3dDenoising_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *c
     std::map<std::string, Tcl_Obj*> args;
     if (parseBm3dArgs(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
     // Required
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[1]);
+    auto src = *get_mat(Tcl_GetString(objv[1]));
     std::string dstStep1Handle = Tcl_GetString(objv[2]);
     // Optional
     float h = 1;
@@ -57,11 +58,11 @@ int XphotoBm3dDenoising_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *c
     cv::Mat dstStep1, dstStep2;
     if (!dstStep2Handle.empty()) {
         bm3dDenoising(src, dstStep1, dstStep2, h, templateWindowSize, searchWindowSize, blockMatchingStep1, blockMatchingStep2, groupSize, slidingStep, beta, normType, step, transformType);
-        OpenCVUtils::SetMatHandle(interp, dstStep1Handle, dstStep1);
-        OpenCVUtils::SetMatHandle(interp, dstStep2Handle, dstStep2);
+        new_mat_handle(std::make_shared<cv::Mat>(dstStep1));
+        new_mat_handle(std::make_shared<cv::Mat>(dstStep2));
     } else {
         bm3dDenoising(src, dstStep1, h, templateWindowSize, searchWindowSize, blockMatchingStep1, blockMatchingStep2, groupSize, slidingStep, beta, normType, step, transformType);
-        OpenCVUtils::SetMatHandle(interp, dstStep1Handle, dstStep1);
+        new_mat_handle(std::make_shared<cv::Mat>(dstStep1));
     }
     return TCL_OK;
 }
@@ -72,7 +73,7 @@ int XphotoDctDenoising_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *co
         Tcl_WrongNumArgs(interp, 1, objv, "src dst sigma ?-psize val?");
         return TCL_ERROR;
     }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[1]);
+    auto src = *get_mat(Tcl_GetString(objv[1]));
     std::string dstHandle = Tcl_GetString(objv[2]);
     double sigma;
     if (Tcl_GetDoubleFromObj(interp, objv[3], &sigma) != TCL_OK) return TCL_ERROR;
@@ -83,7 +84,7 @@ int XphotoDctDenoising_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *co
     }
     cv::Mat dst;
     dctDenoising(src, dst, sigma, psize);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 
@@ -93,8 +94,8 @@ int XphotoInpaint_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const o
         Tcl_WrongNumArgs(interp, 1, objv, "src mask dst -algorithmType val");
         return TCL_ERROR;
     }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[1]);
-    cv::Mat mask = OpenCVUtils::GetMatFromHandle(interp, objv[2]);
+    auto src = *get_mat(Tcl_GetString(objv[1]));
+    auto mask = *get_mat(Tcl_GetString(objv[2]));
     std::string dstHandle = Tcl_GetString(objv[3]);
     int algorithmType = cv::xphoto::INPAINT_SHIFTMAP;
     for (int i = 4; i+1 < objc; i += 2) {
@@ -103,7 +104,7 @@ int XphotoInpaint_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const o
     }
     cv::Mat dst;
     inpaint(src, mask, dst, algorithmType);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 
@@ -113,7 +114,7 @@ int XphotoOilPainting_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *con
         Tcl_WrongNumArgs(interp, 1, objv, "src dst size dynRatio ?-code val?");
         return TCL_ERROR;
     }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[1]);
+    auto src = *get_mat(Tcl_GetString(objv[1]));
     std::string dstHandle = Tcl_GetString(objv[2]);
     int size, dynRatio, code = -1;
     if (Tcl_GetIntFromObj(interp, objv[3], &size) != TCL_OK) return TCL_ERROR;
@@ -125,7 +126,7 @@ int XphotoOilPainting_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *con
     cv::Mat dst;
     if (code == -1) oilPainting(src, dst, size, dynRatio);
     else oilPainting(src, dst, size, dynRatio, code);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 
@@ -135,7 +136,7 @@ int XphotoApplyChannelGains_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
         Tcl_WrongNumArgs(interp, 1, objv, "src dst gainB gainG gainR");
         return TCL_ERROR;
     }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[1]);
+    auto src = *get_mat(Tcl_GetString(objv[1]));
     std::string dstHandle = Tcl_GetString(objv[2]);
     double gainB, gainG, gainR;
     if (Tcl_GetDoubleFromObj(interp, objv[3], &gainB) != TCL_OK) return TCL_ERROR;
@@ -143,7 +144,7 @@ int XphotoApplyChannelGains_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
     if (Tcl_GetDoubleFromObj(interp, objv[5], &gainR) != TCL_OK) return TCL_ERROR;
     cv::Mat dst;
     applyChannelGains(src, dst, (float)gainB, (float)gainG, (float)gainR);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 
@@ -198,11 +199,11 @@ int XphotoWhiteBalancerBalanceWhite_Cmd(ClientData, Tcl_Interp* interp, int objc
     std::string handle = Tcl_GetString(objv[1]);
     auto wb = getWhiteBalancer(handle);
     if (!wb) { Tcl_SetResult(interp, (char*)"Invalid white balancer handle", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[2]);
+    auto src = *get_mat(Tcl_GetString(objv[2]));
     std::string dstHandle = Tcl_GetString(objv[3]);
     cv::Mat dst;
     wb->balanceWhite(src, dst);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 // TCL: xphoto::simpleWBGet/Set methods
@@ -223,7 +224,17 @@ WB_GETSET_FLOAT_CMD(SimpleWBGetOutputMin, getOutputMin, setOutputMin)
 WB_GETSET_FLOAT_CMD(SimpleWBGetOutputMax, getOutputMax, setOutputMax)
 WB_GETSET_FLOAT_CMD(SimpleWBGetP, getP, setP)
 // TCL: xphoto::grayworldWBGet/SetSaturationThreshold
-WB_GETSET_FLOAT_CMD(GrayworldWBGetSaturationThreshold, getSaturationThreshold, setSaturationThreshold)
+int XphotoGrayworldWBGetSetSaturationThreshold_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
+    if (objc < 2) { Tcl_WrongNumArgs(interp, 1, objv, "wbHandle ?val?"); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(objv[1]);
+    auto wb = getWhiteBalancer(handle);
+    if (!wb) { Tcl_SetResult(interp, (char*)"Invalid white balancer handle", TCL_STATIC); return TCL_ERROR; }
+    auto ptr = dynamic_cast<GrayworldWB*>(wb.get());
+    if (!ptr) { Tcl_SetResult(interp, (char*)"Not a GrayworldWB handle", TCL_STATIC); return TCL_ERROR; }
+    if (objc == 2) { Tcl_SetObjResult(interp, Tcl_NewDoubleObj(ptr->getSaturationThreshold())); return TCL_OK; }
+    double v; if (Tcl_GetDoubleFromObj(interp, objv[2], &v) != TCL_OK) return TCL_ERROR;
+    ptr->setSaturationThreshold((float)v); return TCL_OK;
+}
 // TCL: xphoto::learningBasedWBGet/SetRangeMaxVal, Get/SetSaturationThreshold, Get/SetHistBinNum
 int XphotoLearningBasedWBGetSetRangeMaxVal_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
     if (objc < 2) { Tcl_WrongNumArgs(interp, 1, objv, "wbHandle ?val?"); return TCL_ERROR; }
@@ -236,7 +247,17 @@ int XphotoLearningBasedWBGetSetRangeMaxVal_Cmd(ClientData, Tcl_Interp* interp, i
     int v; if (Tcl_GetIntFromObj(interp, objv[2], &v) != TCL_OK) return TCL_ERROR;
     ptr->setRangeMaxVal(v); return TCL_OK;
 }
-WB_GETSET_FLOAT_CMD(LearningBasedWBGetSaturationThreshold, getSaturationThreshold, setSaturationThreshold)
+int XphotoLearningBasedWBGetSetSaturationThreshold_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
+    if (objc < 2) { Tcl_WrongNumArgs(interp, 1, objv, "wbHandle ?val?"); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(objv[1]);
+    auto wb = getWhiteBalancer(handle);
+    if (!wb) { Tcl_SetResult(interp, (char*)"Invalid white balancer handle", TCL_STATIC); return TCL_ERROR; }
+    auto ptr = dynamic_cast<LearningBasedWB*>(wb.get());
+    if (!ptr) { Tcl_SetResult(interp, (char*)"Not a LearningBasedWB handle", TCL_STATIC); return TCL_ERROR; }
+    if (objc == 2) { Tcl_SetObjResult(interp, Tcl_NewDoubleObj(ptr->getSaturationThreshold())); return TCL_OK; }
+    double v; if (Tcl_GetDoubleFromObj(interp, objv[2], &v) != TCL_OK) return TCL_ERROR;
+    ptr->setSaturationThreshold((float)v); return TCL_OK;
+}
 int XphotoLearningBasedWBGetSetHistBinNum_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
     if (objc < 2) { Tcl_WrongNumArgs(interp, 1, objv, "wbHandle ?val?"); return TCL_ERROR; }
     std::string handle = Tcl_GetString(objv[1]);
@@ -259,11 +280,11 @@ int XphotoLearningBasedWBExtractSimpleFeatures_Cmd(ClientData, Tcl_Interp* inter
     if (!wb) { Tcl_SetResult(interp, (char*)"Invalid white balancer handle", TCL_STATIC); return TCL_ERROR; }
     auto ptr = dynamic_cast<LearningBasedWB*>(wb.get());
     if (!ptr) { Tcl_SetResult(interp, (char*)"Not a LearningBasedWB handle", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[2]);
+    auto src = *get_mat(Tcl_GetString(objv[2]));
     std::string dstHandle = Tcl_GetString(objv[3]);
     cv::Mat dst;
     ptr->extractSimpleFeatures(src, dst);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 
@@ -312,11 +333,11 @@ int XphotoTonemapDurandProcess_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl
     std::string handle = Tcl_GetString(objv[1]);
     auto ptr = getTonemapDurand(handle);
     if (!ptr) { Tcl_SetResult(interp, (char*)"Invalid TonemapDurand handle", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat src = OpenCVUtils::GetMatFromHandle(interp, objv[2]);
+    auto src = *get_mat(Tcl_GetString(objv[2]));
     std::string dstHandle = Tcl_GetString(objv[3]);
     cv::Mat dst;
     ptr->process(src, dst);
-    OpenCVUtils::SetMatHandle(interp, dstHandle, dst);
+    new_mat_handle(std::make_shared<cv::Mat>(dst));
     return TCL_OK;
 }
 #define TONEMAP_DURAND_GETSET_FLOAT_CMD(NAME, GET, SET) \
@@ -349,9 +370,9 @@ extern "C" DLLEXPORT void RegisterXphotoCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetOutputMin", XphotoSimpleWBGetOutputMin_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetOutputMax", XphotoSimpleWBGetOutputMax_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetP", XphotoSimpleWBGetP_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::grayworldWBGetSaturationThreshold", XphotoGrayworldWBGetSaturationThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "xphoto::grayworldWBGetSaturationThreshold", XphotoGrayworldWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSetRangeMaxVal", XphotoLearningBasedWBGetSetRangeMaxVal_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSaturationThreshold", XphotoLearningBasedWBGetSaturationThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSaturationThreshold", XphotoLearningBasedWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSetHistBinNum", XphotoLearningBasedWBGetSetHistBinNum_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBExtractSimpleFeatures", XphotoLearningBasedWBExtractSimpleFeatures_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "xphoto::createTonemapDurand", XphotoCreateTonemapDurand_Cmd, nullptr, nullptr);
