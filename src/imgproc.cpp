@@ -347,4 +347,7 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::pointPolygonTest", PointPolygonTest_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::connectedComponentsWithStats", ConnectedComponentsWithStats_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::findNonZero", FindNonZero_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::grabCut", GrabCut_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::floodFill", FloodFill_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::convexityDefects", ConvexityDefects_Cmd, nullptr, nullptr);
 } 
