@@ -13,7 +13,7 @@
 - [x] objdetect   - Object detection (Haar, HOG, QR, etc.)
 - [x] ml          - Machine learning (SVM, KNN, etc.)
 - [x] flann       - Nearest neighbor search
-- [ ] photo       - Computational photography (denoise, HDR, etc.)
+- [x] photo       - Computational photography (denoise, HDR, etc.)
 - [ ] stitching   - Image stitching (panorama)
 - [ ] dnn         - Deep neural networks
 - [ ] gapi        - Graph API
