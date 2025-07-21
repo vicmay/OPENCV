@@ -69,8 +69,96 @@ TCL_CMD_IMPL(OpencvFlannKnnSearch) {
     return TCL_OK;
 }
 
+// opencv::flannRadiusSearch flann_handle query radius maxResults
+TCL_CMD_IMPL(OpencvFlannRadiusSearch) {
+    if (objc != 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "flann_handle query radius maxResults");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = flann_handles.find(handle);
+    if (it == flann_handles.end()) {
+        Tcl_SetResult(interp, const_cast<char*>("Invalid FLANN handle"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat query = MatWrapper::GetMatFromObj(interp, objv[2]);
+    if (query.empty()) {
+        Tcl_SetResult(interp, const_cast<char*>("Invalid query matrix"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+    double radius; int maxResults;
+    if (Tcl_GetDoubleFromObj(interp, objv[3], &radius) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, objv[4], &maxResults) != TCL_OK) return TCL_ERROR;
+    cv::Mat indices, dists;
+    it->second->radiusSearch(query, indices, dists, radius, maxResults);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_Obj* indicesList = Tcl_NewListObj(0, nullptr);
+    Tcl_Obj* distsList = Tcl_NewListObj(0, nullptr);
+    for (int i = 0; i < indices.rows; ++i) {
+        Tcl_Obj* rowIdx = Tcl_NewListObj(0, nullptr);
+        Tcl_Obj* rowDist = Tcl_NewListObj(0, nullptr);
+        for (int j = 0; j < indices.cols; ++j) {
+            Tcl_ListObjAppendElement(interp, rowIdx, Tcl_NewIntObj(indices.at<int>(i, j)));
+            Tcl_ListObjAppendElement(interp, rowDist, Tcl_NewDoubleObj(dists.at<float>(i, j)));
+        }
+        Tcl_ListObjAppendElement(interp, indicesList, rowIdx);
+        Tcl_ListObjAppendElement(interp, distsList, rowDist);
+    }
+    Tcl_ListObjAppendElement(interp, result, indicesList);
+    Tcl_ListObjAppendElement(interp, result, distsList);
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// opencv::flannSaveIndex flann_handle filename
+TCL_CMD_IMPL(OpencvFlannSaveIndex) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "flann_handle filename");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = flann_handles.find(handle);
+    if (it == flann_handles.end()) {
+        Tcl_SetResult(interp, const_cast<char*>("Invalid FLANN handle"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+    const char* filename = Tcl_GetString(objv[2]);
+    it->second->save(filename);
+    return TCL_OK;
+}
+// opencv::flannLoadIndex filename dataset
+TCL_CMD_IMPL(OpencvFlannLoadIndex) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "filename dataset");
+        return TCL_ERROR;
+    }
+    const char* filename = Tcl_GetString(objv[1]);
+    cv::Mat dataset = MatWrapper::GetMatFromObj(interp, objv[2]);
+    if (dataset.empty()) {
+        Tcl_SetResult(interp, const_cast<char*>("Invalid dataset matrix"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = "flann_" + std::to_string(++flann_counter);
+    flann_handles[handle] = cv::makePtr<cv::flann::Index>(dataset, cv::flann::SavedIndexParams(filename));
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+// opencv::flannReleaseIndex flann_handle
+TCL_CMD_IMPL(OpencvFlannReleaseIndex) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "flann_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    flann_handles.erase(handle);
+    return TCL_OK;
+}
+
 // Registration function for flann commands
 void RegisterFlannCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::flannCreateIndex", OpencvFlannCreateIndex_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::flannKnnSearch", OpencvFlannKnnSearch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannRadiusSearch", OpencvFlannRadiusSearch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannSaveIndex", OpencvFlannSaveIndex_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannLoadIndex", OpencvFlannLoadIndex_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::flannReleaseIndex", OpencvFlannReleaseIndex_Cmd, nullptr, nullptr);
 } 
