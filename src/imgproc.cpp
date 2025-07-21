@@ -217,6 +217,88 @@ static int Resize_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const o
     Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
     return TCL_OK;
 }
+// warpAffine: opencv::warpAffine src M dsize
+static int WarpAffine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "src M dsize");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    auto M = get_mat(Tcl_GetString(objv[2]));
+    cv::Size dsize = parse_size(interp, objv[3]);
+    auto dst = std::make_shared<cv::Mat>();
+    cv::warpAffine(*src, *dst, *M, dsize);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// warpPerspective: opencv::warpPerspective src M dsize
+static int WarpPerspective_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "src M dsize");
+        return TCL_ERROR;
+    }
+    auto src = get_mat(Tcl_GetString(objv[1]));
+    auto M = get_mat(Tcl_GetString(objv[2]));
+    cv::Size dsize = parse_size(interp, objv[3]);
+    auto dst = std::make_shared<cv::Mat>();
+    cv::warpPerspective(*src, *dst, *M, dsize);
+    auto handle = new_mat_handle(dst);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// getAffineTransform: opencv::getAffineTransform srcPoints dstPoints
+static int GetAffineTransform_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "srcPoints dstPoints");
+        return TCL_ERROR;
+    }
+    int len1, len2; Tcl_Obj **elems1, **elems2;
+    if (Tcl_ListObjGetElements(interp, objv[1], &len1, &elems1) != TCL_OK || len1 != 3) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len2, &elems2) != TCL_OK || len2 != 3) return TCL_ERROR;
+    std::vector<cv::Point2f> src, dst;
+    for (int i = 0; i < 3; ++i) src.push_back(parse_point(interp, elems1[i]));
+    for (int i = 0; i < 3; ++i) dst.push_back(parse_point(interp, elems2[i]));
+    cv::Mat M = cv::getAffineTransform(src, dst);
+    auto mat = std::make_shared<cv::Mat>(M);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// getPerspectiveTransform: opencv::getPerspectiveTransform srcPoints dstPoints
+static int GetPerspectiveTransform_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "srcPoints dstPoints");
+        return TCL_ERROR;
+    }
+    int len1, len2; Tcl_Obj **elems1, **elems2;
+    if (Tcl_ListObjGetElements(interp, objv[1], &len1, &elems1) != TCL_OK || len1 != 4) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, objv[2], &len2, &elems2) != TCL_OK || len2 != 4) return TCL_ERROR;
+    std::vector<cv::Point2f> src, dst;
+    for (int i = 0; i < 4; ++i) src.push_back(parse_point(interp, elems1[i]));
+    for (int i = 0; i < 4; ++i) dst.push_back(parse_point(interp, elems2[i]));
+    cv::Mat M = cv::getPerspectiveTransform(src, dst);
+    auto mat = std::make_shared<cv::Mat>(M);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
+// getRotationMatrix2D: opencv::getRotationMatrix2D center angle scale
+static int GetRotationMatrix2D_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "center angle scale");
+        return TCL_ERROR;
+    }
+    cv::Point2f center = parse_point(interp, objv[1]);
+    double angle, scale;
+    if (Tcl_GetDoubleFromObj(interp, objv[2], &angle) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, objv[3], &scale) != TCL_OK) return TCL_ERROR;
+    cv::Mat M = cv::getRotationMatrix2D(center, angle, scale);
+    auto mat = std::make_shared<cv::Mat>(M);
+    auto handle = new_mat_handle(mat);
+    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    return TCL_OK;
+}
 // Registration
 void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::blur", Blur_Cmd, nullptr, nullptr);
@@ -234,4 +316,9 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::equalizeHist", EqualizeHist_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::cvtColor", CvtColor_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::resize", Resize_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::warpAffine", WarpAffine_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::warpPerspective", WarpPerspective_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::getAffineTransform", GetAffineTransform_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::getPerspectiveTransform", GetPerspectiveTransform_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::getRotationMatrix2D", GetRotationMatrix2D_Cmd, nullptr, nullptr);
 } 
