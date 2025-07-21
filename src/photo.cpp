@@ -327,25 +327,27 @@ TCL_CMD_IMPL(OpencvEdgePreservingFilter) {
 // For now, provide basic wrappers for MergeMertens, MergeDebevec, MergeRobertson, Tonemap, AlignMTB, CalibrateDebevec, CalibrateRobertson.
 // These will use simple create/process/destroy patterns with handle management.
 
+// --- HDR/tonemap/align/calibrate object handles ---
 #include <unordered_map>
 
-static std::unordered_map<std::string, cv::Ptr<cv::MergeMertens>> mertens_handles;
-static int mertens_counter = 0;
-TCL_CMD_IMPL(OpencvCreateMergeMertens) {
-    std::string handle = "mertens_" + std::to_string(++mertens_counter);
-    mertens_handles[handle] = cv::createMergeMertens();
+// MergeDebevec
+static std::unordered_map<std::string, cv::Ptr<cv::MergeDebevec>> debevec_handles;
+static int debevec_counter = 0;
+TCL_CMD_IMPL(OpencvCreateMergeDebevec) {
+    std::string handle = "debevec_" + std::to_string(++debevec_counter);
+    debevec_handles[handle] = cv::createMergeDebevec();
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-TCL_CMD_IMPL(OpencvMergeMertensProcess) {
-    if (objc < 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mertens_handle images");
+TCL_CMD_IMPL(OpencvMergeDebevecProcess) {
+    if (objc < 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "debevec_handle images times response");
         return TCL_ERROR;
     }
     const char* handle = Tcl_GetString(objv[1]);
-    auto it = mertens_handles.find(handle);
-    if (it == mertens_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MergeMertens handle", TCL_STATIC);
+    auto it = debevec_handles.find(handle);
+    if (it == debevec_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid MergeDebevec handle", TCL_STATIC);
         return TCL_ERROR;
     }
     int listLen; Tcl_Obj** listElems;
@@ -362,22 +364,412 @@ TCL_CMD_IMPL(OpencvMergeMertensProcess) {
         }
         images.push_back(img);
     }
-    cv::Mat fusion;
-    it->second->process(images, fusion);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, fusion));
+    int timesLen; Tcl_Obj** timesElems;
+    if (Tcl_ListObjGetElements(interp, objv[3], &timesLen, &timesElems) != TCL_OK || timesLen != listLen) {
+        Tcl_SetResult(interp, (char*)"times must be a list of floats matching images", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<float> times;
+    for (int i = 0; i < timesLen; ++i) {
+        double t; if (Tcl_GetDoubleFromObj(interp, timesElems[i], &t) != TCL_OK) return TCL_ERROR;
+        times.push_back((float)t);
+    }
+    cv::Mat response = MatWrapper::GetMatFromObj(interp, objv[4]);
+    cv::Mat hdr;
+    it->second->process(images, hdr, times, response);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, hdr));
     return TCL_OK;
 }
-TCL_CMD_IMPL(OpencvDestroyMergeMertens) {
+TCL_CMD_IMPL(OpencvDestroyMergeDebevec) {
     if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mertens_handle");
+        Tcl_WrongNumArgs(interp, 1, objv, "debevec_handle");
         return TCL_ERROR;
     }
     const char* handle = Tcl_GetString(objv[1]);
-    mertens_handles.erase(handle);
+    debevec_handles.erase(handle);
     return TCL_OK;
 }
-// Similar wrappers would be created for MergeDebevec, MergeRobertson, Tonemap, AlignMTB, CalibrateDebevec, CalibrateRobertson, etc.
-// ...
+// MergeRobertson
+static std::unordered_map<std::string, cv::Ptr<cv::MergeRobertson>> robertson_handles;
+static int robertson_counter = 0;
+TCL_CMD_IMPL(OpencvCreateMergeRobertson) {
+    std::string handle = "robertson_" + std::to_string(++robertson_counter);
+    robertson_handles[handle] = cv::createMergeRobertson();
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvMergeRobertsonProcess) {
+    if (objc < 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, "robertson_handle images times response");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = robertson_handles.find(handle);
+    if (it == robertson_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid MergeRobertson handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[2], &listLen, &listElems) != TCL_OK || listLen < 1) {
+        Tcl_SetResult(interp, (char*)"images must be a list of image handles", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<cv::Mat> images;
+    for (int i = 0; i < listLen; ++i) {
+        cv::Mat img = MatWrapper::GetMatFromObj(interp, listElems[i]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, (char*)"Invalid image in images", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        images.push_back(img);
+    }
+    int timesLen; Tcl_Obj** timesElems;
+    if (Tcl_ListObjGetElements(interp, objv[3], &timesLen, &timesElems) != TCL_OK || timesLen != listLen) {
+        Tcl_SetResult(interp, (char*)"times must be a list of floats matching images", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<float> times;
+    for (int i = 0; i < timesLen; ++i) {
+        double t; if (Tcl_GetDoubleFromObj(interp, timesElems[i], &t) != TCL_OK) return TCL_ERROR;
+        times.push_back((float)t);
+    }
+    cv::Mat response = MatWrapper::GetMatFromObj(interp, objv[4]);
+    cv::Mat hdr;
+    it->second->process(images, hdr, times, response);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, hdr));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyMergeRobertson) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "robertson_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    robertson_handles.erase(handle);
+    return TCL_OK;
+}
+// Tonemap
+static std::unordered_map<std::string, cv::Ptr<cv::Tonemap>> tonemap_handles;
+static int tonemap_counter = 0;
+TCL_CMD_IMPL(OpencvCreateTonemap) {
+    float gamma = 1.0f;
+    if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
+    std::string handle = "tonemap_" + std::to_string(++tonemap_counter);
+    tonemap_handles[handle] = cv::createTonemap(gamma);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvTonemapProcess) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemap_handle src");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = tonemap_handles.find(handle);
+    if (it == tonemap_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid Tonemap handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat dst;
+    it->second->process(src, dst);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyTonemap) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemap_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    tonemap_handles.erase(handle);
+    return TCL_OK;
+}
+// TonemapDrago
+static std::unordered_map<std::string, cv::Ptr<cv::TonemapDrago>> tonemapdrago_handles;
+static int tonemapdrago_counter = 0;
+TCL_CMD_IMPL(OpencvCreateTonemapDrago) {
+    float gamma = 1.0f, saturation = 1.0f, bias = 0.85f;
+    if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &saturation);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &bias);
+    std::string handle = "tonemapdrago_" + std::to_string(++tonemapdrago_counter);
+    tonemapdrago_handles[handle] = cv::createTonemapDrago(gamma, saturation, bias);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvTonemapDragoProcess) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapdrago_handle src");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = tonemapdrago_handles.find(handle);
+    if (it == tonemapdrago_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid TonemapDrago handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat dst;
+    it->second->process(src, dst);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyTonemapDrago) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapdrago_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    tonemapdrago_handles.erase(handle);
+    return TCL_OK;
+}
+// TonemapMantiuk
+static std::unordered_map<std::string, cv::Ptr<cv::TonemapMantiuk>> tonemapmantiuk_handles;
+static int tonemapmantiuk_counter = 0;
+TCL_CMD_IMPL(OpencvCreateTonemapMantiuk) {
+    float gamma = 1.0f, scale = 0.7f, saturation = 1.0f;
+    if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &scale);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &saturation);
+    std::string handle = "tonemapmantiuk_" + std::to_string(++tonemapmantiuk_counter);
+    tonemapmantiuk_handles[handle] = cv::createTonemapMantiuk(gamma, scale, saturation);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvTonemapMantiukProcess) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapmantiuk_handle src");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = tonemapmantiuk_handles.find(handle);
+    if (it == tonemapmantiuk_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid TonemapMantiuk handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat dst;
+    it->second->process(src, dst);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyTonemapMantiuk) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapmantiuk_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    tonemapmantiuk_handles.erase(handle);
+    return TCL_OK;
+}
+// TonemapReinhard
+static std::unordered_map<std::string, cv::Ptr<cv::TonemapReinhard>> tonemapreinhard_handles;
+static int tonemapreinhard_counter = 0;
+TCL_CMD_IMPL(OpencvCreateTonemapReinhard) {
+    float gamma = 1.0f, intensity = 0.0f, light_adapt = 1.0f, color_adapt = 0.0f;
+    if (objc > 1) Tcl_GetDoubleFromObj(interp, objv[1], &gamma);
+    if (objc > 2) Tcl_GetDoubleFromObj(interp, objv[2], &intensity);
+    if (objc > 3) Tcl_GetDoubleFromObj(interp, objv[3], &light_adapt);
+    if (objc > 4) Tcl_GetDoubleFromObj(interp, objv[4], &color_adapt);
+    std::string handle = "tonemapreinhard_" + std::to_string(++tonemapreinhard_counter);
+    tonemapreinhard_handles[handle] = cv::createTonemapReinhard(gamma, intensity, light_adapt, color_adapt);
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvTonemapReinhardProcess) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapreinhard_handle src");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = tonemapreinhard_handles.find(handle);
+    if (it == tonemapreinhard_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid TonemapReinhard handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat src = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat dst;
+    it->second->process(src, dst);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyTonemapReinhard) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "tonemapreinhard_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    tonemapreinhard_handles.erase(handle);
+    return TCL_OK;
+}
+// AlignMTB
+static std::unordered_map<std::string, cv::Ptr<cv::AlignMTB>> alignmtb_handles;
+static int alignmtb_counter = 0;
+TCL_CMD_IMPL(OpencvCreateAlignMTB) {
+    std::string handle = "alignmtb_" + std::to_string(++alignmtb_counter);
+    alignmtb_handles[handle] = cv::createAlignMTB();
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvAlignMTBProcess) {
+    if (objc < 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "alignmtb_handle images");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = alignmtb_handles.find(handle);
+    if (it == alignmtb_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid AlignMTB handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[2], &listLen, &listElems) != TCL_OK || listLen < 1) {
+        Tcl_SetResult(interp, (char*)"images must be a list of image handles", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<cv::Mat> images;
+    for (int i = 0; i < listLen; ++i) {
+        cv::Mat img = MatWrapper::GetMatFromObj(interp, listElems[i]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, (char*)"Invalid image in images", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        images.push_back(img);
+    }
+    it->second->process(images, images);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& img : images) {
+        Tcl_ListObjAppendElement(interp, result, MatWrapper::CreateTclObj(interp, img));
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyAlignMTB) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "alignmtb_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    alignmtb_handles.erase(handle);
+    return TCL_OK;
+}
+// CalibrateDebevec
+static std::unordered_map<std::string, cv::Ptr<cv::CalibrateDebevec>> calibratedebevec_handles;
+static int calibratedebevec_counter = 0;
+TCL_CMD_IMPL(OpencvCreateCalibrateDebevec) {
+    std::string handle = "calibratedebevec_" + std::to_string(++calibratedebevec_counter);
+    calibratedebevec_handles[handle] = cv::createCalibrateDebevec();
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvCalibrateDebevecProcess) {
+    if (objc < 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "calibratedebevec_handle images times");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = calibratedebevec_handles.find(handle);
+    if (it == calibratedebevec_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid CalibrateDebevec handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[2], &listLen, &listElems) != TCL_OK || listLen < 1) {
+        Tcl_SetResult(interp, (char*)"images must be a list of image handles", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<cv::Mat> images;
+    for (int i = 0; i < listLen; ++i) {
+        cv::Mat img = MatWrapper::GetMatFromObj(interp, listElems[i]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, (char*)"Invalid image in images", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        images.push_back(img);
+    }
+    int timesLen; Tcl_Obj** timesElems;
+    if (Tcl_ListObjGetElements(interp, objv[3], &timesLen, &timesElems) != TCL_OK || timesLen != listLen) {
+        Tcl_SetResult(interp, (char*)"times must be a list of floats matching images", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<float> times;
+    for (int i = 0; i < timesLen; ++i) {
+        double t; if (Tcl_GetDoubleFromObj(interp, timesElems[i], &t) != TCL_OK) return TCL_ERROR;
+        times.push_back((float)t);
+    }
+    cv::Mat response;
+    it->second->process(images, response, times);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, response));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyCalibrateDebevec) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "calibratedebevec_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    calibratedebevec_handles.erase(handle);
+    return TCL_OK;
+}
+// CalibrateRobertson
+static std::unordered_map<std::string, cv::Ptr<cv::CalibrateRobertson>> calibraterobertson_handles;
+static int calibraterobertson_counter = 0;
+TCL_CMD_IMPL(OpencvCreateCalibrateRobertson) {
+    std::string handle = "calibraterobertson_" + std::to_string(++calibraterobertson_counter);
+    calibraterobertson_handles[handle] = cv::createCalibrateRobertson();
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvCalibrateRobertsonProcess) {
+    if (objc < 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "calibraterobertson_handle images times");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    auto it = calibraterobertson_handles.find(handle);
+    if (it == calibraterobertson_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid CalibrateRobertson handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int listLen; Tcl_Obj** listElems;
+    if (Tcl_ListObjGetElements(interp, objv[2], &listLen, &listElems) != TCL_OK || listLen < 1) {
+        Tcl_SetResult(interp, (char*)"images must be a list of image handles", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<cv::Mat> images;
+    for (int i = 0; i < listLen; ++i) {
+        cv::Mat img = MatWrapper::GetMatFromObj(interp, listElems[i]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, (char*)"Invalid image in images", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        images.push_back(img);
+    }
+    int timesLen; Tcl_Obj** timesElems;
+    if (Tcl_ListObjGetElements(interp, objv[3], &timesLen, &timesElems) != TCL_OK || timesLen != listLen) {
+        Tcl_SetResult(interp, (char*)"times must be a list of floats matching images", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<float> times;
+    for (int i = 0; i < timesLen; ++i) {
+        double t; if (Tcl_GetDoubleFromObj(interp, timesElems[i], &t) != TCL_OK) return TCL_ERROR;
+        times.push_back((float)t);
+    }
+    cv::Mat response;
+    it->second->process(images, response, times);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, response));
+    return TCL_OK;
+}
+TCL_CMD_IMPL(OpencvDestroyCalibrateRobertson) {
+    if (objc != 2) {
+        Tcl_WrongNumArgs(interp, 1, objv, "calibraterobertson_handle");
+        return TCL_ERROR;
+    }
+    const char* handle = Tcl_GetString(objv[1]);
+    calibraterobertson_handles.erase(handle);
+    return TCL_OK;
+}
 
 void RegisterPhotoCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoising", OpencvFastNlMeansDenoising, nullptr, nullptr);
@@ -398,5 +790,31 @@ void RegisterPhotoCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::createMergeMertens", OpencvCreateMergeMertens, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::mergeMertensProcess", OpencvMergeMertensProcess, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::destroyMergeMertens", OpencvDestroyMergeMertens, nullptr, nullptr);
-    // ... Register other HDR/tonemap/align/calibrate commands here ...
+    Tcl_CreateObjCommand(interp, "opencv::createMergeDebevec", OpencvCreateMergeDebevec, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mergeDebevecProcess", OpencvMergeDebevecProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyMergeDebevec", OpencvDestroyMergeDebevec, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createMergeRobertson", OpencvCreateMergeRobertson, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::mergeRobertsonProcess", OpencvMergeRobertsonProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyMergeRobertson", OpencvDestroyMergeRobertson, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemap", OpencvCreateTonemap, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapProcess", OpencvTonemapProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemap", OpencvDestroyTonemap, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapDrago", OpencvCreateTonemapDrago, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapDragoProcess", OpencvTonemapDragoProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapDrago", OpencvDestroyTonemapDrago, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapMantiuk", OpencvCreateTonemapMantiuk, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapMantiukProcess", OpencvTonemapMantiukProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapMantiuk", OpencvDestroyTonemapMantiuk, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createTonemapReinhard", OpencvCreateTonemapReinhard, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tonemapReinhardProcess", OpencvTonemapReinhardProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapReinhard", OpencvDestroyTonemapReinhard, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createAlignMTB", OpencvCreateAlignMTB, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::alignMTBProcess", OpencvAlignMTBProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyAlignMTB", OpencvDestroyAlignMTB, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createCalibrateDebevec", OpencvCreateCalibrateDebevec, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calibrateDebevecProcess", OpencvCalibrateDebevecProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateDebevec", OpencvDestroyCalibrateDebevec, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::createCalibrateRobertson", OpencvCreateCalibrateRobertson, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calibrateRobertsonProcess", OpencvCalibrateRobertsonProcess, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateRobertson", OpencvDestroyCalibrateRobertson, nullptr, nullptr);
 } 
