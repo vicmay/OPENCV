@@ -10,7 +10,7 @@
 - [x] drawing     - Drawing functions (line, rectangle, putText, etc.)
 - [x] features2d  - Feature detection/matching (SIFT, ORB, etc.)
 - [x] calib3d     - Camera calibration, 3D, stereo
-- [ ] objdetect   - Object detection (Haar, HOG, QR, etc.)
+- [x] objdetect   - Object detection (Haar, HOG, QR, etc.)
 - [ ] ml          - Machine learning (SVM, KNN, etc.)
 - [ ] flann       - Nearest neighbor search
 - [ ] photo       - Computational photography (denoise, HDR, etc.)
