@@ -74,3 +74,9 @@ TCL_CMD_IMPL(OpencvCornerHarris) {
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dst));
     return TCL_OK;
 } 
+
+// Registration function for feature detection commands
+void RegisterFeatureDetectionCommands(Tcl_Interp* interp) {
+    Tcl_CreateObjCommand(interp, "opencv::good_features_to_track", OpencvGoodFeaturesToTrack, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::corner_harris", OpencvCornerHarris, nullptr, nullptr);
+} 
