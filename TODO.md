@@ -20,7 +20,7 @@
 
 ## Contrib/Extra Modules (optional)
 - [ ] xfeatures2d     - Extra 2D features (SURF, etc.)
-- [ ] ximgproc        - Extra image processing
+- [x] ximgproc        - Extra image processing
 - [ ] xphoto          - Extra computational photography
 - [ ] face            - Face recognition/analysis
 - [ ] text            - Text detection/OCR
