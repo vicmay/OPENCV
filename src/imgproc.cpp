@@ -341,4 +341,7 @@ void RegisterImgprocCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::minEnclosingCircle", MinEnclosingCircle_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::fitEllipse", FitEllipse_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::HoughCircles", HoughCircles_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::fitLine", FitLine_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::convexHull", ConvexHull_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::HoughLinesP", HoughLinesP_Cmd, nullptr, nullptr);
 } 
