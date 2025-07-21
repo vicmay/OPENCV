@@ -1,0 +1,37 @@
+#include <tcl.h>
+#include <vector>
+#include <string>
+
+// Forward declarations for registration functions from each module
+extern void RegisterCoreCommands(Tcl_Interp* interp);
+extern void RegisterImgprocCommands(Tcl_Interp* interp);
+extern void RegisterImgcodecsCommands(Tcl_Interp* interp);
+extern void RegisterHighguiCommands(Tcl_Interp* interp);
+extern void RegisterVideoioCommands(Tcl_Interp* interp);
+extern void RegisterDrawingCommands(Tcl_Interp* interp);
+
+extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
+    if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) return TCL_ERROR;
+    Tcl_Namespace* ns = Tcl_CreateNamespace(interp, "opencv", nullptr, nullptr);
+    if (!ns) return TCL_ERROR;
+    // Register all module commands
+    RegisterCoreCommands(interp);
+    RegisterImgprocCommands(interp);
+    RegisterImgcodecsCommands(interp);
+    RegisterHighguiCommands(interp);
+    RegisterVideoioCommands(interp);
+    RegisterDrawingCommands(interp);
+    Tcl_PkgProvide(interp, "opencv", "0.1");
+    return TCL_OK;
+}
+
+// Safe initialization function
+extern "C" int Opencv_SafeInit(Tcl_Interp* interp) {
+    return Opencv_Init(interp);
+}
+
+// Cleanup function
+extern "C" void Opencv_Exit(ClientData clientData) {
+    // This function is called when the extension is unloaded
+    // Cleanup is handled by TCL's interp deletion
+} 

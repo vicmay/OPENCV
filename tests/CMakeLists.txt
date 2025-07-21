@@ -1,0 +1,15 @@
+# Test configuration for TCL OpenCV bindings
+
+# Find TCL
+find_package(TCL REQUIRED)
+
+# Set executable permissions
+file(CHMOD ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+
+# Add test
+add_test(NAME test_opencv_tcl COMMAND ${TCL_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl)
+
+# Set test properties
+set_tests_properties(test_opencv_tcl PROPERTIES
+    ENVIRONMENT "TCLLIBPATH=${CMAKE_BINARY_DIR}"
+) 

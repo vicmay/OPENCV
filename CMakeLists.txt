@@ -1,0 +1,83 @@
+cmake_minimum_required(VERSION 3.10)
+project(opencv-tcl VERSION 1.0.0 LANGUAGES CXX)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find required packages
+find_package(TCL REQUIRED)
+find_package(OpenCV REQUIRED)
+find_package(PkgConfig REQUIRED)
+
+# Include directories
+include_directories(${TCL_INCLUDE_PATH})
+include_directories(${OpenCV_INCLUDE_DIRS})
+include_directories(include)
+
+# Source files
+set(SOURCES
+    src/opencv_tcl.cpp
+    src/mat_wrapper.cpp
+    src/image_processing.cpp
+    src/video_capture.cpp
+    src/drawing.cpp
+    src/feature_detection.cpp
+    src/utils.cpp
+)
+
+# Create shared library
+add_library(opencv_tcl SHARED ${SOURCES})
+
+# Link libraries
+target_link_libraries(opencv_tcl ${TCL_LIBRARY} ${OpenCV_LIBS})
+
+# Set output name
+set_target_properties(opencv_tcl PROPERTIES
+    OUTPUT_NAME "opencv"
+    PREFIX ""
+)
+
+# Installation
+install(TARGETS opencv_tcl
+    LIBRARY DESTINATION lib
+    RUNTIME DESTINATION bin
+)
+
+# Install TCL package files
+install(DIRECTORY tcl/
+    DESTINATION lib/opencv
+    FILES_MATCHING PATTERN "*.tcl"
+)
+
+# Install examples
+install(DIRECTORY examples/
+    DESTINATION share/opencv-tcl/examples
+    FILES_MATCHING PATTERN "*.tcl"
+)
+
+# Install documentation
+install(DIRECTORY docs/
+    DESTINATION share/opencv-tcl/docs
+    FILES_MATCHING PATTERN "*.md"
+)
+
+# Create pkgIndex.tcl
+configure_file(
+    ${CMAKE_CURRENT_SOURCE_DIR}/tcl/pkgIndex.tcl.in
+    ${CMAKE_CURRENT_BINARY_DIR}/pkgIndex.tcl
+    @ONLY
+)
+
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/pkgIndex.tcl
+    DESTINATION lib/opencv
+)
+
+# Testing
+enable_testing()
+add_subdirectory(tests)
+
+# Print configuration info
+message(STATUS "TCL version: ${TCL_VERSION}")
+message(STATUS "OpenCV version: ${OpenCV_VERSION}")
+message(STATUS "Build type: ${CMAKE_BUILD_TYPE}") 
