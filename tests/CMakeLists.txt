@@ -7,7 +7,8 @@ find_package(TCL REQUIRED)
 file(CHMOD ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
 
 # Add test
-add_test(NAME test_opencv_tcl COMMAND ${TCL_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl)
+add_test(NAME test_opencv_tcl COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl)
+add_test(NAME test_opencv_saliency COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_saliency.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES

@@ -1,605 +1,753 @@
-::opencv::saliency::motionBinWangApr2014SetVarMinArea
-::opencv::saliency::motionBinWangApr2014SetVarThreshold
-::opencv::saliency::objectnessBINGGetObjectnessValues
-::opencv::saliency::createFineGrained
-::opencv::saliency::motionBinWangApr2014SetVarAlpha
-::opencv::saliency::fineGrainedComputeSaliency
-::opencv::saliency::motionBinWangApr2014SetVarMaxArea
-::opencv::saliency::createMotionBinWangApr2014
-::opencv::saliency::motionBinWangApr2014SetTrainingPath
-::opencv::saliency::createSpectralResidual
-::opencv::saliency::motionBinWangApr2014ComputeSaliency
-::opencv::saliency::info
-::opencv::saliency::motionBinWangApr2014SetImagesize
-::opencv::saliency::objectnessBINGSetBBResDir
-::opencv::saliency::motionBinWangApr2014SetVarSigma
-::opencv::saliency::createObjectnessBING
-::opencv::saliency::spectralResidualComputeSaliency
-::opencv::saliency::fineGrainedComputeBinaryMap
-::opencv::saliency::objectnessBINGComputeSaliency
-::opencv::saliency::objectnessBINGSetTrainingPath
-::opencv::saliency::motionBinWangApr2014SetVarBeta
-::opencv::saliency::spectralResidualComputeBinaryMap
-::opencv::bioinspired::retinaSetColorSaturation
-::opencv::bioinspired::info
-::opencv::bioinspired::retinaGetMagno
-::opencv::bioinspired::retinaGetParvoRAW
-::opencv::bioinspired::retinaActivateMovingContoursProcessing
-::opencv::bioinspired::retinaWrite
-::opencv::bioinspired::retinaGetInputSize
-::opencv::bioinspired::createRetina
-::opencv::bioinspired::retinaGetOutputSize
-::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel
-::opencv::bioinspired::retinaRun
-::opencv::bioinspired::retinaPrintSetup
-::opencv::bioinspired::retinaApplyFastToneMapping
-::opencv::bioinspired::retinaGetParvo
-::opencv::bioinspired::retinaSetupIPLMagnoChannel
-::opencv::bioinspired::retinaSetup
-::opencv::bioinspired::retinaActivateContoursProcessing
-::opencv::bioinspired::retinaClearBuffers
-::opencv::bioinspired::retinaGetParameters
-::opencv::bioinspired::retinaGetMagnoRAW
-::opencv::dnn::getLayerNames
-::opencv::dnn::blobFromImages
-::opencv::dnn::setHalideScheduler
-::opencv::dnn::readNetFromTensorflow
-::opencv::dnn::readNet
-::opencv::dnn::setPreferableTarget
-::opencv::dnn::readNetFromCaffe
-::opencv::dnn::setParam
-::opencv::dnn::getLayer
-::opencv::dnn::forward
-::opencv::dnn::readNetFromDarknet
-::opencv::dnn::getParam
-::opencv::dnn::readNetFromONNX
-::opencv::dnn::getFLOPS
-::opencv::dnn::setInput
-::opencv::dnn::setPreferableBackend
-::opencv::dnn::netDump
-::opencv::dnn::setInputShape
-::opencv::dnn::netEmpty
-::opencv::dnn::getPerfProfile
-::opencv::dnn::getUnconnectedOutLayers
-::opencv::dnn::blobFromImage
-::opencv::core::hconcat
-::opencv::core::reshape
-::opencv::core::minMaxLoc
-::opencv::core::bitwiseNot
-::opencv::core::multiply
-::opencv::core::mean
-::opencv::core::clone
-::opencv::core::roi
-::opencv::core::flip
-::opencv::core::zeros
-::opencv::core::inRange
-::opencv::core::matDestroy
-::opencv::core::ones
-::opencv::core::divide
-::opencv::core::copyTo
-::opencv::core::trace
-::opencv::core::matAt
-::opencv::core::setTo
-::opencv::core::addScalar
-::opencv::core::transpose
-::opencv::core::bitwiseXor
-::opencv::core::bitwiseOr
-::opencv::core::subtract
-::opencv::core::repeat
-::opencv::core::add
-::opencv::core::bitwiseAnd
-::opencv::core::meanStdDev
-::opencv::core::eye
-::opencv::core::convertTo
-::opencv::core::countNonZero
-::opencv::core::norm
-::opencv::core::diag
-::opencv::core::range
-::opencv::core::sum
-::opencv::core::matSet
-::opencv::core::matInfo
-::opencv::core::vconcat
-::opencv::core::setIdentity
-::opencv::core::multiplyScalar
-::opencv::core::matCreate
-::opencv::core::compare
-::opencv::core::dot
-::opencv::core::absdiff
-::opencv::imgproc::pyrUp
-::opencv::imgproc::HoughCircles
-::opencv::imgproc::Canny
-::opencv::imgproc::matchTemplate
-::opencv::imgproc::adaptiveThreshold
-::opencv::imgproc::dilate
-::opencv::imgproc::drawContours
-::opencv::imgproc::filter2D
-::opencv::imgproc::sepFilter2D
-::opencv::imgproc::Sobel
-::opencv::imgproc::getPerspectiveTransform
-::opencv::imgproc::GaussianBlur
-::opencv::imgproc::getRotationMatrix2D
-::opencv::imgproc::connectedComponentsWithStats
-::opencv::imgproc::blur
-::opencv::imgproc::boxFilter
-::opencv::imgproc::equalizeHist
-::opencv::imgproc::minEnclosingCircle
-::opencv::imgproc::grabCut
-::opencv::imgproc::warpPerspective
-::opencv::imgproc::convexityDefects
-::opencv::imgproc::HuMoments
-::opencv::imgproc::Scharr
-::opencv::imgproc::Laplacian
-::opencv::imgproc::getAffineTransform
-::opencv::imgproc::fitEllipse
-::opencv::imgproc::approxPolyDP
-::opencv::imgproc::warpAffine
-::opencv::imgproc::pyrDown
-::opencv::imgproc::moments
-::opencv::imgproc::floodFill
-::opencv::imgproc::boundingRect
-::opencv::imgproc::threshold
-::opencv::imgproc::remap
-::opencv::imgproc::convexHull
-::opencv::imgproc::resize
-::opencv::imgproc::pointPolygonTest
-::opencv::imgproc::bilateralFilter
-::opencv::imgproc::erode
-::opencv::imgproc::connectedComponents
-::opencv::imgproc::fitLine
-::opencv::imgproc::cvtColor
-::opencv::imgproc::morphologyEx
-::opencv::imgproc::arcLength
-::opencv::imgproc::medianBlur
-::opencv::imgproc::findNonZero
-::opencv::imgproc::findContours
-::opencv::imgproc::HoughLines
-::opencv::imgproc::HoughLinesP
-::opencv::ml::kNearestPredict
-::opencv::ml::annMLPPredict
-::opencv::ml::rTreesCreate
-::opencv::ml::annMLPCreate
-::opencv::ml::kNearestTrain
-::opencv::ml::annMLPTrain
-::opencv::ml::rTreesPredict
-::opencv::ml::svmPredict
-::opencv::ml::kNearestCreate
-::opencv::ml::svmCreate
-::opencv::ml::rTreesTrain
-::opencv::ml::svmSetKernel
-::opencv::ml::svmSetType
-::opencv::ml::svmTrainAuto
-::opencv::ml::svmSetC
-::opencv::ml::svmSetGamma
-::opencv::ml::svmSave
-::opencv::ml::svmLoad
-::opencv::aruco::refineDetectedMarkers
-::opencv::aruco::drawMarker
-::opencv::aruco::getPredefinedDictionary
-::opencv::aruco::drawDetectedMarkers
-::opencv::aruco::createGridBoard
-::opencv::aruco::estimatePoseSingleMarkers
-::opencv::aruco::detectMarkers
-::opencv::aruco::estimatePoseBoard
-::opencv::xphoto::tonemapDurandGetContrast
-::opencv::xphoto::createGrayworldWB
-::opencv::xphoto::whiteBalancerBalanceWhite
-::opencv::xphoto::simpleWBGetInputMax
-::opencv::xphoto::grayworldWBGetSaturationThreshold
-::opencv::xphoto::simpleWBGetP
-::opencv::xphoto::dctDenoising
-::opencv::xphoto::learningBasedWBGetSetHistBinNum
-::opencv::xphoto::bm3dDenoising
-::opencv::xphoto::simpleWBGetOutputMin
-::opencv::xphoto::tonemapDurandProcess
-::opencv::xphoto::applyChannelGains
-::opencv::xphoto::tonemapDurandGetSigmaColor
-::opencv::xphoto::learningBasedWBGetSetRangeMaxVal
-::opencv::xphoto::simpleWBGetOutputMax
-::opencv::xphoto::inpaint
-::opencv::xphoto::tonemapDurandGetSaturation
-::opencv::xphoto::learningBasedWBExtractSimpleFeatures
-::opencv::xphoto::createLearningBasedWB
-::opencv::xphoto::createTonemapDurand
-::opencv::xphoto::oilPainting
-::opencv::xphoto::tonemapDurandGetSigmaSpace
-::opencv::xphoto::learningBasedWBGetSaturationThreshold
-::opencv::xphoto::createSimpleWB
-::opencv::xphoto::simpleWBGetInputMin
-::opencv::optflow::calcGlobalOrientation
-::opencv::optflow::readOpticalFlow
-::opencv::optflow::createPCAFlow
-::opencv::optflow::calcOpticalFlowSF
-::opencv::optflow::calcOpticalFlowSparseRLOF
-::opencv::optflow::calcOpticalFlowDenseRLOF
-::opencv::optflow::updateMotionHistory
-::opencv::optflow::info
-::opencv::optflow::createSparseToDense
-::opencv::optflow::createSparseRLOF
-::opencv::optflow::calcMotionGradient
-::opencv::optflow::calcOpticalFlowSparseToDense
-::opencv::optflow::segmentMotion
-::opencv::optflow::createDualTVL1
-::opencv::optflow::createDeepFlow
-::opencv::optflow::createDenseRLOF
-::opencv::optflow::createSimpleFlow
-::opencv::optflow::writeOpticalFlow
-::opencv::tracking::findTransformECC
-::opencv::tracking::createKCF
-::opencv::tracking::trackerInit
-::opencv::tracking::calcOpticalFlowPyrLK
-::opencv::tracking::bgsubApply
-::opencv::tracking::buildOpticalFlowPyramid
-::opencv::tracking::calcOpticalFlowFarneback
-::opencv::tracking::kalmanCorrect
-::opencv::tracking::bgsubGetBackgroundImage
-::opencv::tracking::meanShift
-::opencv::tracking::kalmanPredict
-::opencv::tracking::trackerUpdate
-::opencv::tracking::createCSRT
-::opencv::tracking::createKalman
-::opencv::tracking::kalmanInit
-::opencv::tracking::bgsubCreateMOG2
-::opencv::tracking::createMIL
-::opencv::tracking::CamShift
-::opencv::tracking::estimateRigidTransform
-::opencv::drawing::drawMatches
-::opencv::drawing::drawContours
-::opencv::drawing::putText
-::opencv::drawing::line
-::opencv::drawing::drawMarker
-::opencv::drawing::drawChessboardCorners
-::opencv::drawing::circle
-::opencv::drawing::fillPoly
-::opencv::drawing::drawKeypoints
-::opencv::drawing::arrowedLine
-::opencv::drawing::rectangle
-::opencv::drawing::ellipse
-::opencv::drawing::fillConvexPoly
-::opencv::drawing::polylines
-::opencv::bgsegm::createBackgroundSubtractorGMG
-::opencv::bgsegm::createBackgroundSubtractorMOG
-::opencv::bgsegm::createBackgroundSubtractorGSOC
-::opencv::bgsegm::apply
-::opencv::bgsegm::createBackgroundSubtractorLSBP
-::opencv::bgsegm::createBackgroundSubtractorCNT
-::opencv::bgsegm::clear
-::opencv::bgsegm::getBackgroundImage
-::opencv::text::textDetectorDetect
-::opencv::text::createOCRBeamSearchDecoder
-::opencv::text::ocrHMMDecoderRun
-::opencv::text::erFilterRun
-::opencv::text::ocrBeamSearchDecoderRun
-::opencv::text::loadOCRBeamSearchClassifierCNN
-::opencv::text::loadOCRHMMClassifier
-::opencv::text::createTextDetector
-::opencv::text::createOCRTesseract
-::opencv::text::textDetectorCNNDetect
-::opencv::text::createOCRHMMTransitionsTable
-::opencv::text::createOCRHMMDecoder
-::opencv::text::loadOCRHMMClassifierCNN
-::opencv::text::erGrouping
-::opencv::text::createTextDetectorCNN
-::opencv::text::computeNMChannels
-::opencv::text::createERFilterNM1
-::opencv::text::loadOCRHMMClassifierNM
-::opencv::text::ocrTesseractRun
-::opencv::highgui::setTrackbarPos
-::opencv::highgui::setWindowProperty
-::opencv::highgui::selectROI
-::opencv::highgui::destroyWindow
-::opencv::highgui::resizeWindow
-::opencv::highgui::getTrackbarPos
-::opencv::highgui::selectROIs
-::opencv::highgui::getWindowProperty
-::opencv::highgui::destroyAllWindows
-::opencv::highgui::setWindowTitle
-::opencv::highgui::createTrackbar
-::opencv::highgui::moveWindow
-::opencv::highgui::setMouseCallback
-::opencv::highgui::namedWindow
-::opencv::highgui::waitKey
-::opencv::highgui::imshow
-::opencv::imgcodecs::imencode
-::opencv::imgcodecs::imwrite
-::opencv::imgcodecs::imdecode
-::opencv::imgcodecs::imread
-::opencv::plot::plot2dRender
-::opencv::plot::plot2dSet
-::opencv::plot::createPlot2d
-::opencv::face::eigenGetProjections
-::opencv::face::lbphUpdate
-::opencv::face::lbphGetLabels
-::opencv::face::facemarkAAMLoadModel
-::opencv::face::eigenGetLabelInfo
-::opencv::face::facemarkAddTrainingSample
-::opencv::face::createLBPHFaceRecognizer
-::opencv::face::createMACE
-::opencv::face::maceAuthenticate
-::opencv::face::fisherGetLabelInfo
-::opencv::face::facemarkSetFaceDetector
-::opencv::face::createFacemarkLBF
-::opencv::face::lbphGetLabelInfo
-::opencv::face::deleteStandardCollector
-::opencv::face::eigenUpdate
-::opencv::face::createFisherFaceRecognizer
-::opencv::face::createFacemarkAAM
-::opencv::face::loadTrainingData
-::opencv::face::eigenGetEigenVectors
-::opencv::face::fisherGetProjections
-::opencv::face::facemarkLBFFit
-::opencv::face::createEigenFaceRecognizer
-::opencv::face::eigenPredict
-::opencv::face::facemarkGetData
-::opencv::face::lbphTrain
-::opencv::face::eigenTrain
-::opencv::face::getFacesHAAR
-::opencv::face::createFacemarkKazemi
-::opencv::face::eigenGetEigenValues
-::opencv::face::loadFacePoints
-::opencv::face::facemarkAAMFit
-::opencv::face::facemarkLBFLoadModel
-::opencv::face::getFacesWithParams
-::opencv::face::deleteCParams
-::opencv::face::getFaces
-::opencv::face::createStandardCollector
-::opencv::face::fisherUpdate
-::opencv::face::maceTrain
-::opencv::face::fisherGetLabelsByString
-::opencv::face::eigenSave
-::opencv::face::fisherTrain
-::opencv::face::eigenLoad
-::opencv::face::eigenSetLabelInfo
-::opencv::face::createCParams
-::opencv::face::drawFacemarks
-::opencv::face::facemarkGetFaces
-::opencv::face::lbphGetHistograms
-::opencv::face::fisherGetEigenVectors
-::opencv::face::fisherSave
-::opencv::face::lbphPredict
-::opencv::face::fisherLoad
-::opencv::face::fisherSetLabelInfo
-::opencv::face::fisherGetEigenValues
-::opencv::face::loadDatasetList
-::opencv::face::lbphGetLabelsByString
-::opencv::face::fisherPredict
-::opencv::face::facemarkKazemiLoadModel
-::opencv::face::lbphSave
-::opencv::face::eigenGetLabelsByString
-::opencv::face::facemarkTraining
-::opencv::face::lbphSetLabelInfo
-::opencv::face::lbphLoad
-::opencv::face::facemarkKazemiFit
-::opencv::videoio::VideoWriterCreate
-::opencv::videoio::VideoCaptureIsOpened
-::opencv::videoio::VideoWriterIsOpened
-::opencv::videoio::VideoCaptureGetBackendName
-::opencv::videoio::VideoWriterGetBackendName
-::opencv::videoio::VideoWriterRelease
-::opencv::videoio::VideoWriterWrite
-::opencv::videoio::VideoCaptureSet
-::opencv::videoio::VideoCaptureGrab
-::opencv::videoio::VideoCaptureRetrieve
-::opencv::videoio::VideoCaptureGet
-::opencv::videoio::VideoCaptureSetExceptionMode
-::opencv::videoio::VideoCaptureRelease
-::opencv::videoio::VideoCaptureOpen
-::opencv::videoio::VideoWriterOpen
-::opencv::videoio::VideoCaptureCreate
-::opencv::videoio::VideoCaptureRead
-::opencv::videoio::VideoCaptureGetExceptionMode
-::opencv::ximgproc::superpixelSeedsGetLabels
-::opencv::ximgproc::fastLineDetectorRelease
-::opencv::ximgproc::createSuperpixelSeeds
-::opencv::ximgproc::superpixelLscGetLabelContourMask
-::opencv::ximgproc::superpixelLscIterate
-::opencv::ximgproc::structuredEdgeDetectionRelease
-::opencv::ximgproc::structuredEdgeDetectionDetectEdges
-::opencv::ximgproc::createEdgeBoxes
-::opencv::ximgproc::superpixelSlicGetLabelContourMask
-::opencv::ximgproc::superpixelSlicIterate
-::opencv::ximgproc::superpixelSeedsGetLabelContourMask
-::opencv::ximgproc::superpixelSeedsIterate
-::opencv::ximgproc::amFilter
-::opencv::ximgproc::createStructuredEdgeDetection
-::opencv::ximgproc::edgeBoxesGetBoundingBoxes
-::opencv::ximgproc::superpixelSlicEnforceLabelConnectivity
-::opencv::ximgproc::weightedMedianFilter
-::opencv::ximgproc::fourierDescriptors
-::opencv::ximgproc::superpixelSlicGetNumberOfSuperpixels
-::opencv::ximgproc::l0Smooth
-::opencv::ximgproc::dtFilter
-::opencv::ximgproc::fastGlobalSmootherFilter
-::opencv::ximgproc::structuredEdgeDetectionEdgesNms
-::opencv::ximgproc::edgeBoxesRelease
-::opencv::ximgproc::thinning
-::opencv::ximgproc::bilateralTextureFilter
-::opencv::ximgproc::createSuperpixelSlic
-::opencv::ximgproc::guidedFilter
-::opencv::ximgproc::ridgeFilter
-::opencv::ximgproc::fastLineDetectorDetect
-::opencv::ximgproc::niBlackThreshold
-::opencv::ximgproc::structuredEdgeDetectionComputeOrientation
-::opencv::ximgproc::anisotropicDiffusion
-::opencv::ximgproc::jointBilateralFilter
-::opencv::ximgproc::fastLineDetectorDrawSegments
-::opencv::ximgproc::createFastLineDetector
-::opencv::ximgproc::superpixelLscEnforceLabelConnectivity
-::opencv::ximgproc::superpixelLscGetNumberOfSuperpixels
-::opencv::ximgproc::rollingGuidanceFilter
-::opencv::ximgproc::edgeBoxesSetParams
-::opencv::ximgproc::superpixelLscGetLabels
-::opencv::ximgproc::version
-::opencv::ximgproc::superpixelSeedsGetNumberOfSuperpixels
-::opencv::ximgproc::createSuperpixelLsc
-::opencv::ximgproc::superpixelSlicGetLabels
-::opencv::ximgproc::fastBilateralSolverFilter
-::opencv::stereo::stereoBMGetNumDisparities
-::opencv::stereo::stereoBMGetPreFilterCap
-::opencv::stereo::stereoBMGetDisp12MaxDiff
-::opencv::stereo::stereoBMSetBlockSize
-::opencv::stereo::stereoSGBMSetMinDisparity
-::opencv::stereo::stereoSGBMGetNumDisparities
-::opencv::stereo::stereoBMSetSpeckleWindowSize
-::opencv::stereo::stereoBMSetROI1
-::opencv::stereo::stereoBMSetSpeckleRange
-::opencv::stereo::stereoBMSetROI2
-::opencv::stereo::stereoSGBMGetBlockSize
-::opencv::stereo::stereoSGBMGetSpeckleWindowSize
-::opencv::stereo::stereoBMSetNumDisparities
-::opencv::stereo::stereoBMSetPreFilterCap
-::opencv::stereo::stereoSGBMSetUniquenessRatio
-::opencv::stereo::stereoBMGetUniquenessRatio
-::opencv::stereo::stereoSGBMSetNumDisparities
-::opencv::stereo::info
-::opencv::stereo::stereoBMSetPreFilterSize
-::opencv::stereo::stereoBMGetMinDisparity
-::opencv::stereo::stereoBMCompute
-::opencv::stereo::stereoBMGetBlockSize
-::opencv::stereo::stereoBMGetSpeckleWindowSize
-::opencv::stereo::stereoBMGetSmallerBlockSize
-::opencv::stereo::stereoBMGetTextureThreshold
-::opencv::stereo::stereoSGBMGetSpeckleRange
-::opencv::stereo::stereoSGBMSetDisp12MaxDiff
-::opencv::stereo::stereoBMSetMinDisparity
-::opencv::stereo::stereoSGBMGetUniquenessRatio
-::opencv::stereo::stereoBMSetPreFilterType
-::opencv::stereo::stereoSGBMGetPreFilterCap
-::opencv::stereo::stereoSGBMGetMode
-::opencv::stereo::stereoBMGetPreFilterSize
-::opencv::stereo::stereoBMSetSmallerBlockSize
-::opencv::stereo::stereoBMSetTextureThreshold
-::opencv::stereo::stereoSGBMSetSpeckleRange
-::opencv::stereo::stereoSGBMGetP1
-::opencv::stereo::stereoSGBMGetP2
-::opencv::stereo::stereoBMSetDisp12MaxDiff
-::opencv::stereo::createStereoSGBM
-::opencv::stereo::stereoSGBMSetPreFilterCap
-::opencv::stereo::stereoSGBMSetMode
-::opencv::stereo::stereoSGBMSetBlockSize
-::opencv::stereo::stereoSGBMGetDisp12MaxDiff
-::opencv::stereo::stereoSGBMSetP1
-::opencv::stereo::stereoSGBMCompute
-::opencv::stereo::stereoBMGetPreFilterType
-::opencv::stereo::stereoSGBMGetMinDisparity
-::opencv::stereo::stereoSGBMSetP2
-::opencv::stereo::stereoSGBMSetSpeckleWindowSize
-::opencv::stereo::stereoBMSetUniquenessRatio
-::opencv::stereo::stereoBMGetROI1
-::opencv::stereo::createStereoBM
-::opencv::stereo::stereoBMGetSpeckleRange
-::opencv::stereo::stereoBMGetROI2
-::opencv::calib3d::initUndistortRectifyMap
-::opencv::calib3d::stereoRectify
-::opencv::calib3d::projectPoints
-::opencv::calib3d::calibrateCamera
-::opencv::calib3d::undistortPoints
-::opencv::calib3d::stereoCalibrate
-::opencv::calib3d::triangulatePoints
-::opencv::calib3d::findFundamentalMat
-::opencv::calib3d::reprojectImageTo3D
-::opencv::calib3d::findHomography
-::opencv::calib3d::solvePnP
-::opencv::photo::createTonemap
-::opencv::photo::destroyMergeRobertson
-::opencv::photo::destroyMergeDebevec
-::opencv::photo::destroyMergeMertens
-::opencv::photo::decolor
-::opencv::photo::createAlignMTB
-::opencv::photo::stylization
-::opencv::photo::fastNlMeansDenoising
-::opencv::photo::fastNlMeansDenoisingColored
-::opencv::photo::createTonemapReinhard
-::opencv::photo::createTonemapDrago
-::opencv::photo::mergeRobertsonProcess
-::opencv::photo::mergeDebevecProcess
-::opencv::photo::mergeMertensProcess
-::opencv::photo::detailEnhance
-::opencv::photo::destroyTonemap
-::opencv::photo::fastNlMeansDenoisingMulti
-::opencv::photo::fastNlMeansDenoisingColoredMulti
-::opencv::photo::destroyAlignMTB
-::opencv::photo::tonemapReinhardProcess
-::opencv::photo::tonemapDragoProcess
-::opencv::photo::edgePreservingFilter
-::opencv::photo::createCalibrateRobertson
-::opencv::photo::createCalibrateDebevec
-::opencv::photo::createTonemapMantiuk
-::opencv::photo::createMergeRobertson
-::opencv::photo::createMergeDebevec
-::opencv::photo::createMergeMertens
-::opencv::photo::destroyTonemapReinhard
-::opencv::photo::destroyTonemapDrago
-::opencv::photo::tonemapProcess
-::opencv::photo::inpaint
-::opencv::photo::illuminationChange
-::opencv::photo::calibrateRobertsonProcess
-::opencv::photo::calibrateDebevecProcess
-::opencv::photo::tonemapMantiukProcess
-::opencv::photo::alignMTBProcess
-::opencv::photo::denoise_TVL1
-::opencv::photo::colorChange
-::opencv::photo::textureFlattening
-::opencv::photo::pencilSketch
-::opencv::photo::seamlessClone
-::opencv::photo::destroyCalibrateRobertson
-::opencv::photo::destroyCalibrateDebevec
-::opencv::photo::destroyTonemapMantiuk
-::opencv::surfaceMatching::createPPF3DDetector
-::opencv::surfaceMatching::poseGetPoseMatrix
-::opencv::surfaceMatching::poseGetQuaternion
-::opencv::surfaceMatching::loadPLYSimple
-::opencv::surfaceMatching::createICP
-::opencv::surfaceMatching::writePLY
-::opencv::surfaceMatching::ppf3dMatch
-::opencv::surfaceMatching::ppf3dSetSearchParams
-::opencv::surfaceMatching::icpRegisterModelToScene
-::opencv::surfaceMatching::ppf3dTrainModel
-::opencv::surfaceMatching::icpRegisterModelToScenePoses
-::opencv::surfaceMatching::poseGetTranslation
-::opencv::objdetect::detectMultiScale
-::opencv::objdetect::groupRectangles
-::opencv::objdetect::QRCode_detectAndDecode
-::opencv::objdetect::QRCode_decode
-::opencv::objdetect::QRCode_create
-::opencv::objdetect::HOG_detectMultiScale
-::opencv::objdetect::HOG_setSVMDetector
-::opencv::objdetect::HOG_create
-::opencv::objdetect::QRCode_detect
-::opencv::objdetect::HOG_detect
-::opencv::objdetect::detectMultiScaleAdv
-::opencv::structuredLight::sinusoidalPatternGenerate
-::opencv::structuredLight::createGrayCodePattern
-::opencv::structuredLight::grayCodePatternRelease
-::opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap
-::opencv::structuredLight::createSinusoidalPattern
-::opencv::structuredLight::sinusoidalPatternRelease
-::opencv::structuredLight::grayCodePatternGetImagesForShadowMasks
-::opencv::structuredLight::grayCodePatternSetBlackThreshold
-::opencv::structuredLight::grayCodePatternSetWhiteThreshold
-::opencv::structuredLight::grayCodePatternGenerate
-::opencv::stitching::stitcher_status
-::opencv::stitching::stitcher_estimateTransform
-::opencv::stitching::stitcher_create
-::opencv::stitching::stitchImages
-::opencv::stitching::stitcher_composePanorama
-::opencv::stitching::stitcher_setMode
-::opencv::stitching::stitcher_destroy
-::opencv::features2d::bfMatcherKnnMatch
-::opencv::features2d::detectAndCompute
-::opencv::features2d::bfMatcherMatch
-::opencv::features2d::siftCreate
-::opencv::features2d::orbCreate
-::opencv::features2d::briskCreate
-::opencv::features2d::computeDescriptors
-::opencv::features2d::akazeCreate
-::opencv::features2d::bfMatcherCreate
-::opencv::features2d::cornerHarris
-::opencv::features2d::fastCreate
-::opencv::features2d::detectKeypoints
-::opencv::flann::loadIndex
-::opencv::flann::createIndex
-::opencv::flann::releaseIndex
-::opencv::flann::knnSearch
-::opencv::flann::radiusSearch
-::opencv::flann::saveIndex
+# OpenCV Tcl Command Test & Documentation Tracker
 
+This file lists all OpenCV Tcl commands to be tested and documented. For each command, update the 'Test Status' and 'Doc Status' columns as work progresses.
+
+- **Test Status**: Pending | In Progress | Complete
+- **Doc Status**: Pending | In Progress | Complete
+- Please keep commands in their current order and do not rename them.
+
+---
+
+## ::opencv::saliency
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::saliency::motionBinWangApr2014SetVarMinArea | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetVarThreshold | Complete | Complete |
+| ::opencv::saliency::objectnessBINGGetObjectnessValues | Complete | Complete |
+| ::opencv::saliency::createFineGrained | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetVarAlpha | Complete | Complete |
+| ::opencv::saliency::fineGrainedComputeSaliency | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetVarMaxArea | Complete | Complete |
+| ::opencv::saliency::createMotionBinWangApr2014 | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetTrainingPath | Complete | Complete |
+| ::opencv::saliency::createSpectralResidual | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014ComputeSaliency | Complete | Complete |
+| ::opencv::saliency::info | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetImagesize | Complete | Complete |
+| ::opencv::saliency::objectnessBINGSetBBResDir | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetVarSigma | Complete | Complete |
+| ::opencv::saliency::createObjectnessBING | Complete | Complete |
+| ::opencv::saliency::spectralResidualComputeSaliency | Complete | Complete |
+| ::opencv::saliency::fineGrainedComputeBinaryMap | Complete | Complete |
+| ::opencv::saliency::objectnessBINGComputeSaliency | Complete | Complete |
+| ::opencv::saliency::objectnessBINGSetTrainingPath | Complete | Complete |
+| ::opencv::saliency::motionBinWangApr2014SetVarBeta | Complete | Complete |
+| ::opencv::saliency::spectralResidualComputeBinaryMap | Complete | Complete |
+
+## ::opencv::bioinspired
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::bioinspired::retinaSetColorSaturation | Pending | Pending |
+| ::opencv::bioinspired::info | Pending | Pending |
+| ::opencv::bioinspired::retinaGetMagno | Pending | Pending |
+| ::opencv::bioinspired::retinaGetParvoRAW | Pending | Pending |
+| ::opencv::bioinspired::retinaActivateMovingContoursProcessing | Pending | Pending |
+| ::opencv::bioinspired::retinaWrite | Pending | Pending |
+| ::opencv::bioinspired::retinaGetInputSize | Pending | Pending |
+| ::opencv::bioinspired::createRetina | Pending | Pending |
+| ::opencv::bioinspired::retinaGetOutputSize | Pending | Pending |
+| ::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel | Pending | Pending |
+| ::opencv::bioinspired::retinaRun | Pending | Pending |
+| ::opencv::bioinspired::retinaPrintSetup | Pending | Pending |
+| ::opencv::bioinspired::retinaApplyFastToneMapping | Pending | Pending |
+| ::opencv::bioinspired::retinaGetParvo | Pending | Pending |
+| ::opencv::bioinspired::retinaSetupIPLMagnoChannel | Pending | Pending |
+| ::opencv::bioinspired::retinaSetup | Pending | Pending |
+| ::opencv::bioinspired::retinaActivateContoursProcessing | Pending | Pending |
+| ::opencv::bioinspired::retinaClearBuffers | Pending | Pending |
+| ::opencv::bioinspired::retinaGetParameters | Pending | Pending |
+| ::opencv::bioinspired::retinaGetMagnoRAW | Pending | Pending |
+
+## ::opencv::dnn
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::dnn::getLayerNames | Pending | Pending |
+| ::opencv::dnn::blobFromImages | Pending | Pending |
+| ::opencv::dnn::setHalideScheduler | Pending | Pending |
+| ::opencv::dnn::readNetFromTensorflow | Pending | Pending |
+| ::opencv::dnn::readNet | Pending | Pending |
+| ::opencv::dnn::setPreferableTarget | Pending | Pending |
+| ::opencv::dnn::readNetFromCaffe | Pending | Pending |
+| ::opencv::dnn::setParam | Pending | Pending |
+| ::opencv::dnn::getLayer | Pending | Pending |
+| ::opencv::dnn::forward | Pending | Pending |
+| ::opencv::dnn::readNetFromDarknet | Pending | Pending |
+| ::opencv::dnn::getParam | Pending | Pending |
+| ::opencv::dnn::readNetFromONNX | Pending | Pending |
+| ::opencv::dnn::getFLOPS | Pending | Pending |
+| ::opencv::dnn::setInput | Pending | Pending |
+| ::opencv::dnn::setPreferableBackend | Pending | Pending |
+| ::opencv::dnn::netDump | Pending | Pending |
+| ::opencv::dnn::setInputShape | Pending | Pending |
+| ::opencv::dnn::netEmpty | Pending | Pending |
+| ::opencv::dnn::getPerfProfile | Pending | Pending |
+| ::opencv::dnn::getUnconnectedOutLayers | Pending | Pending |
+| ::opencv::dnn::blobFromImage | Pending | Pending |
+
+## ::opencv::core
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::core::hconcat | Pending | Pending |
+| ::opencv::core::reshape | Pending | Pending |
+| ::opencv::core::minMaxLoc | Pending | Pending |
+| ::opencv::core::bitwiseNot | Pending | Pending |
+| ::opencv::core::multiply | Pending | Pending |
+| ::opencv::core::mean | Pending | Pending |
+| ::opencv::core::clone | Pending | Pending |
+| ::opencv::core::roi | Pending | Pending |
+| ::opencv::core::flip | Pending | Pending |
+| ::opencv::core::zeros | Pending | Pending |
+| ::opencv::core::inRange | Pending | Pending |
+| ::opencv::core::matDestroy | Pending | Pending |
+| ::opencv::core::ones | Pending | Pending |
+| ::opencv::core::divide | Pending | Pending |
+| ::opencv::core::copyTo | Pending | Pending |
+| ::opencv::core::trace | Pending | Pending |
+| ::opencv::core::matAt | Pending | Pending |
+| ::opencv::core::setTo | Pending | Pending |
+| ::opencv::core::addScalar | Pending | Pending |
+| ::opencv::core::transpose | Pending | Pending |
+| ::opencv::core::bitwiseXor | Pending | Pending |
+| ::opencv::core::bitwiseOr | Pending | Pending |
+| ::opencv::core::subtract | Pending | Pending |
+| ::opencv::core::repeat | Pending | Pending |
+| ::opencv::core::add | Pending | Pending |
+| ::opencv::core::bitwiseAnd | Pending | Pending |
+| ::opencv::core::meanStdDev | Pending | Pending |
+| ::opencv::core::eye | Pending | Pending |
+| ::opencv::core::convertTo | Pending | Pending |
+| ::opencv::core::countNonZero | Pending | Pending |
+| ::opencv::core::norm | Pending | Pending |
+| ::opencv::core::diag | Pending | Pending |
+| ::opencv::core::range | Pending | Pending |
+| ::opencv::core::sum | Pending | Pending |
+| ::opencv::core::matSet | Pending | Pending |
+| ::opencv::core::matInfo | Pending | Pending |
+| ::opencv::core::vconcat | Pending | Pending |
+| ::opencv::core::setIdentity | Pending | Pending |
+| ::opencv::core::multiplyScalar | Pending | Pending |
+| ::opencv::core::matCreate | Pending | Pending |
+| ::opencv::core::compare | Pending | Pending |
+| ::opencv::core::dot | Pending | Pending |
+| ::opencv::core::absdiff | Pending | Pending |
+
+## ::opencv::imgproc
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::imgproc::pyrUp | Pending | Pending |
+| ::opencv::imgproc::HoughCircles | Pending | Pending |
+| ::opencv::imgproc::Canny | Pending | Pending |
+| ::opencv::imgproc::matchTemplate | Pending | Pending |
+| ::opencv::imgproc::adaptiveThreshold | Pending | Pending |
+| ::opencv::imgproc::dilate | Pending | Pending |
+| ::opencv::imgproc::drawContours | Pending | Pending |
+| ::opencv::imgproc::filter2D | Pending | Pending |
+| ::opencv::imgproc::sepFilter2D | Pending | Pending |
+| ::opencv::imgproc::Sobel | Pending | Pending |
+| ::opencv::imgproc::getPerspectiveTransform | Pending | Pending |
+| ::opencv::imgproc::GaussianBlur | Pending | Pending |
+| ::opencv::imgproc::getRotationMatrix2D | Pending | Pending |
+| ::opencv::imgproc::connectedComponentsWithStats | Pending | Pending |
+| ::opencv::imgproc::blur | Pending | Pending |
+| ::opencv::imgproc::boxFilter | Pending | Pending |
+| ::opencv::imgproc::equalizeHist | Pending | Pending |
+| ::opencv::imgproc::minEnclosingCircle | Pending | Pending |
+| ::opencv::imgproc::grabCut | Pending | Pending |
+| ::opencv::imgproc::warpPerspective | Pending | Pending |
+| ::opencv::imgproc::convexityDefects | Pending | Pending |
+| ::opencv::imgproc::HuMoments | Pending | Pending |
+| ::opencv::imgproc::Scharr | Pending | Pending |
+| ::opencv::imgproc::Laplacian | Pending | Pending |
+| ::opencv::imgproc::getAffineTransform | Pending | Pending |
+| ::opencv::imgproc::fitEllipse | Pending | Pending |
+| ::opencv::imgproc::approxPolyDP | Pending | Pending |
+| ::opencv::imgproc::warpAffine | Pending | Pending |
+| ::opencv::imgproc::pyrDown | Pending | Pending |
+| ::opencv::imgproc::moments | Pending | Pending |
+| ::opencv::imgproc::floodFill | Pending | Pending |
+| ::opencv::imgproc::boundingRect | Pending | Pending |
+| ::opencv::imgproc::threshold | Pending | Pending |
+| ::opencv::imgproc::remap | Pending | Pending |
+| ::opencv::imgproc::convexHull | Pending | Pending |
+| ::opencv::imgproc::resize | Pending | Pending |
+| ::opencv::imgproc::pointPolygonTest | Pending | Pending |
+| ::opencv::imgproc::bilateralFilter | Pending | Pending |
+| ::opencv::imgproc::erode | Pending | Pending |
+| ::opencv::imgproc::connectedComponents | Pending | Pending |
+| ::opencv::imgproc::fitLine | Pending | Pending |
+| ::opencv::imgproc::cvtColor | Pending | Pending |
+| ::opencv::imgproc::morphologyEx | Pending | Pending |
+| ::opencv::imgproc::arcLength | Pending | Pending |
+| ::opencv::imgproc::medianBlur | Pending | Pending |
+| ::opencv::imgproc::findNonZero | Pending | Pending |
+| ::opencv::imgproc::findContours | Pending | Pending |
+| ::opencv::imgproc::HoughLines | Pending | Pending |
+| ::opencv::imgproc::HoughLinesP | Pending | Pending |
+
+## ::opencv::ml
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::ml::kNearestPredict | Pending | Pending |
+| ::opencv::ml::annMLPPredict | Pending | Pending |
+| ::opencv::ml::rTreesCreate | Pending | Pending |
+| ::opencv::ml::annMLPCreate | Pending | Pending |
+| ::opencv::ml::kNearestTrain | Pending | Pending |
+| ::opencv::ml::annMLPTrain | Pending | Pending |
+| ::opencv::ml::rTreesPredict | Pending | Pending |
+| ::opencv::ml::svmPredict | Pending | Pending |
+| ::opencv::ml::kNearestCreate | Pending | Pending |
+| ::opencv::ml::svmCreate | Pending | Pending |
+| ::opencv::ml::rTreesTrain | Pending | Pending |
+| ::opencv::ml::svmSetKernel | Pending | Pending |
+| ::opencv::ml::svmSetType | Pending | Pending |
+| ::opencv::ml::svmTrainAuto | Pending | Pending |
+| ::opencv::ml::svmSetC | Pending | Pending |
+| ::opencv::ml::svmSetGamma | Pending | Pending |
+| ::opencv::ml::svmSave | Pending | Pending |
+| ::opencv::ml::svmLoad | Pending | Pending |
+
+## ::opencv::aruco
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::aruco::refineDetectedMarkers | Pending | Pending |
+| ::opencv::aruco::drawMarker | Pending | Pending |
+| ::opencv::aruco::getPredefinedDictionary | Pending | Pending |
+| ::opencv::aruco::drawDetectedMarkers | Pending | Pending |
+| ::opencv::aruco::createGridBoard | Pending | Pending |
+| ::opencv::aruco::estimatePoseSingleMarkers | Pending | Pending |
+| ::opencv::aruco::detectMarkers | Pending | Pending |
+| ::opencv::aruco::estimatePoseBoard | Pending | Pending |
+
+## ::opencv::xphoto
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::xphoto::tonemapDurandGetContrast | Pending | Pending |
+| ::opencv::xphoto::createGrayworldWB | Pending | Pending |
+| ::opencv::xphoto::whiteBalancerBalanceWhite | Pending | Pending |
+| ::opencv::xphoto::simpleWBGetInputMax | Pending | Pending |
+| ::opencv::xphoto::grayworldWBGetSaturationThreshold | Pending | Pending |
+| ::opencv::xphoto::simpleWBGetP | Pending | Pending |
+| ::opencv::xphoto::dctDenoising | Pending | Pending |
+| ::opencv::xphoto::learningBasedWBGetSetHistBinNum | Pending | Pending |
+| ::opencv::xphoto::bm3dDenoising | Pending | Pending |
+| ::opencv::xphoto::simpleWBGetOutputMin | Pending | Pending |
+| ::opencv::xphoto::tonemapDurandProcess | Pending | Pending |
+| ::opencv::xphoto::applyChannelGains | Pending | Pending |
+| ::opencv::xphoto::tonemapDurandGetSigmaColor | Pending | Pending |
+| ::opencv::xphoto::learningBasedWBGetSetRangeMaxVal | Pending | Pending |
+| ::opencv::xphoto::simpleWBGetOutputMax | Pending | Pending |
+| ::opencv::xphoto::inpaint | Pending | Pending |
+| ::opencv::xphoto::tonemapDurandGetSaturation | Pending | Pending |
+| ::opencv::xphoto::learningBasedWBExtractSimpleFeatures | Pending | Pending |
+| ::opencv::xphoto::createLearningBasedWB | Pending | Pending |
+| ::opencv::xphoto::createTonemapDurand | Pending | Pending |
+| ::opencv::xphoto::oilPainting | Pending | Pending |
+| ::opencv::xphoto::tonemapDurandGetSigmaSpace | Pending | Pending |
+| ::opencv::xphoto::learningBasedWBGetSaturationThreshold | Pending | Pending |
+| ::opencv::xphoto::createSimpleWB | Pending | Pending |
+| ::opencv::xphoto::simpleWBGetInputMin | Pending | Pending |
+
+## ::opencv::optflow
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::optflow::calcGlobalOrientation | Pending | Pending |
+| ::opencv::optflow::readOpticalFlow | Pending | Pending |
+| ::opencv::optflow::createPCAFlow | Pending | Pending |
+| ::opencv::optflow::calcOpticalFlowSF | Pending | Pending |
+| ::opencv::optflow::calcOpticalFlowSparseRLOF | Pending | Pending |
+| ::opencv::optflow::calcOpticalFlowDenseRLOF | Pending | Pending |
+| ::opencv::optflow::updateMotionHistory | Pending | Pending |
+| ::opencv::optflow::info | Pending | Pending |
+| ::opencv::optflow::createSparseToDense | Pending | Pending |
+| ::opencv::optflow::createSparseRLOF | Pending | Pending |
+| ::opencv::optflow::calcMotionGradient | Pending | Pending |
+| ::opencv::optflow::calcOpticalFlowSparseToDense | Pending | Pending |
+| ::opencv::optflow::segmentMotion | Pending | Pending |
+| ::opencv::optflow::createDualTVL1 | Pending | Pending |
+| ::opencv::optflow::createDeepFlow | Pending | Pending |
+| ::opencv::optflow::createDenseRLOF | Pending | Pending |
+| ::opencv::optflow::createSimpleFlow | Pending | Pending |
+| ::opencv::optflow::writeOpticalFlow | Pending | Pending |
+
+## ::opencv::tracking
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::tracking::findTransformECC | Pending | Pending |
+| ::opencv::tracking::createKCF | Pending | Pending |
+| ::opencv::tracking::trackerInit | Pending | Pending |
+| ::opencv::tracking::calcOpticalFlowPyrLK | Pending | Pending |
+| ::opencv::tracking::bgsubApply | Pending | Pending |
+| ::opencv::tracking::buildOpticalFlowPyramid | Pending | Pending |
+| ::opencv::tracking::calcOpticalFlowFarneback | Pending | Pending |
+| ::opencv::tracking::kalmanCorrect | Pending | Pending |
+| ::opencv::tracking::bgsubGetBackgroundImage | Pending | Pending |
+| ::opencv::tracking::meanShift | Pending | Pending |
+| ::opencv::tracking::kalmanPredict | Pending | Pending |
+| ::opencv::tracking::trackerUpdate | Pending | Pending |
+| ::opencv::tracking::createCSRT | Pending | Pending |
+| ::opencv::tracking::createKalman | Pending | Pending |
+| ::opencv::tracking::kalmanInit | Pending | Pending |
+| ::opencv::tracking::bgsubCreateMOG2 | Pending | Pending |
+| ::opencv::tracking::createMIL | Pending | Pending |
+| ::opencv::tracking::CamShift | Pending | Pending |
+| ::opencv::tracking::estimateRigidTransform | Pending | Pending |
+
+## ::opencv::drawing
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::drawing::drawMatches | Pending | Pending |
+| ::opencv::drawing::drawContours | Pending | Pending |
+| ::opencv::drawing::putText | Pending | Pending |
+| ::opencv::drawing::line | Pending | Pending |
+| ::opencv::drawing::drawMarker | Pending | Pending |
+| ::opencv::drawing::drawChessboardCorners | Pending | Pending |
+| ::opencv::drawing::circle | Pending | Pending |
+| ::opencv::drawing::fillPoly | Pending | Pending |
+| ::opencv::drawing::drawKeypoints | Pending | Pending |
+| ::opencv::drawing::arrowedLine | Pending | Pending |
+| ::opencv::drawing::rectangle | Pending | Pending |
+| ::opencv::drawing::ellipse | Pending | Pending |
+| ::opencv::drawing::fillConvexPoly | Pending | Pending |
+| ::opencv::drawing::polylines | Pending | Pending |
+
+## ::opencv::bgsegm
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::bgsegm::createBackgroundSubtractorGMG | Pending | Pending |
+| ::opencv::bgsegm::createBackgroundSubtractorMOG | Pending | Pending |
+| ::opencv::bgsegm::createBackgroundSubtractorGSOC | Pending | Pending |
+| ::opencv::bgsegm::apply | Pending | Pending |
+| ::opencv::bgsegm::createBackgroundSubtractorLSBP | Pending | Pending |
+| ::opencv::bgsegm::createBackgroundSubtractorCNT | Pending | Pending |
+| ::opencv::bgsegm::clear | Pending | Pending |
+| ::opencv::bgsegm::getBackgroundImage | Pending | Pending |
+
+## ::opencv::text
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::text::textDetectorDetect | Pending | Pending |
+| ::opencv::text::createOCRBeamSearchDecoder | Pending | Pending |
+| ::opencv::text::ocrHMMDecoderRun | Pending | Pending |
+| ::opencv::text::erFilterRun | Pending | Pending |
+| ::opencv::text::ocrBeamSearchDecoderRun | Pending | Pending |
+| ::opencv::text::loadOCRBeamSearchClassifierCNN | Pending | Pending |
+| ::opencv::text::loadOCRHMMClassifier | Pending | Pending |
+| ::opencv::text::createTextDetector | Pending | Pending |
+| ::opencv::text::createOCRTesseract | Pending | Pending |
+| ::opencv::text::textDetectorCNNDetect | Pending | Pending |
+| ::opencv::text::createOCRHMMTransitionsTable | Pending | Pending |
+| ::opencv::text::createOCRHMMDecoder | Pending | Pending |
+| ::opencv::text::loadOCRHMMClassifierCNN | Pending | Pending |
+| ::opencv::text::erGrouping | Pending | Pending |
+| ::opencv::text::createTextDetectorCNN | Pending | Pending |
+| ::opencv::text::computeNMChannels | Pending | Pending |
+| ::opencv::text::createERFilterNM1 | Pending | Pending |
+| ::opencv::text::loadOCRHMMClassifierNM | Pending | Pending |
+| ::opencv::text::ocrTesseractRun | Pending | Pending |
+
+## ::opencv::highgui
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::highgui::setTrackbarPos | Pending | Pending |
+| ::opencv::highgui::setWindowProperty | Pending | Pending |
+| ::opencv::highgui::selectROI | Pending | Pending |
+| ::opencv::highgui::destroyWindow | Pending | Pending |
+| ::opencv::highgui::resizeWindow | Pending | Pending |
+| ::opencv::highgui::getTrackbarPos | Pending | Pending |
+| ::opencv::highgui::selectROIs | Pending | Pending |
+| ::opencv::highgui::getWindowProperty | Pending | Pending |
+| ::opencv::highgui::destroyAllWindows | Pending | Pending |
+| ::opencv::highgui::setWindowTitle | Pending | Pending |
+| ::opencv::highgui::createTrackbar | Pending | Pending |
+| ::opencv::highgui::moveWindow | Pending | Pending |
+| ::opencv::highgui::setMouseCallback | Pending | Pending |
+| ::opencv::highgui::namedWindow | Pending | Pending |
+| ::opencv::highgui::waitKey | Pending | Pending |
+| ::opencv::highgui::imshow | Pending | Pending |
+
+## ::opencv::imgcodecs
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::imgcodecs::imencode | Pending | Pending |
+| ::opencv::imgcodecs::imwrite | Pending | Pending |
+| ::opencv::imgcodecs::imdecode | Pending | Pending |
+| ::opencv::imgcodecs::imread | Pending | Pending |
+
+## ::opencv::plot
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::plot::plot2dRender | Pending | Pending |
+| ::opencv::plot::plot2dSet | Pending | Pending |
+| ::opencv::plot::createPlot2d | Pending | Pending |
+
+## ::opencv::face
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::face::eigenGetProjections | Pending | Pending |
+| ::opencv::face::lbphUpdate | Pending | Pending |
+| ::opencv::face::lbphGetLabels | Pending | Pending |
+| ::opencv::face::facemarkAAMLoadModel | Pending | Pending |
+| ::opencv::face::eigenGetLabelInfo | Pending | Pending |
+| ::opencv::face::facemarkAddTrainingSample | Pending | Pending |
+| ::opencv::face::createLBPHFaceRecognizer | Pending | Pending |
+| ::opencv::face::createMACE | Pending | Pending |
+| ::opencv::face::maceAuthenticate | Pending | Pending |
+| ::opencv::face::fisherGetLabelInfo | Pending | Pending |
+| ::opencv::face::facemarkSetFaceDetector | Pending | Pending |
+| ::opencv::face::createFacemarkLBF | Pending | Pending |
+| ::opencv::face::lbphGetLabelInfo | Pending | Pending |
+| ::opencv::face::deleteStandardCollector | Pending | Pending |
+| ::opencv::face::eigenUpdate | Pending | Pending |
+| ::opencv::face::createFisherFaceRecognizer | Pending | Pending |
+| ::opencv::face::createFacemarkAAM | Pending | Pending |
+| ::opencv::face::loadTrainingData | Pending | Pending |
+| ::opencv::face::eigenGetEigenVectors | Pending | Pending |
+| ::opencv::face::fisherGetProjections | Pending | Pending |
+| ::opencv::face::facemarkLBFFit | Pending | Pending |
+| ::opencv::face::createEigenFaceRecognizer | Pending | Pending |
+| ::opencv::face::eigenPredict | Pending | Pending |
+| ::opencv::face::facemarkGetData | Pending | Pending |
+| ::opencv::face::lbphTrain | Pending | Pending |
+| ::opencv::face::eigenTrain | Pending | Pending |
+| ::opencv::face::getFacesHAAR | Pending | Pending |
+| ::opencv::face::createFacemarkKazemi | Pending | Pending |
+| ::opencv::face::eigenGetEigenValues | Pending | Pending |
+| ::opencv::face::loadFacePoints | Pending | Pending |
+| ::opencv::face::facemarkAAMFit | Pending | Pending |
+| ::opencv::face::facemarkLBFLoadModel | Pending | Pending |
+| ::opencv::face::getFacesWithParams | Pending | Pending |
+| ::opencv::face::deleteCParams | Pending | Pending |
+| ::opencv::face::getFaces | Pending | Pending |
+| ::opencv::face::createStandardCollector | Pending | Pending |
+| ::opencv::face::fisherUpdate | Pending | Pending |
+| ::opencv::face::maceTrain | Pending | Pending |
+| ::opencv::face::fisherGetLabelsByString | Pending | Pending |
+| ::opencv::face::eigenSave | Pending | Pending |
+| ::opencv::face::fisherTrain | Pending | Pending |
+| ::opencv::face::eigenLoad | Pending | Pending |
+| ::opencv::face::eigenSetLabelInfo | Pending | Pending |
+| ::opencv::face::createCParams | Pending | Pending |
+| ::opencv::face::drawFacemarks | Pending | Pending |
+| ::opencv::face::facemarkGetFaces | Pending | Pending |
+| ::opencv::face::lbphGetHistograms | Pending | Pending |
+| ::opencv::face::fisherGetEigenVectors | Pending | Pending |
+| ::opencv::face::fisherSave | Pending | Pending |
+| ::opencv::face::lbphPredict | Pending | Pending |
+| ::opencv::face::fisherLoad | Pending | Pending |
+| ::opencv::face::fisherSetLabelInfo | Pending | Pending |
+| ::opencv::face::fisherGetEigenValues | Pending | Pending |
+| ::opencv::face::loadDatasetList | Pending | Pending |
+| ::opencv::face::lbphGetLabelsByString | Pending | Pending |
+| ::opencv::face::fisherPredict | Pending | Pending |
+| ::opencv::face::facemarkKazemiLoadModel | Pending | Pending |
+| ::opencv::face::lbphSave | Pending | Pending |
+| ::opencv::face::eigenGetLabelsByString | Pending | Pending |
+| ::opencv::face::facemarkTraining | Pending | Pending |
+| ::opencv::face::lbphSetLabelInfo | Pending | Pending |
+| ::opencv::face::lbphLoad | Pending | Pending |
+| ::opencv::face::facemarkKazemiFit | Pending | Pending |
+
+## ::opencv::videoio
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::videoio::VideoWriterCreate | Pending | Pending |
+| ::opencv::videoio::VideoCaptureIsOpened | Pending | Pending |
+| ::opencv::videoio::VideoWriterIsOpened | Pending | Pending |
+| ::opencv::videoio::VideoCaptureGetBackendName | Pending | Pending |
+| ::opencv::videoio::VideoWriterGetBackendName | Pending | Pending |
+| ::opencv::videoio::VideoWriterRelease | Pending | Pending |
+| ::opencv::videoio::VideoWriterWrite | Pending | Pending |
+| ::opencv::videoio::VideoCaptureSet | Pending | Pending |
+| ::opencv::videoio::VideoCaptureGrab | Pending | Pending |
+| ::opencv::videoio::VideoCaptureRetrieve | Pending | Pending |
+| ::opencv::videoio::VideoCaptureGet | Pending | Pending |
+| ::opencv::videoio::VideoCaptureSetExceptionMode | Pending | Pending |
+| ::opencv::videoio::VideoCaptureRelease | Pending | Pending |
+| ::opencv::videoio::VideoCaptureOpen | Pending | Pending |
+| ::opencv::videoio::VideoWriterOpen | Pending | Pending |
+| ::opencv::videoio::VideoCaptureCreate | Pending | Pending |
+| ::opencv::videoio::VideoCaptureRead | Pending | Pending |
+| ::opencv::videoio::VideoCaptureGetExceptionMode | Pending | Pending |
+
+## ::opencv::ximgproc
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::ximgproc::superpixelSeedsGetLabels | Pending | Pending |
+| ::opencv::ximgproc::fastLineDetectorRelease | Pending | Pending |
+| ::opencv::ximgproc::createSuperpixelSeeds | Pending | Pending |
+| ::opencv::ximgproc::superpixelLscGetLabelContourMask | Pending | Pending |
+| ::opencv::ximgproc::superpixelLscIterate | Pending | Pending |
+| ::opencv::ximgproc::structuredEdgeDetectionRelease | Pending | Pending |
+| ::opencv::ximgproc::structuredEdgeDetectionDetectEdges | Pending | Pending |
+| ::opencv::ximgproc::createEdgeBoxes | Pending | Pending |
+| ::opencv::ximgproc::superpixelSlicGetLabelContourMask | Pending | Pending |
+| ::opencv::ximgproc::superpixelSlicIterate | Pending | Pending |
+| ::opencv::ximgproc::superpixelSeedsGetLabelContourMask | Pending | Pending |
+| ::opencv::ximgproc::superpixelSeedsIterate | Pending | Pending |
+| ::opencv::ximgproc::amFilter | Pending | Pending |
+| ::opencv::ximgproc::createStructuredEdgeDetection | Pending | Pending |
+| ::opencv::ximgproc::edgeBoxesGetBoundingBoxes | Pending | Pending |
+| ::opencv::ximgproc::superpixelSlicEnforceLabelConnectivity | Pending | Pending |
+| ::opencv::ximgproc::weightedMedianFilter | Pending | Pending |
+| ::opencv::ximgproc::fourierDescriptors | Pending | Pending |
+| ::opencv::ximgproc::superpixelSlicGetNumberOfSuperpixels | Pending | Pending |
+| ::opencv::ximgproc::l0Smooth | Pending | Pending |
+| ::opencv::ximgproc::dtFilter | Pending | Pending |
+| ::opencv::ximgproc::fastGlobalSmootherFilter | Pending | Pending |
+| ::opencv::ximgproc::structuredEdgeDetectionEdgesNms | Pending | Pending |
+| ::opencv::ximgproc::edgeBoxesRelease | Pending | Pending |
+| ::opencv::ximgproc::thinning | Pending | Pending |
+| ::opencv::ximgproc::bilateralTextureFilter | Pending | Pending |
+| ::opencv::ximgproc::createSuperpixelSlic | Pending | Pending |
+| ::opencv::ximgproc::guidedFilter | Pending | Pending |
+| ::opencv::ximgproc::ridgeFilter | Pending | Pending |
+| ::opencv::ximgproc::fastLineDetectorDetect | Pending | Pending |
+| ::opencv::ximgproc::niBlackThreshold | Pending | Pending |
+| ::opencv::ximgproc::structuredEdgeDetectionComputeOrientation | Pending | Pending |
+| ::opencv::ximgproc::anisotropicDiffusion | Pending | Pending |
+| ::opencv::ximgproc::jointBilateralFilter | Pending | Pending |
+| ::opencv::ximgproc::fastLineDetectorDrawSegments | Pending | Pending |
+| ::opencv::ximgproc::createFastLineDetector | Pending | Pending |
+| ::opencv::ximgproc::superpixelLscEnforceLabelConnectivity | Pending | Pending |
+| ::opencv::ximgproc::superpixelLscGetNumberOfSuperpixels | Pending | Pending |
+| ::opencv::ximgproc::rollingGuidanceFilter | Pending | Pending |
+| ::opencv::ximgproc::edgeBoxesSetParams | Pending | Pending |
+| ::opencv::ximgproc::superpixelLscGetLabels | Pending | Pending |
+| ::opencv::ximgproc::version | Pending | Pending |
+| ::opencv::ximgproc::superpixelSeedsGetNumberOfSuperpixels | Pending | Pending |
+| ::opencv::ximgproc::createSuperpixelLsc | Pending | Pending |
+| ::opencv::ximgproc::superpixelSlicGetLabels | Pending | Pending |
+| ::opencv::ximgproc::fastBilateralSolverFilter | Pending | Pending |
+
+## ::opencv::stereo
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::stereo::stereoBMGetNumDisparities | Pending | Pending |
+| ::opencv::stereo::stereoBMGetPreFilterCap | Pending | Pending |
+| ::opencv::stereo::stereoBMGetDisp12MaxDiff | Pending | Pending |
+| ::opencv::stereo::stereoBMSetBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetMinDisparity | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetNumDisparities | Pending | Pending |
+| ::opencv::stereo::stereoBMSetSpeckleWindowSize | Pending | Pending |
+| ::opencv::stereo::stereoBMSetROI1 | Pending | Pending |
+| ::opencv::stereo::stereoBMSetSpeckleRange | Pending | Pending |
+| ::opencv::stereo::stereoBMSetROI2 | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetSpeckleWindowSize | Pending | Pending |
+| ::opencv::stereo::stereoBMSetNumDisparities | Pending | Pending |
+| ::opencv::stereo::stereoBMSetPreFilterCap | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetUniquenessRatio | Pending | Pending |
+| ::opencv::stereo::stereoBMGetUniquenessRatio | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetNumDisparities | Pending | Pending |
+| ::opencv::stereo::info | Pending | Pending |
+| ::opencv::stereo::stereoBMSetPreFilterSize | Pending | Pending |
+| ::opencv::stereo::stereoBMGetMinDisparity | Pending | Pending |
+| ::opencv::stereo::stereoBMCompute | Pending | Pending |
+| ::opencv::stereo::stereoBMGetBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoBMGetSpeckleWindowSize | Pending | Pending |
+| ::opencv::stereo::stereoBMGetSmallerBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoBMGetTextureThreshold | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetSpeckleRange | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetDisp12MaxDiff | Pending | Pending |
+| ::opencv::stereo::stereoBMSetMinDisparity | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetUniquenessRatio | Pending | Pending |
+| ::opencv::stereo::stereoBMSetPreFilterType | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetPreFilterCap | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetMode | Pending | Pending |
+| ::opencv::stereo::stereoBMGetPreFilterSize | Pending | Pending |
+| ::opencv::stereo::stereoBMSetSmallerBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoBMSetTextureThreshold | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetSpeckleRange | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetP1 | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetP2 | Pending | Pending |
+| ::opencv::stereo::stereoBMSetDisp12MaxDiff | Pending | Pending |
+| ::opencv::stereo::createStereoSGBM | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetPreFilterCap | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetMode | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetBlockSize | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetDisp12MaxDiff | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetP1 | Pending | Pending |
+| ::opencv::stereo::stereoSGBMCompute | Pending | Pending |
+| ::opencv::stereo::stereoBMGetPreFilterType | Pending | Pending |
+| ::opencv::stereo::stereoSGBMGetMinDisparity | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetP2 | Pending | Pending |
+| ::opencv::stereo::stereoSGBMSetSpeckleWindowSize | Pending | Pending |
+| ::opencv::stereo::stereoBMSetUniquenessRatio | Pending | Pending |
+| ::opencv::stereo::stereoBMGetROI1 | Pending | Pending |
+| ::opencv::stereo::createStereoBM | Pending | Pending |
+| ::opencv::stereo::stereoBMGetSpeckleRange | Pending | Pending |
+| ::opencv::stereo::stereoBMGetROI2 | Pending | Pending |
+
+## ::opencv::calib3d
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::calib3d::initUndistortRectifyMap | Pending | Pending |
+| ::opencv::calib3d::stereoRectify | Pending | Pending |
+| ::opencv::calib3d::projectPoints | Pending | Pending |
+| ::opencv::calib3d::calibrateCamera | Pending | Pending |
+| ::opencv::calib3d::undistortPoints | Pending | Pending |
+| ::opencv::calib3d::stereoCalibrate | Pending | Pending |
+| ::opencv::calib3d::triangulatePoints | Pending | Pending |
+| ::opencv::calib3d::findFundamentalMat | Pending | Pending |
+| ::opencv::calib3d::reprojectImageTo3D | Pending | Pending |
+| ::opencv::calib3d::findHomography | Pending | Pending |
+| ::opencv::calib3d::solvePnP | Pending | Pending |
+
+## ::opencv::photo
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::photo::createTonemap | Pending | Pending |
+| ::opencv::photo::destroyMergeRobertson | Pending | Pending |
+| ::opencv::photo::destroyMergeDebevec | Pending | Pending |
+| ::opencv::photo::destroyMergeMertens | Pending | Pending |
+| ::opencv::photo::decolor | Pending | Pending |
+| ::opencv::photo::createAlignMTB | Pending | Pending |
+| ::opencv::photo::stylization | Pending | Pending |
+| ::opencv::photo::fastNlMeansDenoising | Pending | Pending |
+| ::opencv::photo::fastNlMeansDenoisingColored | Pending | Pending |
+| ::opencv::photo::createTonemapReinhard | Pending | Pending |
+| ::opencv::photo::createTonemapDrago | Pending | Pending |
+| ::opencv::photo::mergeRobertsonProcess | Pending | Pending |
+| ::opencv::photo::mergeDebevecProcess | Pending | Pending |
+| ::opencv::photo::mergeMertensProcess | Pending | Pending |
+| ::opencv::photo::detailEnhance | Pending | Pending |
+| ::opencv::photo::destroyTonemap | Pending | Pending |
+| ::opencv::photo::denoiseTvl1 | Pending | Pending |
+| ::opencv::photo::fastNlMeansDenoisingMulti | Pending | Pending |
+| ::opencv::photo::fastNlMeansDenoisingColoredMulti | Pending | Pending |
+| ::opencv::photo::destroyAlignMTB | Pending | Pending |
+| ::opencv::photo::tonemapReinhardProcess | Pending | Pending |
+| ::opencv::photo::tonemapDragoProcess | Pending | Pending |
+| ::opencv::photo::edgePreservingFilter | Pending | Pending |
+| ::opencv::photo::createCalibrateRobertson | Pending | Pending |
+| ::opencv::photo::createCalibrateDebevec | Pending | Pending |
+| ::opencv::photo::createTonemapMantiuk | Pending | Pending |
+| ::opencv::photo::createMergeRobertson | Pending | Pending |
+| ::opencv::photo::createMergeDebevec | Pending | Pending |
+| ::opencv::photo::createMergeMertens | Pending | Pending |
+| ::opencv::photo::destroyTonemapReinhard | Pending | Pending |
+| ::opencv::photo::destroyTonemapDrago | Pending | Pending |
+| ::opencv::photo::tonemapProcess | Pending | Pending |
+| ::opencv::photo::inpaint | Pending | Pending |
+| ::opencv::photo::illuminationChange | Pending | Pending |
+| ::opencv::photo::calibrateRobertsonProcess | Pending | Pending |
+| ::opencv::photo::calibrateDebevecProcess | Pending | Pending |
+| ::opencv::photo::tonemapMantiukProcess | Pending | Pending |
+| ::opencv::photo::alignMTBProcess | Pending | Pending |
+| ::opencv::photo::colorChange | Pending | Pending |
+| ::opencv::photo::textureFlattening | Pending | Pending |
+| ::opencv::photo::pencilSketch | Pending | Pending |
+| ::opencv::photo::seamlessClone | Pending | Pending |
+| ::opencv::photo::destroyCalibrateRobertson | Pending | Pending |
+| ::opencv::photo::destroyCalibrateDebevec | Pending | Pending |
+| ::opencv::photo::destroyTonemapMantiuk | Pending | Pending |
+
+## ::opencv::surfaceMatching
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::surfaceMatching::createPPF3DDetector | Pending | Pending |
+| ::opencv::surfaceMatching::poseGetPoseMatrix | Pending | Pending |
+| ::opencv::surfaceMatching::poseGetQuaternion | Pending | Pending |
+| ::opencv::surfaceMatching::loadPLYSimple | Pending | Pending |
+| ::opencv::surfaceMatching::createICP | Pending | Pending |
+| ::opencv::surfaceMatching::writePLY | Pending | Pending |
+| ::opencv::surfaceMatching::ppf3dMatch | Pending | Pending |
+| ::opencv::surfaceMatching::ppf3dSetSearchParams | Pending | Pending |
+| ::opencv::surfaceMatching::icpRegisterModelToScene | Pending | Pending |
+| ::opencv::surfaceMatching::ppf3dTrainModel | Pending | Pending |
+| ::opencv::surfaceMatching::icpRegisterModelToScenePoses | Pending | Pending |
+| ::opencv::surfaceMatching::poseGetTranslation | Pending | Pending |
+
+## ::opencv::objdetect
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::objdetect::detectMultiScale | Pending | Pending |
+| ::opencv::objdetect::groupRectangles | Pending | Pending |
+| ::opencv::objdetect::qrCodeDetectAndDecode | Pending | Pending |
+| ::opencv::objdetect::qrCodeDecode | Pending | Pending |
+| ::opencv::objdetect::qrCodeCreate | Pending | Pending |
+| ::opencv::objdetect::hogDetectMultiScale | Pending | Pending |
+| ::opencv::objdetect::hogSetSvmDetector | Pending | Pending |
+| ::opencv::objdetect::hogCreate | Pending | Pending |
+| ::opencv::objdetect::detectMultiScaleAdv | Pending | Pending |
+| ::opencv::objdetect::qrCodeDetect | Pending | Pending |
+| ::opencv::objdetect::hogDetect | Pending | Pending |
+
+## ::opencv::structuredLight
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::structuredLight::sinusoidalPatternGenerate | Pending | Pending |
+| ::opencv::structuredLight::createGrayCodePattern | Pending | Pending |
+| ::opencv::structuredLight::grayCodePatternRelease | Pending | Pending |
+| ::opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap | Pending | Pending |
+| ::opencv::structuredLight::createSinusoidalPattern | Pending | Pending |
+| ::opencv::structuredLight::sinusoidalPatternRelease | Pending | Pending |
+| ::opencv::structuredLight::grayCodePatternGetImagesForShadowMasks | Pending | Pending |
+| ::opencv::structuredLight::grayCodePatternSetBlackThreshold | Pending | Pending |
+| ::opencv::structuredLight::grayCodePatternSetWhiteThreshold | Pending | Pending |
+| ::opencv::structuredLight::grayCodePatternGenerate | Pending | Pending |
+
+## ::opencv::stitching
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::stitching::stitcherDestroy | Pending | Pending |
+| ::opencv::stitching::stitchImages | Pending | Pending |
+| ::opencv::stitching::stitcherStatus | Pending | Pending |
+| ::opencv::stitching::stitcherEstimateTransform | Pending | Pending |
+| ::opencv::stitching::stitcherCreate | Pending | Pending |
+| ::opencv::stitching::stitcherComposePanorama | Pending | Pending |
+| ::opencv::stitching::stitcherSetMode | Pending | Pending |
+
+## ::opencv::features2d
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::features2d::bfMatcherKnnMatch | Pending | Pending |
+| ::opencv::features2d::detectAndCompute | Pending | Pending |
+| ::opencv::features2d::bfMatcherMatch | Pending | Pending |
+| ::opencv::features2d::siftCreate | Pending | Pending |
+| ::opencv::features2d::orbCreate | Pending | Pending |
+| ::opencv::features2d::briskCreate | Pending | Pending |
+| ::opencv::features2d::computeDescriptors | Pending | Pending |
+| ::opencv::features2d::akazeCreate | Pending | Pending |
+| ::opencv::features2d::bfMatcherCreate | Pending | Pending |
+| ::opencv::features2d::cornerHarris | Pending | Pending |
+| ::opencv::features2d::fastCreate | Pending | Pending |
+| ::opencv::features2d::detectKeypoints | Pending | Pending |
+
+## ::opencv::flann
+
+| Command | Test Status | Doc Status |
+|---|---|---|
+| ::opencv::flann::loadIndex | Pending | Pending |
+| ::opencv::flann::createIndex | Pending | Pending |
+| ::opencv::flann::releaseIndex | Pending | Pending |
+| ::opencv::flann::knnSearch | Pending | Pending |
+| ::opencv::flann::radiusSearch | Pending | Pending |
+| ::opencv::flann::saveIndex | Pending | Pending |
