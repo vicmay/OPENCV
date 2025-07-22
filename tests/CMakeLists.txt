@@ -19,6 +19,7 @@ add_test(NAME test_opencv_xphoto COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_
 add_test(NAME test_opencv_optflow COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_optflow.tcl)
 add_test(NAME test_opencv_tracking COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tracking.tcl)
 add_test(NAME test_opencv_drawing COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_drawing.tcl)
+add_test(NAME test_opencv_bgsegm COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_bgsegm.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES
