@@ -45,6 +45,18 @@ static std::vector<std::vector<cv::Point2f>> parse_point2f_list_list(Tcl_Interp*
     }
     return result;
 }
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
 // opencv::findChessboardCorners image patternSizeList
 TCL_CMD_IMPL(OpencvFindChessboardCorners) {
     if (objc != 3) {
@@ -294,7 +306,7 @@ TCL_CMD_IMPL(OpencvReprojectImageTo3D) {
 }
 // Registration function for calib3d commands
 void RegisterCalib3dCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::findChessboardCorners", OpencvFindChessboardCorners_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::findChessboardCorners", OpencvFindChessboardCorners_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::calibrateCamera", OpencvCalibrateCamera_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::solvePnP", OpencvSolvePnP_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::findFundamentalMat", OpencvFindFundamentalMat_Cmd, nullptr, nullptr);

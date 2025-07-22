@@ -356,30 +356,29 @@ TONEMAP_DURAND_GETSET_FLOAT_CMD(GetSigmaColor, getSigmaColor, setSigmaColor)
 
 // Registration function for all xphoto commands
 extern "C" DLLEXPORT void RegisterXphotoCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "xphoto::bm3dDenoising", XphotoBm3dDenoising_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::dctDenoising", XphotoDctDenoising_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::inpaint", XphotoInpaint_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::oilPainting", XphotoOilPainting_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::applyChannelGains", XphotoApplyChannelGains_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::createSimpleWB", XphotoCreateSimpleWB_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::createGrayworldWB", XphotoCreateGrayworldWB_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::createLearningBasedWB", XphotoCreateLearningBasedWB_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::whiteBalancerBalanceWhite", XphotoWhiteBalancerBalanceWhite_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetInputMin", XphotoSimpleWBGetInputMin_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetInputMax", XphotoSimpleWBGetInputMax_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetOutputMin", XphotoSimpleWBGetOutputMin_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetOutputMax", XphotoSimpleWBGetOutputMax_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::simpleWBGetP", XphotoSimpleWBGetP_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::grayworldWBGetSaturationThreshold", XphotoGrayworldWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSetRangeMaxVal", XphotoLearningBasedWBGetSetRangeMaxVal_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSaturationThreshold", XphotoLearningBasedWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBGetSetHistBinNum", XphotoLearningBasedWBGetSetHistBinNum_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::learningBasedWBExtractSimpleFeatures", XphotoLearningBasedWBExtractSimpleFeatures_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::createTonemapDurand", XphotoCreateTonemapDurand_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::tonemapDurandProcess", XphotoTonemapDurandProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::tonemapDurandGetSaturation", XphotoTonemapDurandGetSaturation_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::tonemapDurandGetContrast", XphotoTonemapDurandGetContrast_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::tonemapDurandGetSigmaSpace", XphotoTonemapDurandGetSigmaSpace_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "xphoto::tonemapDurandGetSigmaColor", XphotoTonemapDurandGetSigmaColor_Cmd, nullptr, nullptr);
-    // TODO: Register all xphoto commands here
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::bm3dDenoising", XphotoBm3dDenoising_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::dctDenoising", XphotoDctDenoising_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::inpaint", XphotoInpaint_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::oilPainting", XphotoOilPainting_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::applyChannelGains", XphotoApplyChannelGains_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::createSimpleWB", XphotoCreateSimpleWB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::createGrayworldWB", XphotoCreateGrayworldWB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::createLearningBasedWB", XphotoCreateLearningBasedWB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::whiteBalancerBalanceWhite", XphotoWhiteBalancerBalanceWhite_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::simpleWBGetInputMin", XphotoSimpleWBGetInputMin_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::simpleWBGetInputMax", XphotoSimpleWBGetInputMax_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::simpleWBGetOutputMin", XphotoSimpleWBGetOutputMin_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::simpleWBGetOutputMax", XphotoSimpleWBGetOutputMax_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::simpleWBGetP", XphotoSimpleWBGetP_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::grayworldWBGetSaturationThreshold", XphotoGrayworldWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::learningBasedWBGetSetRangeMaxVal", XphotoLearningBasedWBGetSetRangeMaxVal_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::learningBasedWBGetSaturationThreshold", XphotoLearningBasedWBGetSetSaturationThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::learningBasedWBGetSetHistBinNum", XphotoLearningBasedWBGetSetHistBinNum_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::learningBasedWBExtractSimpleFeatures", XphotoLearningBasedWBExtractSimpleFeatures_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::createTonemapDurand", XphotoCreateTonemapDurand_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::tonemapDurandProcess", XphotoTonemapDurandProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::tonemapDurandGetSaturation", XphotoTonemapDurandGetSaturation_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::tonemapDurandGetContrast", XphotoTonemapDurandGetContrast_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::tonemapDurandGetSigmaSpace", XphotoTonemapDurandGetSigmaSpace_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::xphoto::tonemapDurandGetSigmaColor", XphotoTonemapDurandGetSigmaColor_Cmd, nullptr, nullptr);
 } 

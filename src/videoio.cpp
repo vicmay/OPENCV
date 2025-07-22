@@ -5,19 +5,36 @@
 
 using namespace opencv_tcl;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // opencv::VideoCaptureCreate source
 static int VideoCaptureCreate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "source");
-        return TCL_ERROR;
-    }
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
     int device;
     std::shared_ptr<cv::VideoCapture> cap;
-    if (Tcl_GetIntFromObj(interp, objv[1], &device) == TCL_OK) {
-        cap = std::make_shared<cv::VideoCapture>(device);
+    if (args.count("-source")) {
+        if (Tcl_GetIntFromObj(interp, args["-source"], &device) == TCL_OK) {
+            cap = std::make_shared<cv::VideoCapture>(device);
+        } else {
+            const char* filename = Tcl_GetString(args["-source"]);
+            cap = std::make_shared<cv::VideoCapture>(filename);
+        }
     } else {
-        const char* filename = Tcl_GetString(objv[1]);
-        cap = std::make_shared<cv::VideoCapture>(filename);
+        Tcl_SetResult(interp, (char*)"Missing -source argument", TCL_STATIC);
+        return TCL_ERROR;
     }
     if (!cap->isOpened()) {
         Tcl_SetResult(interp, (char*)"Failed to open video source", TCL_STATIC);
@@ -30,11 +47,10 @@ static int VideoCaptureCreate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_
 
 // opencv::VideoCaptureRead cap_handle
 static int VideoCaptureRead_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     if (!cap || !cap->isOpened()) return TCL_ERROR;
     auto mat = std::make_shared<cv::Mat>();
     if (!cap->read(*mat) || mat->empty()) {
@@ -48,34 +64,31 @@ static int VideoCaptureRead_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
 
 // opencv::VideoCaptureRelease cap_handle
 static int VideoCaptureRelease_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    release_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    release_videocap(Tcl_GetString(args["-cap_handle"]));
     return TCL_OK;
 }
 
 // opencv::VideoCaptureIsOpened cap_handle
 static int VideoCaptureIsOpened_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(cap && cap->isOpened()));
     return TCL_OK;
 }
 
 // opencv::VideoCaptureGet cap_handle propId
 static int VideoCaptureGet_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle propId");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     int propId;
-    if (Tcl_GetIntFromObj(interp, objv[2], &propId) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-propId"], &propId) != TCL_OK) return TCL_ERROR;
     double val = cap ? cap->get(propId) : 0.0;
     Tcl_SetObjResult(interp, Tcl_NewDoubleObj(val));
     return TCL_OK;
@@ -83,14 +96,13 @@ static int VideoCaptureGet_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj
 
 // opencv::VideoCaptureSet cap_handle propId value
 static int VideoCaptureSet_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle propId value");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     int propId; double value;
-    if (Tcl_GetIntFromObj(interp, objv[2], &propId) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[3], &value) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-propId"], &propId) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, args["-value"], &value) != TCL_OK) return TCL_ERROR;
     bool ok = cap ? cap->set(propId, value) : false;
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
     return TCL_OK;
@@ -98,11 +110,10 @@ static int VideoCaptureSet_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj
 
 // opencv::VideoCaptureGrab cap_handle
 static int VideoCaptureGrab_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     bool ok = cap && cap->grab();
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
     return TCL_OK;
@@ -110,11 +121,10 @@ static int VideoCaptureGrab_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
 
 // opencv::VideoCaptureRetrieve cap_handle
 static int VideoCaptureRetrieve_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     auto mat = std::make_shared<cv::Mat>();
     bool ok = cap && cap->retrieve(*mat);
     if (!ok || mat->empty()) {
@@ -128,18 +138,17 @@ static int VideoCaptureRetrieve_Cmd(ClientData, Tcl_Interp* interp, int objc, Tc
 
 // opencv::VideoCaptureOpen cap_handle source
 static int VideoCaptureOpen_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle source");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     if (!cap) return TCL_ERROR;
     int device;
     bool ok = false;
-    if (Tcl_GetIntFromObj(interp, objv[2], &device) == TCL_OK) {
+    if (Tcl_GetIntFromObj(interp, args["-source"], &device) == TCL_OK) {
         ok = cap->open(device);
     } else {
-        const char* filename = Tcl_GetString(objv[2]);
+        const char* filename = Tcl_GetString(args["-source"]);
         ok = cap->open(filename);
     }
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
@@ -148,11 +157,10 @@ static int VideoCaptureOpen_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
 
 // opencv::VideoCaptureGetBackendName cap_handle
 static int VideoCaptureGetBackendName_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     std::string name = cap ? cap->getBackendName() : "";
     Tcl_SetObjResult(interp, Tcl_NewStringObj(name.c_str(), -1));
     return TCL_OK;
@@ -160,13 +168,12 @@ static int VideoCaptureGetBackendName_Cmd(ClientData, Tcl_Interp* interp, int ob
 
 // opencv::VideoCaptureSetExceptionMode cap_handle mode
 static int VideoCaptureSetExceptionMode_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle mode");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     int mode;
-    if (Tcl_GetIntFromObj(interp, objv[2], &mode) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-mode"], &mode) != TCL_OK) return TCL_ERROR;
 #if CV_VERSION_MAJOR >= 4 && CV_VERSION_MINOR >= 5
     if (cap) cap->setExceptionMode(mode);
 #endif
@@ -175,11 +182,10 @@ static int VideoCaptureSetExceptionMode_Cmd(ClientData, Tcl_Interp* interp, int 
 
 // opencv::VideoCaptureGetExceptionMode cap_handle
 static int VideoCaptureGetExceptionMode_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cap_handle");
-        return TCL_ERROR;
-    }
-    auto cap = get_videocap(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto cap = get_videocap(Tcl_GetString(args["-cap_handle"]));
     int mode = 0;
 #if CV_VERSION_MAJOR >= 4 && CV_VERSION_MINOR >= 5
     if (cap) mode = cap->getExceptionMode();
@@ -190,17 +196,17 @@ static int VideoCaptureGetExceptionMode_Cmd(ClientData, Tcl_Interp* interp, int 
 
 // opencv::VideoWriterCreate filename fourcc fps width height
 static int VideoWriterCreate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "filename fourcc fps width height");
-        return TCL_ERROR;
-    }
-    const char* filename = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    const char* filename;
     int fourcc, width, height;
     double fps;
-    if (Tcl_GetIntFromObj(interp, objv[2], &fourcc) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[3], &fps) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[4], &width) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[5], &height) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-filename"], &fourcc) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, args["-fps"], &fps) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-width"], &width) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-height"], &height) != TCL_OK) return TCL_ERROR;
+    filename = Tcl_GetString(args["-filename"]);
     auto writer = std::make_shared<cv::VideoWriter>(filename, fourcc, fps, cv::Size(width, height));
     if (!writer->isOpened()) {
         Tcl_SetResult(interp, (char*)"Failed to open video writer", TCL_STATIC);
@@ -213,12 +219,11 @@ static int VideoWriterCreate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_O
 
 // opencv::VideoWriterWrite writer_handle mat_handle
 static int VideoWriterWrite_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "writer_handle mat_handle");
-        return TCL_ERROR;
-    }
-    auto writer = get_videowriter(Tcl_GetString(objv[1]));
-    auto mat = get_mat(Tcl_GetString(objv[2]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto writer = get_videowriter(Tcl_GetString(args["-writer_handle"]));
+    auto mat = get_mat(Tcl_GetString(args["-mat_handle"]));
     if (!writer || !mat) return TCL_ERROR;
     writer->write(*mat);
     return TCL_OK;
@@ -226,40 +231,38 @@ static int VideoWriterWrite_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Ob
 
 // opencv::VideoWriterRelease writer_handle
 static int VideoWriterRelease_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "writer_handle");
-        return TCL_ERROR;
-    }
-    release_videowriter(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    release_videowriter(Tcl_GetString(args["-writer_handle"]));
     return TCL_OK;
 }
 
 // opencv::VideoWriterIsOpened writer_handle
 static int VideoWriterIsOpened_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "writer_handle");
-        return TCL_ERROR;
-    }
-    auto writer = get_videowriter(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto writer = get_videowriter(Tcl_GetString(args["-writer_handle"]));
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(writer && writer->isOpened()));
     return TCL_OK;
 }
 
 // opencv::VideoWriterOpen writer_handle filename fourcc fps width height
 static int VideoWriterOpen_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 7) {
-        Tcl_WrongNumArgs(interp, 1, objv, "writer_handle filename fourcc fps width height");
-        return TCL_ERROR;
-    }
-    auto writer = get_videowriter(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto writer = get_videowriter(Tcl_GetString(args["-writer_handle"]));
     if (!writer) return TCL_ERROR;
-    const char* filename = Tcl_GetString(objv[2]);
+    const char* filename;
     int fourcc, width, height;
     double fps;
-    if (Tcl_GetIntFromObj(interp, objv[3], &fourcc) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, objv[4], &fps) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[5], &width) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[6], &height) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-filename"], &fourcc) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, args["-fps"], &fps) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-width"], &width) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-height"], &height) != TCL_OK) return TCL_ERROR;
+    filename = Tcl_GetString(args["-filename"]);
     bool ok = writer->open(filename, fourcc, fps, cv::Size(width, height));
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
     return TCL_OK;
@@ -267,34 +270,33 @@ static int VideoWriterOpen_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj
 
 // opencv::VideoWriterGetBackendName writer_handle
 static int VideoWriterGetBackendName_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "writer_handle");
-        return TCL_ERROR;
-    }
-    auto writer = get_videowriter(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+
+    auto writer = get_videowriter(Tcl_GetString(args["-writer_handle"]));
     std::string name = writer ? writer->getBackendName() : "";
     Tcl_SetObjResult(interp, Tcl_NewStringObj(name.c_str(), -1));
     return TCL_OK;
 }
 
-// Registration (add new commands)
+// Registration
 void RegisterVideoioCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureCreate", VideoCaptureCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureRead", VideoCaptureRead_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureRelease", VideoCaptureRelease_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureIsOpened", VideoCaptureIsOpened_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureGet", VideoCaptureGet_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureSet", VideoCaptureSet_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureGrab", VideoCaptureGrab_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureRetrieve", VideoCaptureRetrieve_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureOpen", VideoCaptureOpen_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureGetBackendName", VideoCaptureGetBackendName_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureSetExceptionMode", VideoCaptureSetExceptionMode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoCaptureGetExceptionMode", VideoCaptureGetExceptionMode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterCreate", VideoWriterCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterWrite", VideoWriterWrite_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterRelease", VideoWriterRelease_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterIsOpened", VideoWriterIsOpened_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterOpen", VideoWriterOpen_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::VideoWriterGetBackendName", VideoWriterGetBackendName_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureCreate", VideoCaptureCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureRead", VideoCaptureRead_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureRelease", VideoCaptureRelease_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureIsOpened", VideoCaptureIsOpened_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureGet", VideoCaptureGet_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureSet", VideoCaptureSet_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureGrab", VideoCaptureGrab_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureRetrieve", VideoCaptureRetrieve_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureOpen", VideoCaptureOpen_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureGetBackendName", VideoCaptureGetBackendName_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureSetExceptionMode", VideoCaptureSetExceptionMode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoCaptureGetExceptionMode", VideoCaptureGetExceptionMode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterCreate", VideoWriterCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterWrite", VideoWriterWrite_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterRelease", VideoWriterRelease_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterIsOpened", VideoWriterIsOpened_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterOpen", VideoWriterOpen_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::videoio::VideoWriterGetBackendName", VideoWriterGetBackendName_Cmd, nullptr, nullptr);
 } 

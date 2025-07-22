@@ -9,29 +9,54 @@ static std::unordered_map<std::string, cv::Ptr<cv::BFMatcher>> bfmatcher_handles
 static int detector_counter = 0;
 static int matcher_counter = 0;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // good_features_to_track command implementation
 TCL_CMD_IMPL(OpencvGoodFeaturesToTrack) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc < 2 || objc > 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "img ?maxCorners? ?qualityLevel?");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-img val? ?-maxCorners val? ?-qualityLevel val?");
         return TCL_ERROR;
     }
     
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[1]);
-    if (img.empty()) {
-        Tcl_SetResult(interp, const_cast<char*>("Invalid image"), TCL_STATIC);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
         return TCL_ERROR;
     }
-    
+
+    cv::Mat img;
     int maxCorners = 25;
-    if (objc >= 3) {
-        if (Tcl_GetIntFromObj(interp, objv[2], &maxCorners) != TCL_OK) {
+    double qualityLevel = 0.01;
+
+    if (args.count("-img")) {
+        img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, const_cast<char*>("Invalid image"), TCL_STATIC);
+            return TCL_ERROR;
+        }
+    } else {
+        Tcl_SetResult(interp, const_cast<char*>("Missing -img argument"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+
+    if (args.count("-maxCorners")) {
+        if (Tcl_GetIntFromObj(interp, args["-maxCorners"], &maxCorners) != TCL_OK) {
             return TCL_ERROR;
         }
     }
     
-    double qualityLevel = 0.01;
-    if (objc == 4) {
-        if (Tcl_GetDoubleFromObj(interp, objv[3], &qualityLevel) != TCL_OK) {
+    if (args.count("-qualityLevel")) {
+        if (Tcl_GetDoubleFromObj(interp, args["-qualityLevel"], &qualityLevel) != TCL_OK) {
             return TCL_ERROR;
         }
     }
@@ -51,27 +76,39 @@ TCL_CMD_IMPL(OpencvGoodFeaturesToTrack) {
 
 // corner_harris command implementation
 TCL_CMD_IMPL(OpencvCornerHarris) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc < 2 || objc > 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "img ?blockSize? ?ksize?");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-img val? ?-blockSize val? ?-ksize val?");
         return TCL_ERROR;
     }
     
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[1]);
-    if (img.empty()) {
-        Tcl_SetResult(interp, const_cast<char*>("Invalid image"), TCL_STATIC);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
         return TCL_ERROR;
     }
-    
+
+    cv::Mat img;
     int blockSize = 2;
-    if (objc >= 3) {
-        if (Tcl_GetIntFromObj(interp, objv[2], &blockSize) != TCL_OK) {
+    int ksize = 3;
+
+    if (args.count("-img")) {
+        img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+        if (img.empty()) {
+            Tcl_SetResult(interp, const_cast<char*>("Invalid image"), TCL_STATIC);
+            return TCL_ERROR;
+        }
+    } else {
+        Tcl_SetResult(interp, const_cast<char*>("Missing -img argument"), TCL_STATIC);
+        return TCL_ERROR;
+    }
+
+    if (args.count("-blockSize")) {
+        if (Tcl_GetIntFromObj(interp, args["-blockSize"], &blockSize) != TCL_OK) {
             return TCL_ERROR;
         }
     }
     
-    int ksize = 3;
-    if (objc == 4) {
-        if (Tcl_GetIntFromObj(interp, objv[3], &ksize) != TCL_OK) {
+    if (args.count("-ksize")) {
+        if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) {
             return TCL_ERROR;
         }
     }
@@ -120,17 +157,33 @@ TCL_CMD_IMPL(OpencvFASTCreate) {
 }
 // opencv::detectKeypoints detector_handle img
 TCL_CMD_IMPL(OpencvDetectKeypoints) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "detector_handle img");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-detector_handle val? -img val");
         return TCL_ERROR;
     }
-    std::string handle = Tcl_GetString(objv[1]);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    std::string handle;
+    if (args.count("-detector_handle")) {
+        handle = Tcl_GetString(args["-detector_handle"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -detector_handle argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto it = detector_handles.find(handle);
     if (it == detector_handles.end()) {
         Tcl_SetResult(interp, (char*)"Invalid detector handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat img;
+    if (args.count("-img")) {
+        img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -img argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<cv::KeyPoint> keypoints;
     it->second->detect(img, keypoints);
     Tcl_Obj* resultList = Tcl_NewListObj(0, nullptr);
@@ -150,19 +203,35 @@ TCL_CMD_IMPL(OpencvDetectKeypoints) {
 }
 // opencv::computeDescriptors detector_handle img keypoints
 TCL_CMD_IMPL(OpencvComputeDescriptors) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "detector_handle img keypoints");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-detector_handle val? -img val? -keypoints val?");
         return TCL_ERROR;
     }
-    std::string handle = Tcl_GetString(objv[1]);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    std::string handle;
+    if (args.count("-detector_handle")) {
+        handle = Tcl_GetString(args["-detector_handle"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -detector_handle argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto it = detector_handles.find(handle);
     if (it == detector_handles.end()) {
         Tcl_SetResult(interp, (char*)"Invalid detector handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat img;
+    if (args.count("-img")) {
+        img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -img argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     int len; Tcl_Obj** klist;
-    if (Tcl_ListObjGetElements(interp, objv[3], &len, &klist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-keypoints"], &len, &klist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::KeyPoint> keypoints;
     for (int i=0; i<len; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -184,17 +253,33 @@ TCL_CMD_IMPL(OpencvComputeDescriptors) {
 }
 // opencv::detectAndCompute detector_handle img
 TCL_CMD_IMPL(OpencvDetectAndCompute) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "detector_handle img");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-detector_handle val? -img val?");
         return TCL_ERROR;
     }
-    std::string handle = Tcl_GetString(objv[1]);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    std::string handle;
+    if (args.count("-detector_handle")) {
+        handle = Tcl_GetString(args["-detector_handle"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -detector_handle argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto it = detector_handles.find(handle);
     if (it == detector_handles.end()) {
         Tcl_SetResult(interp, (char*)"Invalid detector handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat img;
+    if (args.count("-img")) {
+        img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -img argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<cv::KeyPoint> keypoints;
     cv::Mat descriptors;
     it->second->detectAndCompute(img, cv::noArray(), keypoints, descriptors);
@@ -225,18 +310,40 @@ TCL_CMD_IMPL(OpencvBFMatcherCreate) {
 }
 // opencv::BFMatcher_match matcher_handle desc1 desc2
 TCL_CMD_IMPL(OpencvBFMatcherMatch) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "matcher_handle desc1 desc2");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-matcher_handle val? -desc1 val? -desc2 val?");
         return TCL_ERROR;
     }
-    std::string handle = Tcl_GetString(objv[1]);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    std::string handle;
+    if (args.count("-matcher_handle")) {
+        handle = Tcl_GetString(args["-matcher_handle"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -matcher_handle argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto it = bfmatcher_handles.find(handle);
     if (it == bfmatcher_handles.end()) {
         Tcl_SetResult(interp, (char*)"Invalid matcher handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat desc1 = MatWrapper::GetMatFromObj(interp, objv[2]);
-    cv::Mat desc2 = MatWrapper::GetMatFromObj(interp, objv[3]);
+    cv::Mat desc1;
+    if (args.count("-desc1")) {
+        desc1 = MatWrapper::GetMatFromObj(interp, args["-desc1"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -desc1 argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat desc2;
+    if (args.count("-desc2")) {
+        desc2 = MatWrapper::GetMatFromObj(interp, args["-desc2"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -desc2 argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<cv::DMatch> matches;
     it->second->match(desc1, desc2, matches);
     Tcl_Obj* resultList = Tcl_NewListObj(0, nullptr);
@@ -252,19 +359,49 @@ TCL_CMD_IMPL(OpencvBFMatcherMatch) {
 }
 // opencv::BFMatcher_knnMatch matcher_handle desc1 desc2 k
 TCL_CMD_IMPL(OpencvBFMatcherKnnMatch) {
+    std::map<std::string, Tcl_Obj*> args;
     if (objc != 5) {
-        Tcl_WrongNumArgs(interp, 1, objv, "matcher_handle desc1 desc2 k");
+        Tcl_WrongNumArgs(interp, 1, objv, "?-matcher_handle val? -desc1 val? -desc2 val? -k val?");
         return TCL_ERROR;
     }
-    std::string handle = Tcl_GetString(objv[1]);
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    std::string handle;
+    if (args.count("-matcher_handle")) {
+        handle = Tcl_GetString(args["-matcher_handle"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -matcher_handle argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto it = bfmatcher_handles.find(handle);
     if (it == bfmatcher_handles.end()) {
         Tcl_SetResult(interp, (char*)"Invalid matcher handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat desc1 = MatWrapper::GetMatFromObj(interp, objv[2]);
-    cv::Mat desc2 = MatWrapper::GetMatFromObj(interp, objv[3]);
-    int k; Tcl_GetIntFromObj(interp, objv[4], &k);
+    cv::Mat desc1;
+    if (args.count("-desc1")) {
+        desc1 = MatWrapper::GetMatFromObj(interp, args["-desc1"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -desc1 argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat desc2;
+    if (args.count("-desc2")) {
+        desc2 = MatWrapper::GetMatFromObj(interp, args["-desc2"]);
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -desc2 argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int k;
+    if (args.count("-k")) {
+        if (Tcl_GetIntFromObj(interp, args["-k"], &k) != TCL_OK) {
+            return TCL_ERROR;
+        }
+    } else {
+        Tcl_SetResult(interp, (char*)"Missing -k argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<std::vector<cv::DMatch>> matches;
     it->second->knnMatch(desc1, desc2, matches, k);
     Tcl_Obj* resultList = Tcl_NewListObj(0, nullptr);
@@ -285,7 +422,7 @@ TCL_CMD_IMPL(OpencvBFMatcherKnnMatch) {
 
 // Registration function for feature detection commands
 void RegisterFeatureDetectionCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::good_features_to_track", OpencvGoodFeaturesToTrack_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::goodFeaturesToTrack", OpencvGoodFeaturesToTrack_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::corner_harris", OpencvCornerHarris_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::SIFT_create", OpencvSIFTCreate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::ORB_create", OpencvORBCreate_Cmd, nullptr, nullptr);

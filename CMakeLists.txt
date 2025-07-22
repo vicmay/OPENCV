@@ -39,6 +39,7 @@ set(SOURCES
     src/dnn.cpp
     src/ximgproc.cpp
     src/xphoto.cpp
+    src/face.cpp
 )
 
 # Create shared library

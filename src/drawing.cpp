@@ -21,116 +21,115 @@ static cv::Scalar parse_scalar(Tcl_Interp* interp, Tcl_Obj* obj) {
     return cv::Scalar(v[0], v[1], v[2], v[3]);
 }
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // opencv::line mat_handle pt1 pt2 color [thickness]
 static int Line_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle pt1 pt2 color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point pt1 = parse_point(interp, objv[2]);
-    cv::Point pt2 = parse_point(interp, objv[3]);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point pt1 = parse_point(interp, args["-pt1"]);
+    cv::Point pt2 = parse_point(interp, args["-pt2"]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::line(*mat, pt1, pt2, color, thickness);
     return TCL_OK;
 }
 // opencv::rectangle mat_handle pt1 pt2 color [thickness]
 static int Rectangle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle pt1 pt2 color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point pt1 = parse_point(interp, objv[2]);
-    cv::Point pt2 = parse_point(interp, objv[3]);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point pt1 = parse_point(interp, args["-pt1"]);
+    cv::Point pt2 = parse_point(interp, args["-pt2"]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::rectangle(*mat, pt1, pt2, color, thickness);
     return TCL_OK;
 }
 // opencv::circle mat_handle center radius color [thickness]
 static int Circle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle center radius color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point center = parse_point(interp, objv[2]);
-    int radius; Tcl_GetIntFromObj(interp, objv[3], &radius);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point center = parse_point(interp, args["-center"]);
+    int radius; Tcl_GetIntFromObj(interp, args["-radius"], &radius);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::circle(*mat, center, radius, color, thickness);
     return TCL_OK;
 }
 // opencv::ellipse mat_handle center axes angle startAngle endAngle color [thickness]
 static int Ellipse_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 8 && objc != 9) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle center axes angle startAngle endAngle color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point center = parse_point(interp, objv[2]);
-    cv::Size axes = parse_point(interp, objv[3]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point center = parse_point(interp, args["-center"]);
+    cv::Size axes = parse_point(interp, args["-axes"]);
     double angle, startAngle, endAngle;
-    Tcl_GetDoubleFromObj(interp, objv[4], &angle);
-    Tcl_GetDoubleFromObj(interp, objv[5], &startAngle);
-    Tcl_GetDoubleFromObj(interp, objv[6], &endAngle);
-    cv::Scalar color = parse_scalar(interp, objv[7]);
+    Tcl_GetDoubleFromObj(interp, args["-angle"], &angle);
+    Tcl_GetDoubleFromObj(interp, args["-startAngle"], &startAngle);
+    Tcl_GetDoubleFromObj(interp, args["-endAngle"], &endAngle);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 9) Tcl_GetIntFromObj(interp, objv[8], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::ellipse(*mat, center, axes, angle, startAngle, endAngle, color, thickness);
     return TCL_OK;
 }
 // opencv::putText mat_handle text org font scale color [thickness]
 static int PutText_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 7 && objc != 8) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle text org font scale color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    const char* text = Tcl_GetString(objv[2]);
-    cv::Point org = parse_point(interp, objv[3]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    const char* text = Tcl_GetString(args["-text"]);
+    cv::Point org = parse_point(interp, args["-org"]);
     int font; double scale;
-    Tcl_GetIntFromObj(interp, objv[4], &font);
-    Tcl_GetDoubleFromObj(interp, objv[5], &scale);
-    cv::Scalar color = parse_scalar(interp, objv[6]);
+    Tcl_GetIntFromObj(interp, args["-font"], &font);
+    Tcl_GetDoubleFromObj(interp, args["-scale"], &scale);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 8) Tcl_GetIntFromObj(interp, objv[7], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::putText(*mat, text, org, font, scale, color, thickness);
     return TCL_OK;
 }
 // opencv::polylines mat_handle points isClosed color [thickness]
 static int Polylines_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle points isClosed color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &plist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::Point> pts;
     for (int i=0; i<len; ++i) pts.push_back(parse_point(interp, plist[i]));
     std::vector<std::vector<cv::Point>> ptsarr = {pts};
-    int isClosed; Tcl_GetIntFromObj(interp, objv[3], &isClosed);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    int isClosed; Tcl_GetIntFromObj(interp, args["-isClosed"], &isClosed);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::polylines(*mat, ptsarr, isClosed, color, thickness);
     return TCL_OK;
 }
 // opencv::fillPoly mat_handle points color
 static int FillPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle points color");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &plist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
     std::vector<std::vector<cv::Point>> ptsarr;
     for (int i=0; i<len; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -139,66 +138,58 @@ static int FillPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const
         for (int j=0; j<plen; ++j) pts.push_back(parse_point(interp, ptlist[j]));
         ptsarr.push_back(pts);
     }
-    cv::Scalar color = parse_scalar(interp, objv[3]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     cv::fillPoly(*mat, ptsarr, color);
     return TCL_OK;
 }
 // opencv::drawMarker mat_handle position color [markerType size thickness]
 static int DrawMarker_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc < 4 || objc > 7) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle position color ?markerType? ?size? ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point pos = parse_point(interp, objv[2]);
-    cv::Scalar color = parse_scalar(interp, objv[3]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point pos = parse_point(interp, args["-position"]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int markerType = cv::MARKER_CROSS, size = 20, thickness = 1;
-    if (objc > 4) Tcl_GetIntFromObj(interp, objv[4], &markerType);
-    if (objc > 5) Tcl_GetIntFromObj(interp, objv[5], &size);
-    if (objc > 6) Tcl_GetIntFromObj(interp, objv[6], &thickness);
+    if (args.count("-markerType")) Tcl_GetIntFromObj(interp, args["-markerType"], &markerType);
+    if (args.count("-size")) Tcl_GetIntFromObj(interp, args["-size"], &size);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::drawMarker(*mat, pos, color, markerType, size, thickness);
     return TCL_OK;
 }
 // opencv::arrowedLine mat_handle pt1 pt2 color [thickness]
 static int ArrowedLine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle pt1 pt2 color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Point pt1 = parse_point(interp, objv[2]);
-    cv::Point pt2 = parse_point(interp, objv[3]);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Point pt1 = parse_point(interp, args["-pt1"]);
+    cv::Point pt2 = parse_point(interp, args["-pt2"]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::arrowedLine(*mat, pt1, pt2, color, thickness);
     return TCL_OK;
 }
 // opencv::fillConvexPoly mat_handle points color
 static int FillConvexPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle points color");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &plist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::Point> pts;
     for (int i=0; i<len; ++i) pts.push_back(parse_point(interp, plist[i]));
-    cv::Scalar color = parse_scalar(interp, objv[3]);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     cv::fillConvexPoly(*mat, pts, color);
     return TCL_OK;
 }
 
 // opencv::drawContours mat_handle contours contourIdx color [thickness]
 static int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle contours contourIdx color ?thickness?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** clist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &clist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-contours"], &len, &clist) != TCL_OK) return TCL_ERROR;
     std::vector<std::vector<cv::Point>> contours;
     for (int i=0; i<len; ++i) {
         int plen; Tcl_Obj** plist;
@@ -207,24 +198,22 @@ static int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* c
         for (int j=0; j<plen; ++j) pts.push_back(parse_point(interp, plist[j]));
         contours.push_back(pts);
     }
-    int contourIdx; Tcl_GetIntFromObj(interp, objv[3], &contourIdx);
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    int contourIdx; Tcl_GetIntFromObj(interp, args["-contourIdx"], &contourIdx);
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int thickness = 1;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &thickness);
+    if (args.count("-thickness")) Tcl_GetIntFromObj(interp, args["-thickness"], &thickness);
     cv::drawContours(*mat, contours, contourIdx, color, thickness);
     return TCL_OK;
 }
 
 // opencv::drawChessboardCorners mat_handle patternSize corners patternWasFound
 static int DrawChessboardCorners_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle patternSize corners patternWasFound");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
-    cv::Size patternSize = parse_point(interp, objv[2]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
+    cv::Size patternSize = parse_point(interp, args["-patternSize"]);
     int len; Tcl_Obj** plist;
-    if (Tcl_ListObjGetElements(interp, objv[3], &len, &plist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-corners"], &len, &plist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::Point2f> corners;
     for (int i=0; i<len; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -232,20 +221,18 @@ static int DrawChessboardCorners_Cmd(ClientData, Tcl_Interp* interp, int objc, T
         double x, y; Tcl_GetDoubleFromObj(interp, ptlist[0], &x); Tcl_GetDoubleFromObj(interp, ptlist[1], &y);
         corners.emplace_back(x, y);
     }
-    int patternWasFound; Tcl_GetIntFromObj(interp, objv[4], &patternWasFound);
+    int patternWasFound; Tcl_GetIntFromObj(interp, args["-patternWasFound"], &patternWasFound);
     cv::drawChessboardCorners(*mat, patternSize, corners, patternWasFound);
     return TCL_OK;
 }
 
 // opencv::drawKeypoints mat_handle keypoints out_mat_handle color [flags]
 static int DrawKeypoints_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 5 && objc != 6) {
-        Tcl_WrongNumArgs(interp, 1, objv, "mat_handle keypoints out_mat_handle color ?flags?");
-        return TCL_ERROR;
-    }
-    auto mat = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** klist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &klist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-keypoints"], &len, &klist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::KeyPoint> keypoints;
     for (int i=0; i<len; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -260,23 +247,21 @@ static int DrawKeypoints_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* 
         if (plen > 6) Tcl_GetIntFromObj(interp, ptlist[6], &class_id);
         keypoints.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
     }
-    auto out_mat = get_mat(Tcl_GetString(objv[3]));
-    cv::Scalar color = parse_scalar(interp, objv[4]);
+    auto out_mat = get_mat(Tcl_GetString(args["-out_mat"]));
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int flags = 0;
-    if (objc == 6) Tcl_GetIntFromObj(interp, objv[5], &flags);
+    if (args.count("-flags")) Tcl_GetIntFromObj(interp, args["-flags"], &flags);
     cv::drawKeypoints(*mat, keypoints, *out_mat, color, static_cast<cv::DrawMatchesFlags>(flags));
     return TCL_OK;
 }
 
 // opencv::drawMatches img1_handle keypoints1 img2_handle keypoints2 matches out_mat_handle color [flags]
 static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
-    if (objc != 8 && objc != 9) {
-        Tcl_WrongNumArgs(interp, 1, objv, "img1_handle keypoints1 img2_handle keypoints2 matches out_mat_handle color ?flags?");
-        return TCL_ERROR;
-    }
-    auto img1 = get_mat(Tcl_GetString(objv[1]));
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    auto img1 = get_mat(Tcl_GetString(args["-img1"]));
     int len1; Tcl_Obj** klist1;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len1, &klist1) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-keypoints1"], &len1, &klist1) != TCL_OK) return TCL_ERROR;
     std::vector<cv::KeyPoint> keypoints1;
     for (int i=0; i<len1; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -291,9 +276,9 @@ static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
         if (plen > 6) Tcl_GetIntFromObj(interp, ptlist[6], &class_id);
         keypoints1.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
     }
-    auto img2 = get_mat(Tcl_GetString(objv[3]));
+    auto img2 = get_mat(Tcl_GetString(args["-img2"]));
     int len2; Tcl_Obj** klist2;
-    if (Tcl_ListObjGetElements(interp, objv[4], &len2, &klist2) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-keypoints2"], &len2, &klist2) != TCL_OK) return TCL_ERROR;
     std::vector<cv::KeyPoint> keypoints2;
     for (int i=0; i<len2; ++i) {
         int plen; Tcl_Obj** ptlist;
@@ -309,7 +294,7 @@ static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
         keypoints2.emplace_back(cv::KeyPoint((float)dx, (float)dy, (float)dsize, (float)dangle, (float)dresponse, octave, class_id));
     }
     int mlen; Tcl_Obj** mlist;
-    if (Tcl_ListObjGetElements(interp, objv[5], &mlen, &mlist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-matches"], &mlen, &mlist) != TCL_OK) return TCL_ERROR;
     std::vector<cv::DMatch> matches;
     for (int i=0; i<mlen; ++i) {
         int plen; Tcl_Obj** elist;
@@ -320,27 +305,27 @@ static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
         if (plen > 2) Tcl_GetDoubleFromObj(interp, elist[2], &ddistance);
         matches.emplace_back(queryIdx, trainIdx, (float)ddistance);
     }
-    auto out_mat = get_mat(Tcl_GetString(objv[6]));
-    cv::Scalar color = parse_scalar(interp, objv[7]);
+    auto out_mat = get_mat(Tcl_GetString(args["-out_mat"]));
+    cv::Scalar color = parse_scalar(interp, args["-color"]);
     int flags = 2;
-    if (objc == 9) Tcl_GetIntFromObj(interp, objv[8], &flags);
+    if (args.count("-flags")) Tcl_GetIntFromObj(interp, args["-flags"], &flags);
     cv::drawMatches(*img1, keypoints1, *img2, keypoints2, matches, *out_mat, color, color, std::vector<char>(), static_cast<cv::DrawMatchesFlags>(flags));
     return TCL_OK;
 }
 // Registration
 void RegisterDrawingCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::line", Line_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::rectangle", Rectangle_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::circle", Circle_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::ellipse", Ellipse_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::putText", PutText_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::polylines", Polylines_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fillPoly", FillPoly_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::drawMarker", DrawMarker_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::arrowedLine", ArrowedLine_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fillConvexPoly", FillConvexPoly_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::drawContours", DrawContours_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::drawChessboardCorners", DrawChessboardCorners_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::drawKeypoints", DrawKeypoints_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::drawMatches", DrawMatches_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::line", Line_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::rectangle", Rectangle_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::circle", Circle_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::ellipse", Ellipse_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::putText", PutText_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::polylines", Polylines_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::fillPoly", FillPoly_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::drawMarker", DrawMarker_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::arrowedLine", ArrowedLine_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::fillConvexPoly", FillConvexPoly_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::drawContours", DrawContours_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::drawChessboardCorners", DrawChessboardCorners_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::drawKeypoints", DrawKeypoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::drawing::drawMatches", DrawMatches_Cmd, nullptr, nullptr);
 } 

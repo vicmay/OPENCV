@@ -140,4 +140,6 @@ extern "C" {
     int Opencv_SafeInit(Tcl_Interp* interp);
 }
 
+extern "C" DLLEXPORT void RegisterFaceCommands(Tcl_Interp* interp);
+
 #endif // OPENCV_TCL_H 

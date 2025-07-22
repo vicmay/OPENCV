@@ -9,6 +9,19 @@
 static std::unordered_map<std::string, cv::Ptr<cv::ml::SVM>> svm_handles;
 static int svm_counter = 0;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // opencv::mlSVMCreate
 TCL_CMD_IMPL(OpencvMlSVMCreate) {
     std::string handle = "svm_" + std::to_string(++svm_counter);
@@ -277,7 +290,7 @@ TCL_CMD_IMPL(OpencvMlANNMLPPredict) {
 }
 // Registration function for ml commands
 void RegisterMlCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::mlSVMCreate", OpencvMlSVMCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::ml::svmCreate", OpencvMlSVMCreate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::mlSVMTrainAuto", OpencvMlSVMTrainAuto_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::mlSVMPredict", OpencvMlSVMPredict_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::mlSVMSetType", OpencvMlSVMSetType_Cmd, nullptr, nullptr);

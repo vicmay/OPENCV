@@ -9,15 +9,26 @@
 static std::unordered_map<std::string, cv::dnn::Net> net_handles;
 static int net_counter = 0;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // opencv::dnnReadNet modelPath [configPath] [framework]
 TCL_CMD_IMPL(OpencvDnnReadNet) {
-    if (objc < 2 || objc > 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "modelPath ?configPath? ?framework?");
-        return TCL_ERROR;
-    }
-    std::string model = Tcl_GetString(objv[1]);
-    std::string config = (objc >= 3) ? Tcl_GetString(objv[2]) : "";
-    std::string framework = (objc == 4) ? Tcl_GetString(objv[3]) : "";
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string model = Tcl_GetString(args["-model"]);
+    std::string config = (args.count("-config")) ? Tcl_GetString(args["-config"]) : "";
+    std::string framework = (args.count("-framework")) ? Tcl_GetString(args["-framework"]) : "";
     cv::dnn::Net net = cv::dnn::readNet(model, config, framework);
     std::string handle = "dnn_" + std::to_string(++net_counter);
     net_handles[handle] = net;
@@ -27,30 +38,26 @@ TCL_CMD_IMPL(OpencvDnnReadNet) {
 
 // opencv::dnnSetInput net_handle blob
 TCL_CMD_IMPL(OpencvDnnSetInput) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle blob");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
-    cv::Mat blob = MatWrapper::GetMatFromObj(interp, objv[2]);
+    cv::Mat blob = MatWrapper::GetMatFromObj(interp, args["-blob"]);
     it->second.setInput(blob);
     return TCL_OK;
 }
 
 // opencv::dnnForward net_handle [outputName]
 TCL_CMD_IMPL(OpencvDnnForward) {
-    if (objc != 2 && objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle ?outputName?");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     cv::Mat out;
-    if (objc == 3) {
-        std::string outName = Tcl_GetString(objv[2]);
+    if (args.count("-outputName")) {
+        std::string outName = Tcl_GetString(args["-outputName"]);
         out = it->second.forward(outName);
     } else {
         out = it->second.forward();
@@ -61,11 +68,9 @@ TCL_CMD_IMPL(OpencvDnnForward) {
 
 // opencv::dnnGetLayerNames net_handle
 TCL_CMD_IMPL(OpencvDnnGetLayerNames) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     std::vector<std::string> names = it->second.getLayerNames();
@@ -77,11 +82,9 @@ TCL_CMD_IMPL(OpencvDnnGetLayerNames) {
 
 // opencv::dnnGetUnconnectedOutLayers net_handle
 TCL_CMD_IMPL(OpencvDnnGetUnconnectedOutLayers) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     std::vector<int> idxs = it->second.getUnconnectedOutLayers();
@@ -93,13 +96,11 @@ TCL_CMD_IMPL(OpencvDnnGetUnconnectedOutLayers) {
 
 // opencv::dnnSetPreferableBackend net_handle backendId
 TCL_CMD_IMPL(OpencvDnnSetPreferableBackend) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle backendId");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     int backend;
-    if (Tcl_GetIntFromObj(interp, objv[2], &backend) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-backendId"], &backend) != TCL_OK) return TCL_ERROR;
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     it->second.setPreferableBackend(backend);
@@ -108,13 +109,11 @@ TCL_CMD_IMPL(OpencvDnnSetPreferableBackend) {
 
 // opencv::dnnSetPreferableTarget net_handle targetId
 TCL_CMD_IMPL(OpencvDnnSetPreferableTarget) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle targetId");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     int target;
-    if (Tcl_GetIntFromObj(interp, objv[2], &target) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-targetId"], &target) != TCL_OK) return TCL_ERROR;
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     it->second.setPreferableTarget(target);
@@ -123,24 +122,22 @@ TCL_CMD_IMPL(OpencvDnnSetPreferableTarget) {
 
 // opencv::dnnBlobFromImage image scalefactor size mean swapRB crop
 TCL_CMD_IMPL(OpencvDnnBlobFromImage) {
-    if (objc != 7) {
-        Tcl_WrongNumArgs(interp, 1, objv, "image scalefactor size mean swapRB crop");
-        return TCL_ERROR;
-    }
-    cv::Mat img = MatWrapper::GetMatFromObj(interp, objv[1]);
-    double scalefactor; if (Tcl_GetDoubleFromObj(interp, objv[2], &scalefactor) != TCL_OK) return TCL_ERROR;
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-image"]);
+    double scalefactor; if (Tcl_GetDoubleFromObj(interp, args["-scalefactor"], &scalefactor) != TCL_OK) return TCL_ERROR;
     int szlen; Tcl_Obj** szlist;
-    if (Tcl_ListObjGetElements(interp, objv[3], &szlen, &szlist) != TCL_OK || szlen != 2) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-size"], &szlen, &szlist) != TCL_OK || szlen != 2) return TCL_ERROR;
     int w, h; Tcl_GetIntFromObj(interp, szlist[0], &w); Tcl_GetIntFromObj(interp, szlist[1], &h);
     int meanlen; Tcl_Obj** meanlist;
-    if (Tcl_ListObjGetElements(interp, objv[4], &meanlen, &meanlist) != TCL_OK || meanlen != 3) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-mean"], &meanlen, &meanlist) != TCL_OK || meanlen != 3) return TCL_ERROR;
     double m0, m1, m2;
     Tcl_GetDoubleFromObj(interp, meanlist[0], &m0);
     Tcl_GetDoubleFromObj(interp, meanlist[1], &m1);
     Tcl_GetDoubleFromObj(interp, meanlist[2], &m2);
     int swapRB, crop;
-    if (Tcl_GetIntFromObj(interp, objv[5], &swapRB) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[6], &crop) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-swapRB"], &swapRB) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-crop"], &crop) != TCL_OK) return TCL_ERROR;
     cv::Mat blob = cv::dnn::blobFromImage(img, scalefactor, cv::Size(w, h), cv::Scalar(m0, m1, m2), swapRB, crop);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, blob));
     return TCL_OK;
@@ -148,31 +145,29 @@ TCL_CMD_IMPL(OpencvDnnBlobFromImage) {
 
 // opencv::dnnBlobFromImages imageList scalefactor size mean swapRB crop
 TCL_CMD_IMPL(OpencvDnnBlobFromImages) {
-    if (objc != 7) {
-        Tcl_WrongNumArgs(interp, 1, objv, "imageList scalefactor size mean swapRB crop");
-        return TCL_ERROR;
-    }
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
     int listLen; Tcl_Obj** listElems;
-    if (Tcl_ListObjGetElements(interp, objv[1], &listLen, &listElems) != TCL_OK || listLen < 1) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-imageList"], &listLen, &listElems) != TCL_OK || listLen < 1) return TCL_ERROR;
     std::vector<cv::Mat> images;
     for (int i = 0; i < listLen; ++i) {
         cv::Mat img = MatWrapper::GetMatFromObj(interp, listElems[i]);
         if (img.empty()) return TCL_ERROR;
         images.push_back(img);
     }
-    double scalefactor; if (Tcl_GetDoubleFromObj(interp, objv[2], &scalefactor) != TCL_OK) return TCL_ERROR;
+    double scalefactor; if (Tcl_GetDoubleFromObj(interp, args["-scalefactor"], &scalefactor) != TCL_OK) return TCL_ERROR;
     int szlen; Tcl_Obj** szlist;
-    if (Tcl_ListObjGetElements(interp, objv[3], &szlen, &szlist) != TCL_OK || szlen != 2) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-size"], &szlen, &szlist) != TCL_OK || szlen != 2) return TCL_ERROR;
     int w, h; Tcl_GetIntFromObj(interp, szlist[0], &w); Tcl_GetIntFromObj(interp, szlist[1], &h);
     int meanlen; Tcl_Obj** meanlist;
-    if (Tcl_ListObjGetElements(interp, objv[4], &meanlen, &meanlist) != TCL_OK || meanlen != 3) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-mean"], &meanlen, &meanlist) != TCL_OK || meanlen != 3) return TCL_ERROR;
     double m0, m1, m2;
     Tcl_GetDoubleFromObj(interp, meanlist[0], &m0);
     Tcl_GetDoubleFromObj(interp, meanlist[1], &m1);
     Tcl_GetDoubleFromObj(interp, meanlist[2], &m2);
     int swapRB, crop;
-    if (Tcl_GetIntFromObj(interp, objv[5], &swapRB) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetIntFromObj(interp, objv[6], &crop) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-swapRB"], &swapRB) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-crop"], &crop) != TCL_OK) return TCL_ERROR;
     cv::Mat blob = cv::dnn::blobFromImages(images, scalefactor, cv::Size(w, h), cv::Scalar(m0, m1, m2), swapRB, crop);
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, blob));
     return TCL_OK;
@@ -180,12 +175,10 @@ TCL_CMD_IMPL(OpencvDnnBlobFromImages) {
 
 // opencv::dnnReadNetFromCaffe prototxt [caffemodel]
 TCL_CMD_IMPL(OpencvDnnReadNetFromCaffe) {
-    if (objc != 2 && objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "prototxt ?caffemodel?");
-        return TCL_ERROR;
-    }
-    std::string prototxt = Tcl_GetString(objv[1]);
-    std::string caffemodel = (objc == 3) ? Tcl_GetString(objv[2]) : "";
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string prototxt = Tcl_GetString(args["-prototxt"]);
+    std::string caffemodel = (args.count("-caffemodel")) ? Tcl_GetString(args["-caffemodel"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromCaffe(prototxt, caffemodel);
     std::string handle = "dnn_" + std::to_string(++net_counter);
     net_handles[handle] = net;
@@ -194,12 +187,10 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromCaffe) {
 }
 // opencv::dnnReadNetFromTensorflow pb [pbtxt]
 TCL_CMD_IMPL(OpencvDnnReadNetFromTensorflow) {
-    if (objc != 2 && objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "pb ?pbtxt?");
-        return TCL_ERROR;
-    }
-    std::string pb = Tcl_GetString(objv[1]);
-    std::string pbtxt = (objc == 3) ? Tcl_GetString(objv[2]) : "";
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string pb = Tcl_GetString(args["-pb"]);
+    std::string pbtxt = (args.count("-pbtxt")) ? Tcl_GetString(args["-pbtxt"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromTensorflow(pb, pbtxt);
     std::string handle = "dnn_" + std::to_string(++net_counter);
     net_handles[handle] = net;
@@ -208,11 +199,9 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromTensorflow) {
 }
 // opencv::dnnReadNetFromONNX onnxfile
 TCL_CMD_IMPL(OpencvDnnReadNetFromONNX) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "onnxfile");
-        return TCL_ERROR;
-    }
-    std::string onnxfile = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string onnxfile = Tcl_GetString(args["-onnxfile"]);
     cv::dnn::Net net = cv::dnn::readNetFromONNX(onnxfile);
     std::string handle = "dnn_" + std::to_string(++net_counter);
     net_handles[handle] = net;
@@ -221,12 +210,10 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromONNX) {
 }
 // opencv::dnnReadNetFromDarknet cfg [weights]
 TCL_CMD_IMPL(OpencvDnnReadNetFromDarknet) {
-    if (objc != 2 && objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "cfg ?weights?");
-        return TCL_ERROR;
-    }
-    std::string cfg = Tcl_GetString(objv[1]);
-    std::string weights = (objc == 3) ? Tcl_GetString(objv[2]) : "";
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string cfg = Tcl_GetString(args["-cfg"]);
+    std::string weights = (args.count("-weights")) ? Tcl_GetString(args["-weights"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromDarknet(cfg, weights);
     std::string handle = "dnn_" + std::to_string(++net_counter);
     net_handles[handle] = net;
@@ -235,16 +222,14 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromDarknet) {
 }
 // opencv::dnnGetLayer net_handle id_or_name
 TCL_CMD_IMPL(OpencvDnnGetLayer) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle id_or_name");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
-    std::string id_or_name = Tcl_GetString(objv[2]);
+    std::string id_or_name = Tcl_GetString(args["-id_or_name"]);
     int id = -1;
-    if (Tcl_GetIntFromObj(interp, objv[2], &id) == TCL_OK) {
+    if (Tcl_GetIntFromObj(interp, args["-id_or_name"], &id) == TCL_OK) {
         auto layer = it->second.getLayer(id);
         Tcl_SetObjResult(interp, Tcl_NewStringObj(layer ? layer->name.c_str() : "", -1));
     } else {
@@ -256,11 +241,9 @@ TCL_CMD_IMPL(OpencvDnnGetLayer) {
 }
 // opencv::dnnGetPerfProfile net_handle
 TCL_CMD_IMPL(OpencvDnnGetPerfProfile) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     std::vector<double> timings;
@@ -275,16 +258,14 @@ TCL_CMD_IMPL(OpencvDnnGetPerfProfile) {
 }
 // opencv::dnnSetInputShape net_handle layerName shapeList
 TCL_CMD_IMPL(OpencvDnnSetInputShape) {
-    if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle layerName shapeList");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
-    std::string lname = Tcl_GetString(objv[2]);
+    std::string lname = Tcl_GetString(args["-layerName"]);
     int len; Tcl_Obj** slist;
-    if (Tcl_ListObjGetElements(interp, objv[3], &len, &slist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-shapeList"], &len, &slist) != TCL_OK) return TCL_ERROR;
     std::vector<int> shape;
     for (int i=0; i<len; ++i) {
         int v; if (Tcl_GetIntFromObj(interp, slist[i], &v) != TCL_OK) return TCL_ERROR;
@@ -295,12 +276,10 @@ TCL_CMD_IMPL(OpencvDnnSetInputShape) {
 }
 // opencv::dnnSetHalideScheduler net_handle scheduler
 TCL_CMD_IMPL(OpencvDnnSetHalideScheduler) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle scheduler");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
-    std::string sched = Tcl_GetString(objv[2]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
+    std::string sched = Tcl_GetString(args["-scheduler"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     it->second.setHalideScheduler(sched);
@@ -308,14 +287,12 @@ TCL_CMD_IMPL(OpencvDnnSetHalideScheduler) {
 }
 // opencv::dnnGetParam net_handle layerName paramId
 TCL_CMD_IMPL(OpencvDnnGetParam) {
-    if (objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle layerName paramId");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
-    std::string lname = Tcl_GetString(objv[2]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
+    std::string lname = Tcl_GetString(args["-layerName"]);
     int pid;
-    if (Tcl_GetIntFromObj(interp, objv[3], &pid) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-paramId"], &pid) != TCL_OK) return TCL_ERROR;
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     cv::Mat param = it->second.getParam(lname, pid);
@@ -324,31 +301,27 @@ TCL_CMD_IMPL(OpencvDnnGetParam) {
 }
 // opencv::dnnSetParam net_handle layerName paramId valueMat
 TCL_CMD_IMPL(OpencvDnnSetParam) {
-    if (objc != 5) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle layerName paramId valueMat");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
-    std::string lname = Tcl_GetString(objv[2]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
+    std::string lname = Tcl_GetString(args["-layerName"]);
     int pid;
-    if (Tcl_GetIntFromObj(interp, objv[3], &pid) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-paramId"], &pid) != TCL_OK) return TCL_ERROR;
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
-    cv::Mat value = MatWrapper::GetMatFromObj(interp, objv[4]);
+    cv::Mat value = MatWrapper::GetMatFromObj(interp, args["-valueMat"]);
     it->second.setParam(lname, pid, value);
     return TCL_OK;
 }
 // opencv::dnnGetFLOPS net_handle inputShapes
 TCL_CMD_IMPL(OpencvDnnGetFLOPS) {
-    if (objc != 3) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle inputShapes");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     int len; Tcl_Obj** slist;
-    if (Tcl_ListObjGetElements(interp, objv[2], &len, &slist) != TCL_OK) return TCL_ERROR;
+    if (Tcl_ListObjGetElements(interp, args["-inputShapes"], &len, &slist) != TCL_OK) return TCL_ERROR;
     std::vector<std::vector<int>> shapes;
     for (int i=0; i<len; ++i) {
         int slen; Tcl_Obj** shapeList;
@@ -366,11 +339,9 @@ TCL_CMD_IMPL(OpencvDnnGetFLOPS) {
 }
 // opencv::dnnNetEmpty net_handle
 TCL_CMD_IMPL(OpencvDnnNetEmpty) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     Tcl_SetObjResult(interp, Tcl_NewBooleanObj(it->second.empty()));
@@ -378,11 +349,9 @@ TCL_CMD_IMPL(OpencvDnnNetEmpty) {
 }
 // opencv::dnnNetDump net_handle
 TCL_CMD_IMPL(OpencvDnnNetDump) {
-    if (objc != 2) {
-        Tcl_WrongNumArgs(interp, 1, objv, "net_handle");
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(objv[1]);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
     std::string dump = it->second.dump();
@@ -390,27 +359,28 @@ TCL_CMD_IMPL(OpencvDnnNetDump) {
     return TCL_OK;
 }
 
+// Registration function for dnn commands
 extern "C" DLLEXPORT void RegisterDnnCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::dnnReadNet", OpencvDnnReadNet_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetInput", OpencvDnnSetInput_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnForward", OpencvDnnForward_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetLayerNames", OpencvDnnGetLayerNames_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetUnconnectedOutLayers", OpencvDnnGetUnconnectedOutLayers_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetPreferableBackend", OpencvDnnSetPreferableBackend_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetPreferableTarget", OpencvDnnSetPreferableTarget_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnBlobFromImage", OpencvDnnBlobFromImage_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnBlobFromImages", OpencvDnnBlobFromImages_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnReadNetFromCaffe", OpencvDnnReadNetFromCaffe_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnReadNetFromTensorflow", OpencvDnnReadNetFromTensorflow_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnReadNetFromONNX", OpencvDnnReadNetFromONNX_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnReadNetFromDarknet", OpencvDnnReadNetFromDarknet_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetLayer", OpencvDnnGetLayer_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetPerfProfile", OpencvDnnGetPerfProfile_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetInputShape", OpencvDnnSetInputShape_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetHalideScheduler", OpencvDnnSetHalideScheduler_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetParam", OpencvDnnGetParam_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnSetParam", OpencvDnnSetParam_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnGetFLOPS", OpencvDnnGetFLOPS_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnNetEmpty", OpencvDnnNetEmpty_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::dnnNetDump", OpencvDnnNetDump_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::readNet", OpencvDnnReadNet_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setInput", OpencvDnnSetInput_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::forward", OpencvDnnForward_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getLayerNames", OpencvDnnGetLayerNames_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getUnconnectedOutLayers", OpencvDnnGetUnconnectedOutLayers_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setPreferableBackend", OpencvDnnSetPreferableBackend_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setPreferableTarget", OpencvDnnSetPreferableTarget_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::blobFromImage", OpencvDnnBlobFromImage_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::blobFromImages", OpencvDnnBlobFromImages_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::readNetFromCaffe", OpencvDnnReadNetFromCaffe_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::readNetFromTensorflow", OpencvDnnReadNetFromTensorflow_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::readNetFromONNX", OpencvDnnReadNetFromONNX_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::readNetFromDarknet", OpencvDnnReadNetFromDarknet_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getLayer", OpencvDnnGetLayer_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getPerfProfile", OpencvDnnGetPerfProfile_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setInputShape", OpencvDnnSetInputShape_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setHalideScheduler", OpencvDnnSetHalideScheduler_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getParam", OpencvDnnGetParam_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::setParam", OpencvDnnSetParam_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::getFLOPS", OpencvDnnGetFLOPS_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::netEmpty", OpencvDnnNetEmpty_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::dnn::netDump", OpencvDnnNetDump_Cmd, nullptr, nullptr);
 } 

@@ -4,6 +4,7 @@
 #include <opencv2/photo.hpp>
 #include <vector>
 #include <string>
+#include <map> // Added for named argument parsing
 
 // fastNlMeansDenoising
 TCL_CMD_IMPL(OpencvFastNlMeansDenoising) {
@@ -351,6 +352,19 @@ TCL_CMD_IMPL(OpencvEdgePreservingFilter) {
 
 // --- HDR/tonemap/align/calibrate object handles ---
 #include <unordered_map>
+
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
 
 // MergeDebevec
 static std::unordered_map<std::string, cv::Ptr<cv::MergeDebevec>> debevec_handles;
@@ -799,50 +813,51 @@ int OpencvMergeMertensProcess_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_
 int OpencvDestroyMergeMertens_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) { Tcl_SetResult(interp, (char*)"not implemented", TCL_STATIC); return TCL_ERROR; }
 }
 
+// Registration function for photo commands
 void RegisterPhotoCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoising", OpencvFastNlMeansDenoising_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColored", OpencvFastNlMeansDenoisingColored_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingMulti", OpencvFastNlMeansDenoisingMulti_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::fastNlMeansDenoisingColoredMulti", OpencvFastNlMeansDenoisingColoredMulti_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::denoise_TVL1", OpencvDenoiseTVL1_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::inpaint", OpencvInpaint_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::seamlessClone", OpencvSeamlessClone_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::colorChange", OpencvColorChange_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::illuminationChange", OpencvIlluminationChange_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::textureFlattening", OpencvTextureFlattening_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::pencilSketch", OpencvPencilSketch_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stylization", OpencvStylization_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::decolor", OpencvDecolor_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::detailEnhance", OpencvDetailEnhance_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::edgePreservingFilter", OpencvEdgePreservingFilter_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeMertens", OpencvCreateMergeMertens_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeMertensProcess", OpencvMergeMertensProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeMertens", OpencvDestroyMergeMertens_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeDebevec", OpencvCreateMergeDebevec_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeDebevecProcess", OpencvMergeDebevecProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeDebevec", OpencvDestroyMergeDebevec_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createMergeRobertson", OpencvCreateMergeRobertson_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::mergeRobertsonProcess", OpencvMergeRobertsonProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyMergeRobertson", OpencvDestroyMergeRobertson_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemap", OpencvCreateTonemap_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapProcess", OpencvTonemapProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemap", OpencvDestroyTonemap_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapDrago", OpencvCreateTonemapDrago_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapDragoProcess", OpencvTonemapDragoProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapDrago", OpencvDestroyTonemapDrago_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapMantiuk", OpencvCreateTonemapMantiuk_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapMantiukProcess", OpencvTonemapMantiukProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapMantiuk", OpencvDestroyTonemapMantiuk_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createTonemapReinhard", OpencvCreateTonemapReinhard_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tonemapReinhardProcess", OpencvTonemapReinhardProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyTonemapReinhard", OpencvDestroyTonemapReinhard_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createAlignMTB", OpencvCreateAlignMTB_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::alignMTBProcess", OpencvAlignMTBProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyAlignMTB", OpencvDestroyAlignMTB_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createCalibrateDebevec", OpencvCreateCalibrateDebevec_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::calibrateDebevecProcess", OpencvCalibrateDebevecProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateDebevec", OpencvDestroyCalibrateDebevec_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::createCalibrateRobertson", OpencvCreateCalibrateRobertson_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::calibrateRobertsonProcess", OpencvCalibrateRobertsonProcess_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::destroyCalibrateRobertson", OpencvDestroyCalibrateRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoising", OpencvFastNlMeansDenoising_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingColored", OpencvFastNlMeansDenoisingColored_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingMulti", OpencvFastNlMeansDenoisingMulti_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingColoredMulti", OpencvFastNlMeansDenoisingColoredMulti_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::denoise_TVL1", OpencvDenoiseTVL1_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::inpaint", OpencvInpaint_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::seamlessClone", OpencvSeamlessClone_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::colorChange", OpencvColorChange_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::illuminationChange", OpencvIlluminationChange_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::textureFlattening", OpencvTextureFlattening_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::pencilSketch", OpencvPencilSketch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::stylization", OpencvStylization_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::decolor", OpencvDecolor_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::detailEnhance", OpencvDetailEnhance_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::edgePreservingFilter", OpencvEdgePreservingFilter_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createMergeMertens", OpencvCreateMergeMertens_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::mergeMertensProcess", OpencvMergeMertensProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyMergeMertens", OpencvDestroyMergeMertens_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createMergeDebevec", OpencvCreateMergeDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::mergeDebevecProcess", OpencvMergeDebevecProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyMergeDebevec", OpencvDestroyMergeDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createMergeRobertson", OpencvCreateMergeRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::mergeRobertsonProcess", OpencvMergeRobertsonProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyMergeRobertson", OpencvDestroyMergeRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createTonemap", OpencvCreateTonemap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::tonemapProcess", OpencvTonemapProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyTonemap", OpencvDestroyTonemap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createTonemapDrago", OpencvCreateTonemapDrago_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::tonemapDragoProcess", OpencvTonemapDragoProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyTonemapDrago", OpencvDestroyTonemapDrago_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createTonemapMantiuk", OpencvCreateTonemapMantiuk_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::tonemapMantiukProcess", OpencvTonemapMantiukProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyTonemapMantiuk", OpencvDestroyTonemapMantiuk_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createTonemapReinhard", OpencvCreateTonemapReinhard_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::tonemapReinhardProcess", OpencvTonemapReinhardProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyTonemapReinhard", OpencvDestroyTonemapReinhard_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createAlignMTB", OpencvCreateAlignMTB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::alignMTBProcess", OpencvAlignMTBProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyAlignMTB", OpencvDestroyAlignMTB_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createCalibrateDebevec", OpencvCreateCalibrateDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::calibrateDebevecProcess", OpencvCalibrateDebevecProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyCalibrateDebevec", OpencvDestroyCalibrateDebevec_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::createCalibrateRobertson", OpencvCreateCalibrateRobertson_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::calibrateRobertsonProcess", OpencvCalibrateRobertsonProcess_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::destroyCalibrateRobertson", OpencvDestroyCalibrateRobertson_Cmd, nullptr, nullptr);
 } 

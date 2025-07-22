@@ -13,3 +13,5 @@ add_test(NAME test_opencv_tcl COMMAND ${TCL_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_D
 set_tests_properties(test_opencv_tcl PROPERTIES
     ENVIRONMENT "TCLLIBPATH=${CMAKE_BINARY_DIR}"
 ) 
+# Placeholder for future face module tests
+# add_test(NAME test_face COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_face.tcl) 

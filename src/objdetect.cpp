@@ -10,6 +10,19 @@ static std::unordered_map<std::string, cv::Ptr<cv::QRCodeDetector>> qr_handles;
 static int hog_counter = 0;
 static int qr_counter = 0;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
+
 // opencv::HOG_create
 TCL_CMD_IMPL(OpencvHOGCreate) {
     std::string handle = "hog_" + std::to_string(++hog_counter);
@@ -294,15 +307,15 @@ TCL_CMD_IMPL(OpencvDetectMultiScale) {
 
 // Registration function for objdetect commands
 void RegisterObjdetectCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::detectMultiScale", OpencvDetectMultiScale_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::HOG_create", OpencvHOGCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::HOG_setSVMDetector", OpencvHOGSetSVMDetector_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::HOG_detect", OpencvHOGDetect_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::HOG_detectMultiScale", OpencvHOGDetectMultiScale_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::QRCode_create", OpencvQRCodeCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::QRCode_detect", OpencvQRCodeDetect_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::QRCode_decode", OpencvQRCodeDecode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::QRCode_detectAndDecode", OpencvQRCodeDetectAndDecode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::groupRectangles", OpencvGroupRectangles_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::detectMultiScaleAdv", OpencvDetectMultiScaleAdv_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::detectMultiScale", OpencvDetectMultiScale_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_create", OpencvHOGCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_setSVMDetector", OpencvHOGSetSVMDetector_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_detect", OpencvHOGDetect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_detectMultiScale", OpencvHOGDetectMultiScale_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_create", OpencvQRCodeCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_detect", OpencvQRCodeDetect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_decode", OpencvQRCodeDecode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_detectAndDecode", OpencvQRCodeDetectAndDecode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::groupRectangles", OpencvGroupRectangles_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::detectMultiScaleAdv", OpencvDetectMultiScaleAdv_Cmd, nullptr, nullptr);
 } 

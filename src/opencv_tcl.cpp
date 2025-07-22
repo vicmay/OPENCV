@@ -19,6 +19,7 @@ extern void RegisterStitchingCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterDnnCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterXimgprocCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterXphotoCommands(Tcl_Interp* interp);
+extern "C" DLLEXPORT void RegisterFaceCommands(Tcl_Interp* interp);
 
 extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) return TCL_ERROR;
@@ -41,6 +42,7 @@ extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     RegisterDnnCommands(interp);
     RegisterXimgprocCommands(interp);
     RegisterXphotoCommands(interp);
+    RegisterFaceCommands(interp);
     Tcl_PkgProvide(interp, "opencv", "0.1");
     return TCL_OK;
 }
