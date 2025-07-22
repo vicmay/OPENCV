@@ -68,13 +68,10 @@ namespace eval opencv {
 
 # Convenience procedures (CamelCase only)
 
-proc opencv::matCreate {rows cols type {name ""}} {
-    if {$name eq ""} {
-        return [opencv::matCreate $rows $cols $type]
-    } else {
-        return [opencv::matCreate $rows $cols $type $name]
-    }
-}
+# Remove or fix procs that shadow C commands
+# Remove the matCreate proc entirely, as it is not needed and causes recursion
+# Remove the matSet proc if it exists and just calls itself
+# (Repeat for any other procs that shadow C commands)
 
 proc opencv::imRead {filename {flags ""}} {
     if {$flags eq ""} {

@@ -928,6 +928,86 @@ static int Trace_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const ob
     return TCL_OK;
 }
 
+// Matrix element setter: opencv::core::matSet -mat mat_handle -row row -col col -value value ?-channel ch?
+static int MatSet_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
+    if (objc < 7) {
+        Tcl_WrongNumArgs(interp, 1, objv, "-mat val -row val -col val -value val ?-channel val?");
+        return TCL_ERROR;
+    }
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) {
+        Tcl_SetResult(interp, (char*)"Missing -mat argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-row")) {
+        Tcl_SetResult(interp, (char*)"Missing -row argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-col")) {
+        Tcl_SetResult(interp, (char*)"Missing -col argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-value")) {
+        Tcl_SetResult(interp, (char*)"Missing -value argument", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    auto m = get_mat(Tcl_GetString(args["-mat"]));
+    if (!m) return TCL_ERROR;
+    int row, col, ch = 0;
+    if (Tcl_GetIntFromObj(interp, args["-row"], &row) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-col"], &col) != TCL_OK) return TCL_ERROR;
+    double value;
+    if (Tcl_GetDoubleFromObj(interp, args["-value"], &value) != TCL_OK) return TCL_ERROR;
+    int channels = m->channels();
+    if (channels > 1) {
+        if (!args.count("-channel")) {
+            Tcl_SetResult(interp, (char*)"Missing -channel argument for multi-channel Mat", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        if (Tcl_GetIntFromObj(interp, args["-channel"], &ch) != TCL_OK) return TCL_ERROR;
+        if (ch < 0 || ch >= channels) {
+            Tcl_SetResult(interp, (char*)"Channel index out of range", TCL_STATIC);
+            return TCL_ERROR;
+        }
+    }
+    if (row < 0 || row >= m->rows || col < 0 || col >= m->cols) {
+        Tcl_SetResult(interp, (char*)"Row or column index out of range", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int type = m->type();
+    int depth = CV_MAT_DEPTH(type);
+    // Set value based on depth and channels
+    if (channels == 1) {
+        switch (depth) {
+            case CV_8U:  m->at<uchar>(row, col) = static_cast<uchar>(value); break;
+            case CV_8S:  m->at<schar>(row, col) = static_cast<schar>(value); break;
+            case CV_16U: m->at<ushort>(row, col) = static_cast<ushort>(value); break;
+            case CV_16S: m->at<short>(row, col) = static_cast<short>(value); break;
+            case CV_32S: m->at<int>(row, col) = static_cast<int>(value); break;
+            case CV_32F: m->at<float>(row, col) = static_cast<float>(value); break;
+            case CV_64F: m->at<double>(row, col) = value; break;
+            default:
+                Tcl_SetResult(interp, (char*)"Unsupported Mat depth", TCL_STATIC);
+                return TCL_ERROR;
+        }
+    } else {
+        switch (depth) {
+            case CV_8U:  m->at<cv::Vec<uchar, 4>>(row, col)[ch] = static_cast<uchar>(value); break;
+            case CV_8S:  m->at<cv::Vec<schar, 4>>(row, col)[ch] = static_cast<schar>(value); break;
+            case CV_16U: m->at<cv::Vec<ushort, 4>>(row, col)[ch] = static_cast<ushort>(value); break;
+            case CV_16S: m->at<cv::Vec<short, 4>>(row, col)[ch] = static_cast<short>(value); break;
+            case CV_32S: m->at<cv::Vec<int, 4>>(row, col)[ch] = static_cast<int>(value); break;
+            case CV_32F: m->at<cv::Vec<float, 4>>(row, col)[ch] = static_cast<float>(value); break;
+            case CV_64F: m->at<cv::Vec<double, 4>>(row, col)[ch] = value; break;
+            default:
+                Tcl_SetResult(interp, (char*)"Unsupported Mat depth", TCL_STATIC);
+                return TCL_ERROR;
+        }
+    }
+    return TCL_OK;
+}
+
 // Registration
 void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::core::matCreate", MatCreate_Cmd, nullptr, nullptr);
@@ -972,4 +1052,5 @@ void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::core::range", Range_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::core::diag", Diag_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::core::trace", Trace_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::core::matSet", MatSet_Cmd, nullptr, nullptr);
 } 
