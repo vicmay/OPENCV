@@ -47,6 +47,7 @@ set(SOURCES
     src/bioinspired.cpp
     src/optflow.cpp
     src/saliency.cpp
+    src/stereo.cpp
 )
 
 # Create shared library
