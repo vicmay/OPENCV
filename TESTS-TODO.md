@@ -325,14 +325,14 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::bgsegm::createBackgroundSubtractorGMG | Complete | Complete |
 | ::opencv::bgsegm::createBackgroundSubtractorMOG | Complete | Complete |
-| ::opencv::bgsegm::createBackgroundSubtractorGSOC | Complete | Complete |
-| ::opencv::bgsegm::apply | Complete | Complete |
-| ::opencv::bgsegm::createBackgroundSubtractorLSBP | Complete | Complete |
+| ::opencv::bgsegm::createBackgroundSubtractorGMG | Complete | Complete |
 | ::opencv::bgsegm::createBackgroundSubtractorCNT | Complete | Complete |
-| ::opencv::bgsegm::clear | Complete | Complete |
+| ::opencv::bgsegm::createBackgroundSubtractorGSOC | Complete | Complete |
+| ::opencv::bgsegm::createBackgroundSubtractorLSBP | Complete | Complete |
+| ::opencv::bgsegm::apply | Complete | Complete |
 | ::opencv::bgsegm::getBackgroundImage | Complete | Complete |
+| ::opencv::bgsegm::clear | Complete | Complete |
 
 ## ::opencv::text
 

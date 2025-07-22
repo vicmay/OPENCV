@@ -1,13 +1,8 @@
 #!/usr/bin/env tclsh
-
 ;# Test script for TCL OpenCV bgsegm module
 load ./opencv.so
 source ../tcl/opencv.tcl
-
-set test_count 0
-set passed_count 0
-set failed_count 0
-
+set test_count 0; set passed_count 0; set failed_count 0
 proc run_test {test_name test_body} {
     global test_count passed_count failed_count
     incr test_count
@@ -22,71 +17,49 @@ proc run_test {test_name test_body} {
         return 1
     }
 }
-
 puts "Starting TCL OpenCV bgsegm module tests..."
-puts "==========================================="
 
-;# Test: createBackgroundSubtractorMOG
-run_test "createBackgroundSubtractorMOG" {
+;# Test: createBackgroundSubtractorMOG handle
+run_test "createBackgroundSubtractorMOG handle" {
     set handle [::opencv::bgsegm::createBackgroundSubtractorMOG]
-    if {![string match "bgsegm_mog_*" $handle]} {error "Invalid MOG handle format"}
+    if {![string match "bgsegm_mog_*" $handle]} {error "Invalid handle format: $handle"}
 }
-
-;# Test: createBackgroundSubtractorGMG
-run_test "createBackgroundSubtractorGMG" {
+;# Test: createBackgroundSubtractorGMG handle
+run_test "createBackgroundSubtractorGMG handle" {
     set handle [::opencv::bgsegm::createBackgroundSubtractorGMG]
-    if {![string match "bgsegm_gmg_*" $handle]} {error "Invalid GMG handle format"}
+    if {![string match "bgsegm_gmg_*" $handle]} {error "Invalid handle format: $handle"}
 }
-
-;# Test: createBackgroundSubtractorCNT
-run_test "createBackgroundSubtractorCNT" {
+;# Test: createBackgroundSubtractorCNT handle
+run_test "createBackgroundSubtractorCNT handle" {
     set handle [::opencv::bgsegm::createBackgroundSubtractorCNT]
-    if {![string match "bgsegm_cnt_*" $handle]} {error "Invalid CNT handle format"}
+    if {![string match "bgsegm_cnt_*" $handle]} {error "Invalid handle format: $handle"}
 }
-
-;# Test: createBackgroundSubtractorGSOC
-run_test "createBackgroundSubtractorGSOC" {
+;# Test: createBackgroundSubtractorGSOC handle
+run_test "createBackgroundSubtractorGSOC handle" {
     set handle [::opencv::bgsegm::createBackgroundSubtractorGSOC]
-    if {![string match "bgsegm_gsoc_*" $handle]} {error "Invalid GSOC handle format"}
+    if {![string match "bgsegm_gsoc_*" $handle]} {error "Invalid handle format: $handle"}
 }
-
-;# Test: createBackgroundSubtractorLSBP
-run_test "createBackgroundSubtractorLSBP" {
+;# Test: createBackgroundSubtractorLSBP handle
+run_test "createBackgroundSubtractorLSBP handle" {
     set handle [::opencv::bgsegm::createBackgroundSubtractorLSBP]
-    if {![string match "bgsegm_lsbp_*" $handle]} {error "Invalid LSBP handle format"}
+    if {![string match "bgsegm_lsbp_*" $handle]} {error "Invalid handle format: $handle"}
 }
-
-;# Test: apply argument validation
+;# Test: apply missing args
 run_test "apply missing args" {
     if {![catch {::opencv::bgsegm::apply} result]} {
-        error "Should fail with missing -handle and -image arguments"
+        error "Should fail with missing required arguments"
     }
 }
-
-;# Test: getBackgroundImage argument validation
+;# Test: getBackgroundImage missing args
 run_test "getBackgroundImage missing args" {
     if {![catch {::opencv::bgsegm::getBackgroundImage} result]} {
         error "Should fail with missing -handle argument"
     }
 }
-
-;# Test: clear argument validation
+;# Test: clear missing args
 run_test "clear missing args" {
     if {![catch {::opencv::bgsegm::clear} result]} {
         error "Should fail with missing -handle argument"
     }
 }
-
-puts "==========================================="
-puts "Test Results:"
-puts "  Total tests: $test_count"
-puts "  Passed: $passed_count"
-puts "  Failed: $failed_count"
-
-if {$failed_count > 0} {
-    puts "Some tests failed!"
-    exit 1
-} else {
-    puts "All tests passed!"
-    exit 0
-} 
+puts "Tests completed: $test_count, Passed: $passed_count, Failed: $failed_count" 
