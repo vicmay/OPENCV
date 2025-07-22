@@ -274,9 +274,12 @@ TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGGetObjectnessValues) {
         Tcl_SetResult(interp, (char*)"Invalid ObjectnessBING handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat values;
-    it->second->getobjectnessValues(values);
-    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(values));
+    std::vector<float> values = it->second->getobjectnessValues();
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (float v : values) {
+        Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(v));
+    }
+    Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
 
