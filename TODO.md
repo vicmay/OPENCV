@@ -34,8 +34,8 @@
 - [x] saliency  - Visual saliency (all public OpenCV 4.6.0 saliency module functions exposed to TCL; unavailable features are commented in code)
 - [x] stereo  - Advanced stereo vision (all public OpenCV 4.6.0 stereo module functions exposed to TCL)
 - [x] structured_light- Structured light 3D (all public OpenCV 4.6.0 structured_light module functions exposed to TCL)
-- [in progress] surface_matching- 3D surface matching (skeleton and registration in progress)
-- [ ] plot            - Plotting
+- [x] surface_matching- 3D surface matching (all public OpenCV 4.6.0 surface_matching module functions exposed to TCL)
+- [in progress] plot            - Plotting (skeleton and registration in progress)
 
 ---
 

@@ -50,6 +50,7 @@ set(SOURCES
     src/stereo.cpp
     src/structured_light.cpp
     src/surface_matching.cpp
+    src/plot.cpp
 )
 
 # Create shared library
