@@ -41,6 +41,7 @@ set(SOURCES
     src/xphoto.cpp
     src/face.cpp
     src/text.cpp
+    src/tracking.cpp
 )
 
 # Create shared library

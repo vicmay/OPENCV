@@ -21,6 +21,7 @@ extern "C" DLLEXPORT void RegisterXimgprocCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterXphotoCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterFaceCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterTextCommands(Tcl_Interp* interp);
+extern "C" DLLEXPORT void RegisterTrackingCommands(Tcl_Interp* interp);
 
 extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) return TCL_ERROR;
@@ -45,6 +46,7 @@ extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     RegisterXphotoCommands(interp);
     RegisterFaceCommands(interp);
     RegisterTextCommands(interp);
+    RegisterTrackingCommands(interp);
     Tcl_PkgProvide(interp, "opencv", "0.1");
     return TCL_OK;
 }
