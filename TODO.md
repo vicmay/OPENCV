@@ -24,7 +24,7 @@
 - [ ] xfeatures2d     - Extra 2D features (SURF, etc.)
 - [x] ximgproc        - Extra image processing (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] xphoto (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
-- [in progress] face  - Face recognition/analysis (skeleton and registration implemented)
+- [x] face  - Face recognition/analysis (all public OpenCV 4.6.0 face module functions exposed to TCL)
 - [ ] text            - Text detection/OCR
 - [ ] tracking        - Advanced tracking
 - [ ] aruco           - Marker detection
