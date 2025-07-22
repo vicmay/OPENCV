@@ -216,14 +216,14 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::aruco::refineDetectedMarkers | Pending | Pending |
-| ::opencv::aruco::drawMarker | Pending | Pending |
-| ::opencv::aruco::getPredefinedDictionary | Pending | Pending |
-| ::opencv::aruco::drawDetectedMarkers | Pending | Pending |
-| ::opencv::aruco::createGridBoard | Pending | Pending |
-| ::opencv::aruco::estimatePoseSingleMarkers | Pending | Pending |
-| ::opencv::aruco::detectMarkers | Pending | Pending |
-| ::opencv::aruco::estimatePoseBoard | Pending | Pending |
+| ::opencv::aruco::refineDetectedMarkers | Complete | Complete |
+| ::opencv::aruco::drawMarker | Complete | Complete |
+| ::opencv::aruco::getPredefinedDictionary | Complete | Complete |
+| ::opencv::aruco::drawDetectedMarkers | Complete | Complete |
+| ::opencv::aruco::createGridBoard | Complete | Complete |
+| ::opencv::aruco::estimatePoseSingleMarkers | Complete | Complete |
+| ::opencv::aruco::detectMarkers | Complete | Complete |
+| ::opencv::aruco::estimatePoseBoard | Complete | Complete |
 
 ## ::opencv::xphoto
 

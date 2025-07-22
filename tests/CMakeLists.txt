@@ -14,6 +14,7 @@ add_test(NAME test_opencv_dnn COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_ope
 add_test(NAME test_opencv_core COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_core.tcl)
 add_test(NAME test_opencv_imgproc COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_imgproc.tcl)
 add_test(NAME test_opencv_ml COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_ml.tcl)
+add_test(NAME test_opencv_aruco COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_aruco.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES
