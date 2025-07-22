@@ -24,6 +24,28 @@ static int sparserlof_counter = 0;
 static std::unordered_map<std::string, Ptr<DenseOpticalFlow>> sparsetodense_handles;
 static int sparsetodense_counter = 0;
 
+// Helper: Convert Tcl list to vector<Point2f>
+static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj* listObj) {
+    std::vector<cv::Point2f> pts;
+    int len;
+    Tcl_ListObjLength(interp, listObj, &len);
+    for (int i = 0; i < len; ++i) {
+        Tcl_Obj* ptObj;
+        Tcl_ListObjIndex(interp, listObj, i, &ptObj);
+        int ptLen;
+        Tcl_ListObjLength(interp, ptObj, &ptLen);
+        if (ptLen != 2) continue;
+        Tcl_Obj* xObj; Tcl_Obj* yObj;
+        Tcl_ListObjIndex(interp, ptObj, 0, &xObj);
+        Tcl_ListObjIndex(interp, ptObj, 1, &yObj);
+        double x, y;
+        Tcl_GetDoubleFromObj(interp, xObj, &x);
+        Tcl_GetDoubleFromObj(interp, yObj, &y);
+        pts.emplace_back(x, y);
+    }
+    return pts;
+}
+
 // Skeleton stub command for optflow
 TCL_CMD_IMPL(OpencvOptflowInfo) {
     Tcl_SetResult(interp, (char*)"optflow module skeleton loaded. Implement full coverage.", TCL_STATIC);
@@ -218,7 +240,7 @@ TCL_CMD_IMPL(OpencvOptflowUpdateMotionHistory) {
     double timestamp, duration;
     Tcl_GetDoubleFromObj(interp, args["-timestamp"], &timestamp);
     Tcl_GetDoubleFromObj(interp, args["-duration"], &duration);
-    updateMotionHistory(silhouette, mhi, timestamp, duration);
+    cv::motempl::updateMotionHistory(silhouette, mhi, timestamp, duration);
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(mhi));
     return TCL_OK;
 }
@@ -238,7 +260,7 @@ TCL_CMD_IMPL(OpencvOptflowCalcMotionGradient) {
     Tcl_GetDoubleFromObj(interp, args["-delta1"], &delta1);
     Tcl_GetDoubleFromObj(interp, args["-delta2"], &delta2);
     cv::Mat mask, orientation;
-    calcMotionGradient(mhi, mask, orientation, delta1, delta2);
+    cv::motempl::calcMotionGradient(mhi, mask, orientation, delta1, delta2);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(mask));
     Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(orientation));
@@ -262,7 +284,7 @@ TCL_CMD_IMPL(OpencvOptflowCalcGlobalOrientation) {
     double timestamp, duration;
     Tcl_GetDoubleFromObj(interp, args["-timestamp"], &timestamp);
     Tcl_GetDoubleFromObj(interp, args["-duration"], &duration);
-    double angle = calcGlobalOrientation(orientation, mask, mhi, timestamp, duration);
+    double angle = cv::motempl::calcGlobalOrientation(orientation, mask, mhi, timestamp, duration);
     Tcl_SetObjResult(interp, Tcl_NewDoubleObj(angle));
     return TCL_OK;
 }
@@ -283,7 +305,7 @@ TCL_CMD_IMPL(OpencvOptflowSegmentMotion) {
     Tcl_GetDoubleFromObj(interp, args["-segThresh"], &segThresh);
     cv::Mat segmask;
     std::vector<cv::Rect> boundingRects;
-    segmentMotion(mhi, segmask, boundingRects, timestamp, segThresh);
+    cv::motempl::segmentMotion(mhi, segmask, boundingRects, timestamp, segThresh);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(segmask));
     Tcl_Obj* rectsList = Tcl_NewListObj(0, nullptr);
