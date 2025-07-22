@@ -40,6 +40,7 @@ set(SOURCES
     src/ximgproc.cpp
     src/xphoto.cpp
     src/face.cpp
+    src/text.cpp
 )
 
 # Create shared library
