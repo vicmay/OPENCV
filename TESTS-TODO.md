@@ -229,31 +229,31 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::xphoto::tonemapDurandGetContrast | Pending | Pending |
-| ::opencv::xphoto::createGrayworldWB | Pending | Pending |
-| ::opencv::xphoto::whiteBalancerBalanceWhite | Pending | Pending |
-| ::opencv::xphoto::simpleWBGetInputMax | Pending | Pending |
-| ::opencv::xphoto::grayworldWBGetSaturationThreshold | Pending | Pending |
-| ::opencv::xphoto::simpleWBGetP | Pending | Pending |
-| ::opencv::xphoto::dctDenoising | Pending | Pending |
-| ::opencv::xphoto::learningBasedWBGetSetHistBinNum | Pending | Pending |
-| ::opencv::xphoto::bm3dDenoising | Pending | Pending |
-| ::opencv::xphoto::simpleWBGetOutputMin | Pending | Pending |
-| ::opencv::xphoto::tonemapDurandProcess | Pending | Pending |
-| ::opencv::xphoto::applyChannelGains | Pending | Pending |
-| ::opencv::xphoto::tonemapDurandGetSigmaColor | Pending | Pending |
-| ::opencv::xphoto::learningBasedWBGetSetRangeMaxVal | Pending | Pending |
-| ::opencv::xphoto::simpleWBGetOutputMax | Pending | Pending |
-| ::opencv::xphoto::inpaint | Pending | Pending |
-| ::opencv::xphoto::tonemapDurandGetSaturation | Pending | Pending |
-| ::opencv::xphoto::learningBasedWBExtractSimpleFeatures | Pending | Pending |
-| ::opencv::xphoto::createLearningBasedWB | Pending | Pending |
-| ::opencv::xphoto::createTonemapDurand | Pending | Pending |
-| ::opencv::xphoto::oilPainting | Pending | Pending |
-| ::opencv::xphoto::tonemapDurandGetSigmaSpace | Pending | Pending |
-| ::opencv::xphoto::learningBasedWBGetSaturationThreshold | Pending | Pending |
-| ::opencv::xphoto::createSimpleWB | Pending | Pending |
-| ::opencv::xphoto::simpleWBGetInputMin | Pending | Pending |
+| ::opencv::xphoto::tonemapDurandGetContrast | Complete | Complete |
+| ::opencv::xphoto::createGrayworldWB | Complete | Complete |
+| ::opencv::xphoto::whiteBalancerBalanceWhite | Complete | Complete |
+| ::opencv::xphoto::simpleWBGetInputMax | Complete | Complete |
+| ::opencv::xphoto::grayworldWBGetSaturationThreshold | Complete | Complete |
+| ::opencv::xphoto::simpleWBGetP | Complete | Complete |
+| ::opencv::xphoto::dctDenoising | Complete | Complete |
+| ::opencv::xphoto::learningBasedWBGetSetHistBinNum | Complete | Complete |
+| ::opencv::xphoto::bm3dDenoising | Complete | Complete |
+| ::opencv::xphoto::simpleWBGetOutputMin | Complete | Complete |
+| ::opencv::xphoto::tonemapDurandProcess | Complete | Complete |
+| ::opencv::xphoto::applyChannelGains | Complete | Complete |
+| ::opencv::xphoto::tonemapDurandGetSigmaColor | Complete | Complete |
+| ::opencv::xphoto::learningBasedWBGetSetRangeMaxVal | Complete | Complete |
+| ::opencv::xphoto::simpleWBGetOutputMax | Complete | Complete |
+| ::opencv::xphoto::inpaint | Complete | Complete |
+| ::opencv::xphoto::tonemapDurandGetSaturation | Complete | Complete |
+| ::opencv::xphoto::learningBasedWBExtractSimpleFeatures | Complete | Complete |
+| ::opencv::xphoto::createLearningBasedWB | Complete | Complete |
+| ::opencv::xphoto::createTonemapDurand | Complete | Complete |
+| ::opencv::xphoto::oilPainting | Complete | Complete |
+| ::opencv::xphoto::tonemapDurandGetSigmaSpace | Complete | Complete |
+| ::opencv::xphoto::learningBasedWBGetSaturationThreshold | Complete | Complete |
+| ::opencv::xphoto::createSimpleWB | Complete | Complete |
+| ::opencv::xphoto::simpleWBGetInputMin | Complete | Complete |
 
 ## ::opencv::optflow
 
