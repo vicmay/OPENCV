@@ -433,6 +433,103 @@ TCL_CMD_IMPL(OpencvBioinspiredRetinaSetColorSaturation) {
     return TCL_OK;
 }
 
+// TCL: opencv::bioinspired::retinaSetupOPLandIPLParvoChannel -handle val ?-colorMode bool? ?-normaliseOutput bool? ?-photoreceptorsLocalAdaptationSensitivity double? ?-photoreceptorsTemporalConstant double? ?-photoreceptorsSpatialConstant double? ?-horizontalCellsGain double? ?-hcellsTemporalConstant double? ?-hcellsSpatialConstant double? ?-ganglionCellsSensitivity double?
+TCL_CMD_IMPL(OpencvBioinspiredRetinaSetupOPLandIPLParvoChannel) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    // Defaults from OpenCV docs
+    int colorMode = 1;
+    int normaliseOutput = 1;
+    double photoreceptorsLocalAdaptationSensitivity = 0.7;
+    double photoreceptorsTemporalConstant = 0.5;
+    double photoreceptorsSpatialConstant = 0.53;
+    double horizontalCellsGain = 0.0;
+    double hcellsTemporalConstant = 1.0;
+    double hcellsSpatialConstant = 7.0;
+    double ganglionCellsSensitivity = 0.7;
+    if (args.count("-colorMode")) Tcl_GetBooleanFromObj(interp, args["-colorMode"], &colorMode);
+    if (args.count("-normaliseOutput")) Tcl_GetBooleanFromObj(interp, args["-normaliseOutput"], &normaliseOutput);
+    if (args.count("-photoreceptorsLocalAdaptationSensitivity")) Tcl_GetDoubleFromObj(interp, args["-photoreceptorsLocalAdaptationSensitivity"], &photoreceptorsLocalAdaptationSensitivity);
+    if (args.count("-photoreceptorsTemporalConstant")) Tcl_GetDoubleFromObj(interp, args["-photoreceptorsTemporalConstant"], &photoreceptorsTemporalConstant);
+    if (args.count("-photoreceptorsSpatialConstant")) Tcl_GetDoubleFromObj(interp, args["-photoreceptorsSpatialConstant"], &photoreceptorsSpatialConstant);
+    if (args.count("-horizontalCellsGain")) Tcl_GetDoubleFromObj(interp, args["-horizontalCellsGain"], &horizontalCellsGain);
+    if (args.count("-hcellsTemporalConstant")) Tcl_GetDoubleFromObj(interp, args["-hcellsTemporalConstant"], &hcellsTemporalConstant);
+    if (args.count("-hcellsSpatialConstant")) Tcl_GetDoubleFromObj(interp, args["-hcellsSpatialConstant"], &hcellsSpatialConstant);
+    if (args.count("-ganglionCellsSensitivity")) Tcl_GetDoubleFromObj(interp, args["-ganglionCellsSensitivity"], &ganglionCellsSensitivity);
+    it->second->setupOPLandIPLParvoChannel(
+        colorMode != 0,
+        normaliseOutput != 0,
+        (float)photoreceptorsLocalAdaptationSensitivity,
+        (float)photoreceptorsTemporalConstant,
+        (float)photoreceptorsSpatialConstant,
+        (float)horizontalCellsGain,
+        (float)hcellsTemporalConstant,
+        (float)hcellsSpatialConstant,
+        (float)ganglionCellsSensitivity
+    );
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaSetupIPLMagnoChannel -handle val ?-normaliseOutput bool? ?-parasolCells_beta double? ?-parasolCells_tau double? ?-parasolCells_k double? ?-amacrinCellsTemporalCutFrequency double? ?-V0CompressionParameter double? ?-localAdaptintegration_tau double? ?-localAdaptintegration_k double?
+TCL_CMD_IMPL(OpencvBioinspiredRetinaSetupIPLMagnoChannel) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    // Defaults from OpenCV docs
+    int normaliseOutput = 1;
+    double parasolCells_beta = 0.0;
+    double parasolCells_tau = 0.0;
+    double parasolCells_k = 7.0;
+    double amacrinCellsTemporalCutFrequency = 1.2;
+    double V0CompressionParameter = 0.95;
+    double localAdaptintegration_tau = 0.0;
+    double localAdaptintegration_k = 7.0;
+    if (args.count("-normaliseOutput")) Tcl_GetBooleanFromObj(interp, args["-normaliseOutput"], &normaliseOutput);
+    if (args.count("-parasolCells_beta")) Tcl_GetDoubleFromObj(interp, args["-parasolCells_beta"], &parasolCells_beta);
+    if (args.count("-parasolCells_tau")) Tcl_GetDoubleFromObj(interp, args["-parasolCells_tau"], &parasolCells_tau);
+    if (args.count("-parasolCells_k")) Tcl_GetDoubleFromObj(interp, args["-parasolCells_k"], &parasolCells_k);
+    if (args.count("-amacrinCellsTemporalCutFrequency")) Tcl_GetDoubleFromObj(interp, args["-amacrinCellsTemporalCutFrequency"], &amacrinCellsTemporalCutFrequency);
+    if (args.count("-V0CompressionParameter")) Tcl_GetDoubleFromObj(interp, args["-V0CompressionParameter"], &V0CompressionParameter);
+    if (args.count("-localAdaptintegration_tau")) Tcl_GetDoubleFromObj(interp, args["-localAdaptintegration_tau"], &localAdaptintegration_tau);
+    if (args.count("-localAdaptintegration_k")) Tcl_GetDoubleFromObj(interp, args["-localAdaptintegration_k"], &localAdaptintegration_k);
+    it->second->setupIPLMagnoChannel(
+        normaliseOutput != 0,
+        (float)parasolCells_beta,
+        (float)parasolCells_tau,
+        (float)parasolCells_k,
+        (float)amacrinCellsTemporalCutFrequency,
+        (float)V0CompressionParameter,
+        (float)localAdaptintegration_tau,
+        (float)localAdaptintegration_k
+    );
+    return TCL_OK;
+}
+
 // Registration function for bioinspired commands
 extern "C" DLLEXPORT void RegisterBioinspiredCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::createRetina", OpencvBioinspiredCreateRetina_Cmd, nullptr, nullptr);
@@ -452,5 +549,7 @@ extern "C" DLLEXPORT void RegisterBioinspiredCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaActivateContoursProcessing", OpencvBioinspiredRetinaActivateContoursProcessing_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaActivateMovingContoursProcessing", OpencvBioinspiredRetinaActivateMovingContoursProcessing_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaSetColorSaturation", OpencvBioinspiredRetinaSetColorSaturation_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaSetupOPLandIPLParvoChannel", OpencvBioinspiredRetinaSetupOPLandIPLParvoChannel_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaSetupIPLMagnoChannel", OpencvBioinspiredRetinaSetupIPLMagnoChannel_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::info", OpencvBioinspiredInfo_Cmd, nullptr, nullptr);
 } 
