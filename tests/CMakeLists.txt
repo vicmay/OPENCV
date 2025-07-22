@@ -10,6 +10,7 @@ file(CHMOD ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl PERMISSIONS OWNER_REA
 add_test(NAME test_opencv_tcl COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_tcl.tcl)
 add_test(NAME test_opencv_saliency COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_saliency.tcl)
 add_test(NAME test_opencv_bioinspired COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_bioinspired.tcl)
+add_test(NAME test_opencv_dnn COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_dnn.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES

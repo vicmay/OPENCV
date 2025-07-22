@@ -64,28 +64,28 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::dnn::getLayerNames | Pending | Pending |
-| ::opencv::dnn::blobFromImages | Pending | Pending |
-| ::opencv::dnn::setHalideScheduler | Pending | Pending |
-| ::opencv::dnn::readNetFromTensorflow | Pending | Pending |
-| ::opencv::dnn::readNet | Pending | Pending |
-| ::opencv::dnn::setPreferableTarget | Pending | Pending |
-| ::opencv::dnn::readNetFromCaffe | Pending | Pending |
-| ::opencv::dnn::setParam | Pending | Pending |
-| ::opencv::dnn::getLayer | Pending | Pending |
-| ::opencv::dnn::forward | Pending | Pending |
-| ::opencv::dnn::readNetFromDarknet | Pending | Pending |
-| ::opencv::dnn::getParam | Pending | Pending |
-| ::opencv::dnn::readNetFromONNX | Pending | Pending |
-| ::opencv::dnn::getFLOPS | Pending | Pending |
-| ::opencv::dnn::setInput | Pending | Pending |
-| ::opencv::dnn::setPreferableBackend | Pending | Pending |
-| ::opencv::dnn::netDump | Pending | Pending |
-| ::opencv::dnn::setInputShape | Pending | Pending |
-| ::opencv::dnn::netEmpty | Pending | Pending |
-| ::opencv::dnn::getPerfProfile | Pending | Pending |
-| ::opencv::dnn::getUnconnectedOutLayers | Pending | Pending |
-| ::opencv::dnn::blobFromImage | Pending | Pending |
+| ::opencv::dnn::getLayerNames | Complete | Complete |
+| ::opencv::dnn::blobFromImages | Complete | Complete |
+| ::opencv::dnn::setHalideScheduler | Complete | Complete |
+| ::opencv::dnn::readNetFromTensorflow | Complete | Complete |
+| ::opencv::dnn::readNet | Complete | Complete |
+| ::opencv::dnn::setPreferableTarget | Complete | Complete |
+| ::opencv::dnn::readNetFromCaffe | Complete | Complete |
+| ::opencv::dnn::setParam | Complete | Complete |
+| ::opencv::dnn::getLayer | Complete | Complete |
+| ::opencv::dnn::forward | Complete | Complete |
+| ::opencv::dnn::readNetFromDarknet | Complete | Complete |
+| ::opencv::dnn::getParam | Complete | Complete |
+| ::opencv::dnn::readNetFromONNX | Complete | Complete |
+| ::opencv::dnn::getFLOPS | Complete | Complete |
+| ::opencv::dnn::setInput | Complete | Complete |
+| ::opencv::dnn::setPreferableBackend | Complete | Complete |
+| ::opencv::dnn::netDump | Complete | Complete |
+| ::opencv::dnn::setInputShape | Complete | Complete |
+| ::opencv::dnn::netEmpty | Complete | Complete |
+| ::opencv::dnn::getPerfProfile | Complete | Complete |
+| ::opencv::dnn::getUnconnectedOutLayers | Complete | Complete |
+| ::opencv::dnn::blobFromImage | Complete | Complete |
 
 ## ::opencv::core
 
