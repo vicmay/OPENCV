@@ -53,6 +53,169 @@ TCL_CMD_IMPL(OpencvSaliencyInfo) {
     return TCL_ERROR;
 }
 
+// TCL: opencv::saliency::spectralResidualComputeSaliency -handle val -input val
+TCL_CMD_IMPL(OpencvSaliencySpectralResidualComputeSaliency) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-input")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -input", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = spectral_handles.find(handle);
+    if (it == spectral_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid SpectralResidual handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat input = MatWrapper::GetMatFromObj(interp, args["-input"]);
+    cv::Mat saliencyMap;
+    bool ok = it->second->computeSaliency(input, saliencyMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeSaliency failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(saliencyMap));
+    return TCL_OK;
+}
+// TCL: opencv::saliency::fineGrainedComputeSaliency -handle val -input val
+TCL_CMD_IMPL(OpencvSaliencyFineGrainedComputeSaliency) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-input")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -input", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = finegrained_handles.find(handle);
+    if (it == finegrained_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid FineGrained handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat input = MatWrapper::GetMatFromObj(interp, args["-input"]);
+    cv::Mat saliencyMap;
+    bool ok = it->second->computeSaliency(input, saliencyMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeSaliency failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(saliencyMap));
+    return TCL_OK;
+}
+// TCL: opencv::saliency::motionBinWangApr2014ComputeSaliency -handle val -input val
+TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014ComputeSaliency) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-input")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -input", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = motion_handles.find(handle);
+    if (it == motion_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat input = MatWrapper::GetMatFromObj(interp, args["-input"]);
+    cv::Mat saliencyMap;
+    bool ok = it->second->computeSaliency(input, saliencyMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeSaliency failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(saliencyMap));
+    return TCL_OK;
+}
+// TCL: opencv::saliency::objectnessBINGComputeSaliency -handle val -input val
+TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGComputeSaliency) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-input")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -input", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = objectness_handles.find(handle);
+    if (it == objectness_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid ObjectnessBING handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat input = MatWrapper::GetMatFromObj(interp, args["-input"]);
+    cv::Mat saliencyMap;
+    bool ok = it->second->computeSaliency(input, saliencyMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeSaliency failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(saliencyMap));
+    return TCL_OK;
+}
+// TCL: opencv::saliency::spectralResidualComputeBinaryMap -handle val -saliencyMap val
+TCL_CMD_IMPL(OpencvSaliencySpectralResidualComputeBinaryMap) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-saliencyMap")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -saliencyMap", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = spectral_handles.find(handle);
+    if (it == spectral_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid SpectralResidual handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat saliencyMap = MatWrapper::GetMatFromObj(interp, args["-saliencyMap"]);
+    cv::Mat binaryMap;
+    bool ok = it->second->computeBinaryMap(saliencyMap, binaryMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeBinaryMap failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(binaryMap));
+    return TCL_OK;
+}
+// TCL: opencv::saliency::fineGrainedComputeBinaryMap -handle val -saliencyMap val
+TCL_CMD_IMPL(OpencvSaliencyFineGrainedComputeBinaryMap) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-saliencyMap")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -saliencyMap", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = finegrained_handles.find(handle);
+    if (it == finegrained_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid FineGrained handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat saliencyMap = MatWrapper::GetMatFromObj(interp, args["-saliencyMap"]);
+    cv::Mat binaryMap;
+    bool ok = it->second->computeBinaryMap(saliencyMap, binaryMap);
+    if (!ok) {
+        Tcl_SetResult(interp, (char*)"computeBinaryMap failed", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(binaryMap));
+    return TCL_OK;
+}
+
 // Registration function for saliency commands
 extern "C" DLLEXPORT void RegisterSaliencyCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::saliency::info", OpencvSaliencyInfo_Cmd, nullptr, nullptr);
@@ -60,4 +223,10 @@ extern "C" DLLEXPORT void RegisterSaliencyCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::saliency::createFineGrained", OpencvSaliencyCreateFineGrained_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::saliency::createMotionBinWangApr2014", OpencvSaliencyCreateMotionBinWangApr2014_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::saliency::createObjectnessBING", OpencvSaliencyCreateObjectnessBING_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::spectralResidualComputeSaliency", OpencvSaliencySpectralResidualComputeSaliency_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::fineGrainedComputeSaliency", OpencvSaliencyFineGrainedComputeSaliency_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::motionBinWangApr2014ComputeSaliency", OpencvSaliencyMotionBinWangApr2014ComputeSaliency_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::objectnessBINGComputeSaliency", OpencvSaliencyObjectnessBINGComputeSaliency_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::spectralResidualComputeBinaryMap", OpencvSaliencySpectralResidualComputeBinaryMap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::fineGrainedComputeBinaryMap", OpencvSaliencyFineGrainedComputeBinaryMap_Cmd, nullptr, nullptr);
 } 
