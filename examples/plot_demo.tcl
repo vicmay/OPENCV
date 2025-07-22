@@ -17,8 +17,8 @@ for {set i 0} {$i < $n} {incr i} {
 set xmat [opencv::core::matCreate -rows $n -cols 1 -type $opencv::CV_64FC1]
 set ymat [opencv::core::matCreate -rows $n -cols 1 -type $opencv::CV_64FC1]
 for {set i 0} {$i < $n} {incr i} {
-    opencv::core::matSet $xmat $i 0 [lindex $xdata $i]
-    opencv::core::matSet $ymat $i 0 [lindex $ydata $i]
+    opencv::core::matSet -mat $xmat -row $i -col 0 -value [lindex $xdata $i]
+    opencv::core::matSet -mat $ymat -row $i -col 0 -value [lindex $ydata $i]
 }
 
 # Create the plot
