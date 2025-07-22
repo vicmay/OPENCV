@@ -175,15 +175,14 @@ TCL_CMD_IMPL(OpencvSurfaceMatchingLoadPLYSimple) {
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, result));
     return TCL_OK;
 }
-// TCL: opencv::surfaceMatching::writePLY -xyz mat -normals mat -filename val
+// TCL: opencv::surfaceMatching::writePLY -pc mat -filename val
 TCL_CMD_IMPL(OpencvSurfaceMatchingWritePLY) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-filename") || !args.count("-xyz") || !args.count("-normals")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-filename") || !args.count("-pc")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
     std::string filename = Tcl_GetString(args["-filename"]);
-    cv::Mat xyz = MatWrapper::GetMatFromObj(interp, args["-xyz"]);
-    cv::Mat normals = MatWrapper::GetMatFromObj(interp, args["-normals"]);
-    writePLY(xyz, normals, filename);
+    cv::Mat pc = MatWrapper::GetMatFromObj(interp, args["-pc"]);
+    writePLY(pc, filename.c_str());
     return TCL_OK;
 }
 // TCL: opencv::surfaceMatching::poseGetPoseMatrix -handle val
