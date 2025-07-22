@@ -29,7 +29,7 @@
 - [x] tracking  - Advanced tracking (all public OpenCV 4.6.0 tracking module functions exposed to TCL)
 - [x] aruco  - Marker detection (all public OpenCV 4.6.0 aruco module functions exposed to TCL)
 - [x] bgsegm  - Background segmentation (all public OpenCV 4.6.0 bgsegm module functions exposed to TCL; unavailable features are commented in code)
-- [ ] bioinspired     - Bio-inspired vision
+- [in progress] bioinspired  - Bio-inspired vision (skeleton and registration implemented)
 - [ ] optflow         - Advanced optical flow
 - [ ] saliency        - Visual saliency
 - [ ] stereo          - Advanced stereo vision

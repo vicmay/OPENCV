@@ -44,6 +44,7 @@ set(SOURCES
     src/tracking.cpp
     src/aruco.cpp
     src/bgsegm.cpp
+    src/bioinspired.cpp
 )
 
 # Create shared library

@@ -24,6 +24,7 @@ extern "C" DLLEXPORT void RegisterTextCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterTrackingCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterArucoCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterBgsegmCommands(Tcl_Interp* interp);
+extern "C" DLLEXPORT void RegisterBioinspiredCommands(Tcl_Interp* interp);
 
 extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     if (Tcl_InitStubs(interp, "8.6", 0) == nullptr) return TCL_ERROR;
@@ -51,6 +52,7 @@ extern "C" int DLLEXPORT Opencv_Init(Tcl_Interp* interp) {
     RegisterTrackingCommands(interp);
     RegisterArucoCommands(interp);
     RegisterBgsegmCommands(interp);
+    RegisterBioinspiredCommands(interp);
     Tcl_PkgProvide(interp, "opencv", "0.1");
     return TCL_OK;
 }
