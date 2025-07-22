@@ -12,6 +12,7 @@ add_test(NAME test_opencv_saliency COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/tes
 add_test(NAME test_opencv_bioinspired COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_bioinspired.tcl)
 add_test(NAME test_opencv_dnn COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_dnn.tcl)
 add_test(NAME test_opencv_core COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_core.tcl)
+add_test(NAME test_opencv_imgproc COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_imgproc.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES
