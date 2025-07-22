@@ -306,16 +306,15 @@ TCL_CMD_IMPL(OpencvReprojectImageTo3D) {
 }
 // Registration function for calib3d commands
 void RegisterCalib3dCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::calib3d::findChessboardCorners", OpencvFindChessboardCorners_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::calibrateCamera", OpencvCalibrateCamera_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::solvePnP", OpencvSolvePnP_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::findFundamentalMat", OpencvFindFundamentalMat_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::findHomography", OpencvFindHomography_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::projectPoints", OpencvProjectPoints_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::triangulatePoints", OpencvTriangulatePoints_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stereoCalibrate", OpencvStereoCalibrate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stereoRectify", OpencvStereoRectify_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::undistortPoints", OpencvUndistortPoints_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::initUndistortRectifyMap", OpencvInitUndistortRectifyMap_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::reprojectImageTo3D", OpencvReprojectImageTo3D_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::calibrateCamera", OpencvCalibrateCamera_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::solvePnP", OpencvSolvePnP_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::findFundamentalMat", OpencvFindFundamentalMat_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::findHomography", OpencvFindHomography_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::projectPoints", OpencvProjectPoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::triangulatePoints", OpencvTriangulatePoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::stereoCalibrate", OpencvStereoCalibrate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::stereoRectify", OpencvStereoRectify_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::undistortPoints", OpencvUndistortPoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::initUndistortRectifyMap", OpencvInitUndistortRectifyMap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::calib3d::reprojectImageTo3D", OpencvReprojectImageTo3D_Cmd, nullptr, nullptr);
 } 

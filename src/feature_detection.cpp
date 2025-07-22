@@ -422,17 +422,16 @@ TCL_CMD_IMPL(OpencvBFMatcherKnnMatch) {
 
 // Registration function for feature detection commands
 void RegisterFeatureDetectionCommands(Tcl_Interp* interp) {
-    Tcl_CreateObjCommand(interp, "opencv::features2d::goodFeaturesToTrack", OpencvGoodFeaturesToTrack_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::corner_harris", OpencvCornerHarris_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::SIFT_create", OpencvSIFTCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::ORB_create", OpencvORBCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::BRISK_create", OpencvBRISKCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::AKAZE_create", OpencvAKAZECreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::FAST_create", OpencvFASTCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::detectKeypoints", OpencvDetectKeypoints_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::computeDescriptors", OpencvComputeDescriptors_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::detectAndCompute", OpencvDetectAndCompute_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::BFMatcher_create", OpencvBFMatcherCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::BFMatcher_match", OpencvBFMatcherMatch_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::BFMatcher_knnMatch", OpencvBFMatcherKnnMatch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::cornerHarris", OpencvCornerHarris_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::siftCreate", OpencvSIFTCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::orbCreate", OpencvORBCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::briskCreate", OpencvBRISKCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::akazeCreate", OpencvAKAZECreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::fastCreate", OpencvFASTCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::detectKeypoints", OpencvDetectKeypoints_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::computeDescriptors", OpencvComputeDescriptors_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::detectAndCompute", OpencvDetectAndCompute_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::bfMatcherCreate", OpencvBFMatcherCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::bfMatcherMatch", OpencvBFMatcherMatch_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::features2d::bfMatcherKnnMatch", OpencvBFMatcherKnnMatch_Cmd, nullptr, nullptr);
 } 
