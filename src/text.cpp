@@ -29,10 +29,16 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
     return TCL_OK;
 }
 
-// TCL: opencv::text::createERFilterNM1
+// TCL: opencv::text::createERFilterNM1 -filename val
 TCL_CMD_IMPL(OpencvTextCreateERFilterNM1) {
-    // TODO: implement full argument parsing and creation
-    auto er = createERFilterNM1("", 1, 0.00025f, 0.13f, 0.4f, true, 0.1f);
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-filename")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -filename", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string filename = Tcl_GetString(args["-filename"]);
+    auto er = createERFilterNM1(filename, 1, 0.00025f, 0.13f, 0.4f, true, 0.1f);
     std::string handle = "erfilternm1_" + std::to_string(++erfilter_counter);
     erfilter_handles[handle] = er;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
@@ -46,32 +52,50 @@ TCL_CMD_IMPL(OpencvTextCreateOCRTesseract) {
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-// TCL: opencv::text::createOCRHMMDecoder
+// TCL: opencv::text::createOCRHMMDecoder -filename val -transition val -emission val -mode val -classifier val
 TCL_CMD_IMPL(OpencvTextCreateOCRHMMDecoder) {
-    // TODO: implement full argument parsing and creation
-    auto ocr = OCRHMMDecoder::create(nullptr, "", "");
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-filename") || !args.count("-transition") || !args.count("-emission") || !args.count("-mode") || !args.count("-classifier")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -filename -transition -emission -mode -classifier", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string filename = Tcl_GetString(args["-filename"]);
+    cv::Mat transition = MatWrapper::GetMatFromObj(interp, args["-transition"]);
+    cv::Mat emission = MatWrapper::GetMatFromObj(interp, args["-emission"]);
+    int mode, classifier;
+    Tcl_GetIntFromObj(interp, args["-mode"], &mode);
+    Tcl_GetIntFromObj(interp, args["-classifier"], &classifier);
+    auto ocr = OCRHMMDecoder::create(filename, "", transition, emission, mode, classifier);
     std::string handle = "ocrhmm_" + std::to_string(++ocrhmm_counter);
     ocrhmm_handles[handle] = ocr;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-// TCL: opencv::text::createOCRBeamSearchDecoder
+// TCL: opencv::text::createOCRBeamSearchDecoder -filename val -transition val -emission val -mode val -classifier val
 TCL_CMD_IMPL(OpencvTextCreateOCRBeamSearchDecoder) {
-    // TODO: implement full argument parsing and creation
-    auto ocr = OCRBeamSearchDecoder::create(nullptr, "", "", std::vector<std::string>(), cv::Mat());
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-filename") || !args.count("-transition") || !args.count("-emission") || !args.count("-mode") || !args.count("-classifier")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -filename -transition -emission -mode -classifier", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string filename = Tcl_GetString(args["-filename"]);
+    cv::Mat transition = MatWrapper::GetMatFromObj(interp, args["-transition"]);
+    cv::Mat emission = MatWrapper::GetMatFromObj(interp, args["-emission"]);
+    int mode, classifier;
+    Tcl_GetIntFromObj(interp, args["-mode"], &mode);
+    Tcl_GetIntFromObj(interp, args["-classifier"], &classifier);
+    auto ocr = OCRBeamSearchDecoder::create(filename, "", transition, emission, (cv::text::decoder_mode)mode, classifier);
     std::string handle = "ocrbeam_" + std::to_string(++ocrbeam_counter);
     ocrbeam_handles[handle] = ocr;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-// TCL: opencv::text::createTextDetector
+// TCL: opencv::text::createTextDetector (not available in OpenCV 4.6.0)
 TCL_CMD_IMPL(OpencvTextCreateTextDetector) {
-    // TODO: implement full argument parsing and creation
-    auto det = TextDetector::create("", "");
-    std::string handle = "textdet_" + std::to_string(++textdetector_counter);
-    textdetector_handles[handle] = det;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"TextDetector::create is not available in OpenCV 4.6.0", TCL_STATIC);
+    return TCL_ERROR;
 }
 // TCL: opencv::text::createTextDetectorCNN
 TCL_CMD_IMPL(OpencvTextCreateTextDetectorCNN) {
@@ -98,15 +122,15 @@ TCL_CMD_IMPL(OpencvTextERFilterRun) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    std::vector<cv::Rect> regions;
+    std::vector<cv::text::ERStat> regions;
     it->second->run(image, regions);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
-    for (const auto& r : regions) {
+    for (const auto& er : regions) {
         Tcl_Obj* rectList = Tcl_NewListObj(0, nullptr);
-        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.x));
-        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.y));
-        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.width));
-        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.height));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(er.rect.x));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(er.rect.y));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(er.rect.width));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(er.rect.height));
         Tcl_ListObjAppendElement(interp, result, rectList);
     }
     Tcl_SetObjResult(interp, result);
@@ -147,7 +171,8 @@ TCL_CMD_IMPL(OpencvTextOCRHMMDecoderRun) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    std::string output = it->second->run(image, cv::Mat());
+    std::string output;
+    it->second->run(image, output);
     Tcl_SetObjResult(interp, Tcl_NewStringObj(output.c_str(), -1));
     return TCL_OK;
 }
@@ -166,7 +191,8 @@ TCL_CMD_IMPL(OpencvTextOCRBeamSearchDecoderRun) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    std::string output = it->second->run(image, cv::Mat());
+    std::string output;
+    it->second->run(image, output);
     Tcl_SetObjResult(interp, Tcl_NewStringObj(output.c_str(), -1));
     return TCL_OK;
 }
