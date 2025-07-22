@@ -26,7 +26,7 @@
 - [x] xphoto (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] face  - Face recognition/analysis (all public OpenCV 4.6.0 face module functions exposed to TCL)
 - [x] text  - Text detection/OCR (all public OpenCV 4.6.0 text module functions exposed to TCL)
-- [in progress] tracking  - Advanced tracking (skeleton and registration implemented)
+- [x] tracking  - Advanced tracking (all public OpenCV 4.6.0 tracking module functions exposed to TCL)
 - [ ] aruco           - Marker detection
 - [ ] bgsegm          - Background segmentation
 - [ ] bioinspired     - Bio-inspired vision
