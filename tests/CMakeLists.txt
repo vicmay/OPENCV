@@ -31,6 +31,7 @@ add_test(NAME test_opencv_photo COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_o
 add_test(NAME test_opencv_stitching COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_stitching.tcl)
 add_test(NAME test_opencv_surface_matching COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_surface_matching.tcl)
 add_test(NAME test_opencv_objdetect COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_objdetect.tcl)
+add_test(NAME test_opencv_structured_light COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_structured_light.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES
