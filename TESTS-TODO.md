@@ -668,18 +668,18 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::surfaceMatching::createPPF3DDetector | Pending | Pending |
-| ::opencv::surfaceMatching::poseGetPoseMatrix | Pending | Pending |
-| ::opencv::surfaceMatching::poseGetQuaternion | Pending | Pending |
-| ::opencv::surfaceMatching::loadPLYSimple | Pending | Pending |
-| ::opencv::surfaceMatching::createICP | Pending | Pending |
-| ::opencv::surfaceMatching::writePLY | Pending | Pending |
-| ::opencv::surfaceMatching::ppf3dMatch | Pending | Pending |
-| ::opencv::surfaceMatching::ppf3dSetSearchParams | Pending | Pending |
-| ::opencv::surfaceMatching::icpRegisterModelToScene | Pending | Pending |
-| ::opencv::surfaceMatching::ppf3dTrainModel | Pending | Pending |
-| ::opencv::surfaceMatching::icpRegisterModelToScenePoses | Pending | Pending |
-| ::opencv::surfaceMatching::poseGetTranslation | Pending | Pending |
+| ::opencv::surfaceMatching::createPPF3DDetector | Complete | Complete |
+| ::opencv::surfaceMatching::ppf3dTrainModel | Complete | Complete |
+| ::opencv::surfaceMatching::ppf3dMatch | Complete | Complete |
+| ::opencv::surfaceMatching::ppf3dSetSearchParams | Complete | Complete |
+| ::opencv::surfaceMatching::createICP | Complete | Complete |
+| ::opencv::surfaceMatching::icpRegisterModelToScene | Complete | Complete |
+| ::opencv::surfaceMatching::icpRegisterModelToScenePoses | Complete | Complete |
+| ::opencv::surfaceMatching::loadPLYSimple | Complete | Complete |
+| ::opencv::surfaceMatching::writePLY | Complete | Complete |
+| ::opencv::surfaceMatching::poseGetPoseMatrix | Complete | Complete |
+| ::opencv::surfaceMatching::poseGetTranslation | Complete | Complete |
+| ::opencv::surfaceMatching::poseGetQuaternion | Complete | Complete |
 
 ## ::opencv::objdetect
 
