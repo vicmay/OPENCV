@@ -362,22 +362,22 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::highgui::setTrackbarPos | Pending | Pending |
-| ::opencv::highgui::setWindowProperty | Pending | Pending |
-| ::opencv::highgui::selectROI | Pending | Pending |
-| ::opencv::highgui::destroyWindow | Pending | Pending |
-| ::opencv::highgui::resizeWindow | Pending | Pending |
-| ::opencv::highgui::getTrackbarPos | Pending | Pending |
-| ::opencv::highgui::selectROIs | Pending | Pending |
-| ::opencv::highgui::getWindowProperty | Pending | Pending |
-| ::opencv::highgui::destroyAllWindows | Pending | Pending |
-| ::opencv::highgui::setWindowTitle | Pending | Pending |
-| ::opencv::highgui::createTrackbar | Pending | Pending |
-| ::opencv::highgui::moveWindow | Pending | Pending |
-| ::opencv::highgui::setMouseCallback | Pending | Pending |
-| ::opencv::highgui::namedWindow | Pending | Pending |
-| ::opencv::highgui::waitKey | Pending | Pending |
-| ::opencv::highgui::imshow | Pending | Pending |
+| ::opencv::highgui::setTrackbarPos | Complete | Complete |
+| ::opencv::highgui::setWindowProperty | Complete | Complete |
+| ::opencv::highgui::selectROI | Complete | Complete |
+| ::opencv::highgui::destroyWindow | Complete | Complete |
+| ::opencv::highgui::resizeWindow | Complete | Complete |
+| ::opencv::highgui::getTrackbarPos | Complete | Complete |
+| ::opencv::highgui::selectROIs | Complete | Complete |
+| ::opencv::highgui::getWindowProperty | Complete | Complete |
+| ::opencv::highgui::destroyAllWindows | Complete | Complete |
+| ::opencv::highgui::setWindowTitle | Complete | Complete |
+| ::opencv::highgui::createTrackbar | Complete | Complete |
+| ::opencv::highgui::moveWindow | Complete | Complete |
+| ::opencv::highgui::setMouseCallback | Complete | Complete |
+| ::opencv::highgui::namedWindow | Complete | Complete |
+| ::opencv::highgui::waitKey | Complete | Complete |
+| ::opencv::highgui::imshow | Complete | Complete |
 
 ## ::opencv::imgcodecs
 
