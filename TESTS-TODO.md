@@ -306,20 +306,20 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::drawing::drawMatches | Pending | Pending |
-| ::opencv::drawing::drawContours | Pending | Pending |
-| ::opencv::drawing::putText | Pending | Pending |
-| ::opencv::drawing::line | Pending | Pending |
-| ::opencv::drawing::drawMarker | Pending | Pending |
-| ::opencv::drawing::drawChessboardCorners | Pending | Pending |
-| ::opencv::drawing::circle | Pending | Pending |
-| ::opencv::drawing::fillPoly | Pending | Pending |
-| ::opencv::drawing::drawKeypoints | Pending | Pending |
-| ::opencv::drawing::arrowedLine | Pending | Pending |
-| ::opencv::drawing::rectangle | Pending | Pending |
-| ::opencv::drawing::ellipse | Pending | Pending |
-| ::opencv::drawing::fillConvexPoly | Pending | Pending |
-| ::opencv::drawing::polylines | Pending | Pending |
+| ::opencv::drawing::drawMatches | Complete | Complete |
+| ::opencv::drawing::drawContours | Complete | Complete |
+| ::opencv::drawing::putText | Complete | Complete |
+| ::opencv::drawing::line | Complete | Complete |
+| ::opencv::drawing::drawMarker | Complete | Complete |
+| ::opencv::drawing::drawChessboardCorners | Complete | Complete |
+| ::opencv::drawing::circle | Complete | Complete |
+| ::opencv::drawing::fillPoly | Complete | Complete |
+| ::opencv::drawing::drawKeypoints | Complete | Complete |
+| ::opencv::drawing::arrowedLine | Complete | Complete |
+| ::opencv::drawing::rectangle | Complete | Complete |
+| ::opencv::drawing::ellipse | Complete | Complete |
+| ::opencv::drawing::fillConvexPoly | Complete | Complete |
+| ::opencv::drawing::polylines | Complete | Complete |
 
 ## ::opencv::bgsegm
 
