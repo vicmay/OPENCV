@@ -275,7 +275,7 @@ TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGGetObjectnessValues) {
         return TCL_ERROR;
     }
     cv::Mat values;
-    it->second->getObjectnessValues(values);
+    it->second->getobjectnessValues(values);
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(values));
     return TCL_OK;
 }
@@ -303,158 +303,34 @@ TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetImagesize) {
     it->second->setImagesize(width, height);
     return TCL_OK;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetTrainingPath -handle val -trainingPath val
+// Stub unavailable MotionSaliencyBinWangApr2014 setters
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetTrainingPath) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-trainingPath")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -trainingPath", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string path = Tcl_GetString(args["-trainingPath"]);
-    it->second->setTrainingPath(path);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setTrainingPath is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarThreshold -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarThreshold) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarThreshold(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarThreshold is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarSigma -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarSigma) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarSigma(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarSigma is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarAlpha -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarAlpha) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarAlpha(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarAlpha is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarBeta -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarBeta) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarBeta(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarBeta is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarMinArea -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarMinArea) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarMinArea(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarMinArea is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
-// TCL: opencv::saliency::motionBinWangApr2014SetVarMaxArea -handle val -value double
 TCL_CMD_IMPL(OpencvSaliencyMotionBinWangApr2014SetVarMaxArea) {
-    std::map<std::string, Tcl_Obj*> args;
-    for (int i = 1; i + 1 < objc; i += 2) {
-        std::string key = Tcl_GetString(objv[i]);
-        args[key] = objv[i + 1];
-    }
-    if (!args.count("-handle") || !args.count("-value")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -value", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = motion_handles.find(handle);
-    if (it == motion_handles.end()) {
-        Tcl_SetResult(interp, (char*)"Invalid MotionSaliencyBinWangApr2014 handle", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    double value;
-    Tcl_GetDoubleFromObj(interp, args["-value"], &value);
-    it->second->setVarMaxArea(value);
-    return TCL_OK;
+    Tcl_SetResult(interp, (char*)"setVarMaxArea is not available in OpenCV 4.6.0 MotionSaliencyBinWangApr2014", TCL_STATIC);
+    return TCL_ERROR;
 }
 
 // Registration function for saliency commands
