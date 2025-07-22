@@ -215,6 +215,70 @@ TCL_CMD_IMPL(OpencvSaliencyFineGrainedComputeBinaryMap) {
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(binaryMap));
     return TCL_OK;
 }
+// TCL: opencv::saliency::objectnessBINGSetTrainingPath -handle val -trainingPath val
+TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGSetTrainingPath) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-trainingPath")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -trainingPath", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = objectness_handles.find(handle);
+    if (it == objectness_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid ObjectnessBING handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string path = Tcl_GetString(args["-trainingPath"]);
+    it->second->setTrainingPath(path);
+    return TCL_OK;
+}
+// TCL: opencv::saliency::objectnessBINGSetBBResDir -handle val -resultsDir val
+TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGSetBBResDir) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-resultsDir")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -resultsDir", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = objectness_handles.find(handle);
+    if (it == objectness_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid ObjectnessBING handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string dir = Tcl_GetString(args["-resultsDir"]);
+    it->second->setBBResDir(dir);
+    return TCL_OK;
+}
+// TCL: opencv::saliency::objectnessBINGGetObjectnessValues -handle val
+TCL_CMD_IMPL(OpencvSaliencyObjectnessBINGGetObjectnessValues) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = objectness_handles.find(handle);
+    if (it == objectness_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid ObjectnessBING handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat values;
+    it->second->getObjectnessValues(values);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(values));
+    return TCL_OK;
+}
 
 // Registration function for saliency commands
 extern "C" DLLEXPORT void RegisterSaliencyCommands(Tcl_Interp* interp) {
@@ -229,4 +293,7 @@ extern "C" DLLEXPORT void RegisterSaliencyCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::saliency::objectnessBINGComputeSaliency", OpencvSaliencyObjectnessBINGComputeSaliency_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::saliency::spectralResidualComputeBinaryMap", OpencvSaliencySpectralResidualComputeBinaryMap_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::saliency::fineGrainedComputeBinaryMap", OpencvSaliencyFineGrainedComputeBinaryMap_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::objectnessBINGSetTrainingPath", OpencvSaliencyObjectnessBINGSetTrainingPath_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::objectnessBINGSetBBResDir", OpencvSaliencyObjectnessBINGSetBBResDir_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::saliency::objectnessBINGGetObjectnessValues", OpencvSaliencyObjectnessBINGGetObjectnessValues_Cmd, nullptr, nullptr);
 } 
