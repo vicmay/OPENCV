@@ -42,5 +42,5 @@ opencv::plot::plot2dSet -handle $plot -plotLineColor {255 0 0} -plotLineWidth 2 
 set plotimg [opencv::plot::plot2dRender -handle $plot]
 
 # Show the plot
-opencv::imshow "Sine Wave Plot" $plotimg
-opencv::waitKey 0 
+opencv::highgui::imshow -windowName "Sine Wave Plot" -mat $plotimg
+opencv::highgui::waitKey -delay 0 
