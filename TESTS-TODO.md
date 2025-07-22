@@ -745,9 +745,9 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::flann::loadIndex | Pending | Pending |
-| ::opencv::flann::createIndex | Pending | Pending |
-| ::opencv::flann::releaseIndex | Pending | Pending |
-| ::opencv::flann::knnSearch | Pending | Pending |
-| ::opencv::flann::radiusSearch | Pending | Pending |
-| ::opencv::flann::saveIndex | Pending | Pending |
+| ::opencv::flann::createIndex | Complete | Complete |
+| ::opencv::flann::knnSearch | Complete | Complete |
+| ::opencv::flann::radiusSearch | Complete | Complete |
+| ::opencv::flann::saveIndex | Complete | Complete |
+| ::opencv::flann::loadIndex | Complete | Complete |
+| ::opencv::flann::releaseIndex | Complete | Complete |
