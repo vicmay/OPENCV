@@ -167,6 +167,40 @@ TCL_CMD_IMPL(OpencvOptflowCalcOpticalFlowSparseToDense) {
     return TCL_OK;
 }
 
+// TCL: opencv::optflow::readOpticalFlow -filename val
+TCL_CMD_IMPL(OpencvOptflowReadOpticalFlow) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-filename")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -filename", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string filename = Tcl_GetString(args["-filename"]);
+    cv::Mat flow = readOpticalFlow(filename);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(flow));
+    return TCL_OK;
+}
+// TCL: opencv::optflow::writeOpticalFlow -filename val -flow val
+TCL_CMD_IMPL(OpencvOptflowWriteOpticalFlow) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-filename") || !args.count("-flow")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -filename -flow", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string filename = Tcl_GetString(args["-filename"]);
+    cv::Mat flow = MatWrapper::GetMatFromObj(interp, args["-flow"]);
+    bool ok = writeOpticalFlow(filename, flow);
+    Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
+    return TCL_OK;
+}
+
 // Registration function for optflow commands
 extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::info", OpencvOptflowInfo_Cmd, nullptr, nullptr);
@@ -181,4 +215,6 @@ extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowDenseRLOF", OpencvOptflowCalcOpticalFlowDenseRLOF_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSparseRLOF", OpencvOptflowCalcOpticalFlowSparseRLOF_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSparseToDense", OpencvOptflowCalcOpticalFlowSparseToDense_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::readOpticalFlow", OpencvOptflowReadOpticalFlow_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::writeOpticalFlow", OpencvOptflowWriteOpticalFlow_Cmd, nullptr, nullptr);
 } 
