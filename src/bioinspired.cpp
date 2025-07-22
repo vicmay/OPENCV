@@ -234,6 +234,205 @@ TCL_CMD_IMPL(OpencvBioinspiredInfo) {
     return TCL_ERROR;
 }
 
+// TCL: opencv::bioinspired::retinaApplyFastToneMapping -handle val -input val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaApplyFastToneMapping) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-input")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -input", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat input = MatWrapper::GetMatFromObj(interp, args["-input"]);
+    cv::Mat out;
+    it->second->applyFastToneMapping(input, out);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, out));
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaGetParvoRAW -handle val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaGetParvoRAW) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat out;
+    it->second->getParvoRAW(out);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, out));
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaGetMagnoRAW -handle val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaGetMagnoRAW) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat out;
+    it->second->getMagnoRAW(out);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, out));
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaSetup -handle val -file val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaSetup) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-file")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -file", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string file = Tcl_GetString(args["-file"]);
+    try {
+        it->second->setup(file);
+    } catch (const std::exception& e) {
+        Tcl_SetResult(interp, (char*)e.what(), TCL_VOLATILE);
+        return TCL_ERROR;
+    }
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaWrite -handle val -file val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaWrite) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-file")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -file", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string file = Tcl_GetString(args["-file"]);
+    try {
+        it->second->write(file);
+    } catch (const std::exception& e) {
+        Tcl_SetResult(interp, (char*)e.what(), TCL_VOLATILE);
+        return TCL_ERROR;
+    }
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaActivateContoursProcessing -handle val -activate val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaActivateContoursProcessing) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-activate")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -activate", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int activate = 1;
+    Tcl_GetBooleanFromObj(interp, args["-activate"], &activate);
+    it->second->activateContoursProcessing(activate != 0);
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaActivateMovingContoursProcessing -handle val -activate val
+TCL_CMD_IMPL(OpencvBioinspiredRetinaActivateMovingContoursProcessing) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-activate")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -activate", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int activate = 1;
+    Tcl_GetBooleanFromObj(interp, args["-activate"], &activate);
+    it->second->activateMovingContoursProcessing(activate != 0);
+    return TCL_OK;
+}
+
+// TCL: opencv::bioinspired::retinaSetColorSaturation -handle val -saturate val ?-value val?
+TCL_CMD_IMPL(OpencvBioinspiredRetinaSetColorSaturation) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-saturate")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -saturate", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = retina_handles.find(handle);
+    if (it == retina_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid retina handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int saturate = 1;
+    Tcl_GetBooleanFromObj(interp, args["-saturate"], &saturate);
+    float value = 4.0f;
+    if (args.count("-value")) {
+        double v;
+        Tcl_GetDoubleFromObj(interp, args["-value"], &v);
+        value = static_cast<float>(v);
+    }
+    it->second->setColorSaturation(saturate != 0, value);
+    return TCL_OK;
+}
+
 // Registration function for bioinspired commands
 extern "C" DLLEXPORT void RegisterBioinspiredCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::createRetina", OpencvBioinspiredCreateRetina_Cmd, nullptr, nullptr);
@@ -245,5 +444,13 @@ extern "C" DLLEXPORT void RegisterBioinspiredCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaGetOutputSize", OpencvBioinspiredRetinaGetOutputSize_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaPrintSetup", OpencvBioinspiredRetinaPrintSetup_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaGetParameters", OpencvBioinspiredRetinaGetParameters_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaApplyFastToneMapping", OpencvBioinspiredRetinaApplyFastToneMapping_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaGetParvoRAW", OpencvBioinspiredRetinaGetParvoRAW_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaGetMagnoRAW", OpencvBioinspiredRetinaGetMagnoRAW_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaSetup", OpencvBioinspiredRetinaSetup_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaWrite", OpencvBioinspiredRetinaWrite_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaActivateContoursProcessing", OpencvBioinspiredRetinaActivateContoursProcessing_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaActivateMovingContoursProcessing", OpencvBioinspiredRetinaActivateMovingContoursProcessing_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::bioinspired::retinaSetColorSaturation", OpencvBioinspiredRetinaSetColorSaturation_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::bioinspired::info", OpencvBioinspiredInfo_Cmd, nullptr, nullptr);
 } 
