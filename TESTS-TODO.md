@@ -383,10 +383,10 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::imgcodecs::imencode | Pending | Pending |
-| ::opencv::imgcodecs::imwrite | Pending | Pending |
-| ::opencv::imgcodecs::imdecode | Pending | Pending |
-| ::opencv::imgcodecs::imread | Pending | Pending |
+| ::opencv::imgcodecs::imencode | Complete | Complete |
+| ::opencv::imgcodecs::imwrite | Complete | Complete |
+| ::opencv::imgcodecs::imdecode | Complete | Complete |
+| ::opencv::imgcodecs::imread | Complete | Complete |
 
 ## ::opencv::plot
 
