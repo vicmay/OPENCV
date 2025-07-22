@@ -338,25 +338,25 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::text::textDetectorDetect | Pending | Pending |
-| ::opencv::text::createOCRBeamSearchDecoder | Pending | Pending |
-| ::opencv::text::ocrHMMDecoderRun | Pending | Pending |
-| ::opencv::text::erFilterRun | Pending | Pending |
-| ::opencv::text::ocrBeamSearchDecoderRun | Pending | Pending |
-| ::opencv::text::loadOCRBeamSearchClassifierCNN | Pending | Pending |
-| ::opencv::text::loadOCRHMMClassifier | Pending | Pending |
-| ::opencv::text::createTextDetector | Pending | Pending |
-| ::opencv::text::createOCRTesseract | Pending | Pending |
-| ::opencv::text::textDetectorCNNDetect | Pending | Pending |
-| ::opencv::text::createOCRHMMTransitionsTable | Pending | Pending |
-| ::opencv::text::createOCRHMMDecoder | Pending | Pending |
-| ::opencv::text::loadOCRHMMClassifierCNN | Pending | Pending |
-| ::opencv::text::erGrouping | Pending | Pending |
-| ::opencv::text::createTextDetectorCNN | Pending | Pending |
-| ::opencv::text::computeNMChannels | Pending | Pending |
-| ::opencv::text::createERFilterNM1 | Pending | Pending |
-| ::opencv::text::loadOCRHMMClassifierNM | Pending | Pending |
-| ::opencv::text::ocrTesseractRun | Pending | Pending |
+| ::opencv::text::textDetectorDetect | Complete | Complete |
+| ::opencv::text::createOCRBeamSearchDecoder | Complete | Complete |
+| ::opencv::text::ocrHMMDecoderRun | Complete | Complete |
+| ::opencv::text::erFilterRun | Complete | Complete |
+| ::opencv::text::ocrBeamSearchDecoderRun | Complete | Complete |
+| ::opencv::text::loadOCRBeamSearchClassifierCNN | Complete | Complete |
+| ::opencv::text::loadOCRHMMClassifier | Complete | Complete |
+| ::opencv::text::createTextDetector | Complete | Complete |
+| ::opencv::text::createOCRTesseract | Complete | Complete |
+| ::opencv::text::textDetectorCNNDetect | Complete | Complete |
+| ::opencv::text::createOCRHMMTransitionsTable | Complete | Complete |
+| ::opencv::text::createOCRHMMDecoder | Complete | Complete |
+| ::opencv::text::loadOCRHMMClassifierCNN | Complete | Complete |
+| ::opencv::text::erGrouping | Complete | Complete |
+| ::opencv::text::createTextDetectorCNN | Complete | Complete |
+| ::opencv::text::computeNMChannels | Complete | Complete |
+| ::opencv::text::createERFilterNM1 | Complete | Complete |
+| ::opencv::text::loadOCRHMMClassifierNM | Complete | Complete |
+| ::opencv::text::ocrTesseractRun | Complete | Complete |
 
 ## ::opencv::highgui
 
