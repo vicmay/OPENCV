@@ -25,7 +25,7 @@
 - [x] ximgproc        - Extra image processing (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] xphoto (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] face  - Face recognition/analysis (all public OpenCV 4.6.0 face module functions exposed to TCL)
-- [in progress] text  - Text detection/OCR (skeleton and registration implemented)
+- [x] text  - Text detection/OCR (all public OpenCV 4.6.0 text module functions exposed to TCL)
 - [ ] tracking        - Advanced tracking
 - [ ] aruco           - Marker detection
 - [ ] bgsegm          - Background segmentation
