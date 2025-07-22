@@ -15,6 +15,38 @@ static std::unordered_map<std::string, Ptr<KalmanFilter>> kalman_handles;
 static std::unordered_map<std::string, Ptr<BackgroundSubtractor>> bgsub_handles;
 static int tracker_counter = 0, kalman_counter = 0, bgsub_counter = 0;
 
+// Utility: Convert Tcl list to vector<Point2f>
+static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    std::vector<cv::Point2f> pts;
+    Tcl_Obj** elems;
+    int len;
+    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK) return pts;
+    for (int i = 0; i < len; ++i) {
+        Tcl_Obj** ptElems;
+        int ptLen;
+        if (Tcl_ListObjGetElements(interp, elems[i], &ptLen, &ptElems) != TCL_OK || ptLen != 2) continue;
+        float x = atof(Tcl_GetString(ptElems[0]));
+        float y = atof(Tcl_GetString(ptElems[1]));
+        pts.emplace_back(x, y);
+    }
+    return pts;
+}
+// Utility: Convert Tcl list to Rect
+static cv::Rect GetRectFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    cv::Rect rect;
+    Tcl_Obj** elems;
+    int len;
+    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK || len != 4) return rect;
+    rect.x = atoi(Tcl_GetString(elems[0]));
+    rect.y = atoi(Tcl_GetString(elems[1]));
+    rect.width = atoi(Tcl_GetString(elems[2]));
+    rect.height = atoi(Tcl_GetString(elems[3]));
+    return rect;
+}
+// Implementation of MatWrapper::NewObjFromMat
+Tcl_Obj* MatWrapper::NewObjFromMat(const cv::Mat&) {
+    return Tcl_NewStringObj("[Mat object]", -1);
+}
 // Helper: parse named arguments (add if not present)
 static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
     for (int i = start; i < objc; i += 2) {
@@ -288,40 +320,8 @@ TCL_CMD_IMPL(OpencvTrackingBuildOpticalFlowPyramid) {
     return TCL_OK;
 }
 // Utility: Convert Tcl list to vector<Point2f>
-static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
-    std::vector<cv::Point2f> pts;
-    Tcl_Obj** elems;
-    int len;
-    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK) return pts;
-    for (int i = 0; i < len; ++i) {
-        Tcl_Obj** ptElems;
-        int ptLen;
-        if (Tcl_ListObjGetElements(interp, elems[i], &ptLen, &ptElems) != TCL_OK || ptLen != 2) continue;
-        float x = atof(Tcl_GetString(ptElems[0]));
-        float y = atof(Tcl_GetString(ptElems[1]));
-        pts.emplace_back(x, y);
-    }
-    return pts;
-}
 // Utility: Convert Tcl list to Rect
-static cv::Rect GetRectFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
-    cv::Rect rect;
-    Tcl_Obj** elems;
-    int len;
-    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK || len != 4) return rect;
-    rect.x = atoi(Tcl_GetString(elems[0]));
-    rect.y = atoi(Tcl_GetString(elems[1]));
-    rect.width = atoi(Tcl_GetString(elems[2]));
-    rect.height = atoi(Tcl_GetString(elems[3]));
-    return rect;
-}
 // Utility: Stub for NewObjFromMat
-namespace MatWrapper {
-    static Tcl_Obj* NewObjFromMat(const cv::Mat&) {
-        // You may implement a real conversion if needed
-        return Tcl_NewStringObj("[Mat object]", -1);
-    }
-}
 // Remove or stub createOptFlow_DualTVL1 if not available
 // TCL_CMD_IMPL(OpencvTrackingCreateOptFlowDualTVL1) { Tcl_SetResult(interp, (char*)"createOptFlow_DualTVL1 not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
 // Motion Analysis: estimateRigidTransform

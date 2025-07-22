@@ -35,6 +35,8 @@ public:
     
     // Check if TCL object is a Mat
     static bool IsMat(Tcl_Obj* obj);
+
+    static Tcl_Obj* NewObjFromMat(const cv::Mat& mat);
 };
 
 // VideoCapture wrapper
