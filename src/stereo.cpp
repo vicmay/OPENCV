@@ -56,9 +56,60 @@ TCL_CMD_IMPL(OpencvStereoInfo) {
     return TCL_ERROR;
 }
 
+// TCL: opencv::stereo::stereoBMCompute -handle val -left val -right val
+TCL_CMD_IMPL(OpencvStereoStereoBMCompute) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-left") || !args.count("-right")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -left -right", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = stereobm_handles.find(handle);
+    if (it == stereobm_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid StereoBM handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat left = MatWrapper::GetMatFromObj(interp, args["-left"]);
+    cv::Mat right = MatWrapper::GetMatFromObj(interp, args["-right"]);
+    cv::Mat disparity;
+    it->second->compute(left, right, disparity);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(disparity));
+    return TCL_OK;
+}
+// TCL: opencv::stereo::stereoSGBMCompute -handle val -left val -right val
+TCL_CMD_IMPL(OpencvStereoStereoSGBMCompute) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-handle") || !args.count("-left") || !args.count("-right")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -left -right", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = stereosgbm_handles.find(handle);
+    if (it == stereosgbm_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid StereoSGBM handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat left = MatWrapper::GetMatFromObj(interp, args["-left"]);
+    cv::Mat right = MatWrapper::GetMatFromObj(interp, args["-right"]);
+    cv::Mat disparity;
+    it->second->compute(left, right, disparity);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(disparity));
+    return TCL_OK;
+}
+
 // Registration function for stereo commands
 extern "C" DLLEXPORT void RegisterStereoCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::stereo::info", OpencvStereoInfo_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::stereo::createStereoBM", OpencvStereoCreateStereoBM_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::stereo::createStereoSGBM", OpencvStereoCreateStereoSGBM_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stereo::stereoBMCompute", OpencvStereoStereoBMCompute_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stereo::stereoSGBMCompute", OpencvStereoStereoSGBMCompute_Cmd, nullptr, nullptr);
 } 
