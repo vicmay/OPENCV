@@ -259,24 +259,24 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::optflow::calcGlobalOrientation | Pending | Pending |
-| ::opencv::optflow::readOpticalFlow | Pending | Pending |
-| ::opencv::optflow::createPCAFlow | Pending | Pending |
-| ::opencv::optflow::calcOpticalFlowSF | Pending | Pending |
-| ::opencv::optflow::calcOpticalFlowSparseRLOF | Pending | Pending |
-| ::opencv::optflow::calcOpticalFlowDenseRLOF | Pending | Pending |
-| ::opencv::optflow::updateMotionHistory | Pending | Pending |
-| ::opencv::optflow::info | Pending | Pending |
-| ::opencv::optflow::createSparseToDense | Pending | Pending |
-| ::opencv::optflow::createSparseRLOF | Pending | Pending |
-| ::opencv::optflow::calcMotionGradient | Pending | Pending |
-| ::opencv::optflow::calcOpticalFlowSparseToDense | Pending | Pending |
-| ::opencv::optflow::segmentMotion | Pending | Pending |
-| ::opencv::optflow::createDualTVL1 | Pending | Pending |
-| ::opencv::optflow::createDeepFlow | Pending | Pending |
-| ::opencv::optflow::createDenseRLOF | Pending | Pending |
-| ::opencv::optflow::createSimpleFlow | Pending | Pending |
-| ::opencv::optflow::writeOpticalFlow | Pending | Pending |
+| ::opencv::optflow::calcGlobalOrientation | Complete | Complete |
+| ::opencv::optflow::readOpticalFlow | Complete | Complete |
+| ::opencv::optflow::createPCAFlow | Complete | Complete |
+| ::opencv::optflow::calcOpticalFlowSF | Complete | Complete |
+| ::opencv::optflow::calcOpticalFlowSparseRLOF | Complete | Complete |
+| ::opencv::optflow::calcOpticalFlowDenseRLOF | Complete | Complete |
+| ::opencv::optflow::updateMotionHistory | Complete | Complete |
+| ::opencv::optflow::info | Complete | Complete |
+| ::opencv::optflow::createSparseToDense | Complete | Complete |
+| ::opencv::optflow::createSparseRLOF | Complete | Complete |
+| ::opencv::optflow::calcMotionGradient | Complete | Complete |
+| ::opencv::optflow::calcOpticalFlowSparseToDense | Complete | Complete |
+| ::opencv::optflow::segmentMotion | Complete | Complete |
+| ::opencv::optflow::createDualTVL1 | Complete | Complete |
+| ::opencv::optflow::createDeepFlow | Complete | Complete |
+| ::opencv::optflow::createDenseRLOF | Complete | Complete |
+| ::opencv::optflow::createSimpleFlow | Complete | Complete |
+| ::opencv::optflow::writeOpticalFlow | Complete | Complete |
 
 ## ::opencv::tracking
 
