@@ -320,4 +320,15 @@ extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcMotionGradient", OpencvOptflowCalcMotionGradient_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcGlobalOrientation", OpencvOptflowCalcGlobalOrientation_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::segmentMotion", OpencvOptflowSegmentMotion_Cmd, nullptr, nullptr);
+
+    // Expose enums as TCL variables/constants
+    Tcl_SetVar2Ex(interp, "opencv::optflow::GPC_DESCRIPTOR_DCT", nullptr, Tcl_NewIntObj(0), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::GPC_DESCRIPTOR_WHT", nullptr, Tcl_NewIntObj(1), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::INTERP_GEO", nullptr, Tcl_NewIntObj(0), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::INTERP_EPIC", nullptr, Tcl_NewIntObj(1), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::INTERP_RIC", nullptr, Tcl_NewIntObj(2), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::ST_STANDART", nullptr, Tcl_NewIntObj(0), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::ST_BILINEAR", nullptr, Tcl_NewIntObj(1), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::SR_FIXED", nullptr, Tcl_NewIntObj(0), TCL_GLOBAL_ONLY);
+    Tcl_SetVar2Ex(interp, "opencv::optflow::SR_CROSS", nullptr, Tcl_NewIntObj(1), TCL_GLOBAL_ONLY);
 } 
