@@ -392,9 +392,9 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::plot::plot2dRender | Pending | Pending |
-| ::opencv::plot::plot2dSet | Pending | Pending |
-| ::opencv::plot::createPlot2d | Pending | Pending |
+| ::opencv::plot::plot2dRender | Complete | Complete |
+| ::opencv::plot::plot2dSet | Complete | Complete |
+| ::opencv::plot::createPlot2d | Complete | Complete |
 
 ## ::opencv::face
 
