@@ -27,10 +27,10 @@ public:
     MatWrapper() = default;
     MatWrapper(const cv::Mat& m, const std::string& n = "") : mat(m), name(n) {}
     
-    // Get TCL object from Mat
+    // Get TCL object from Mat (returns a handle string using the global handle system)
     static Tcl_Obj* CreateTclObj(Tcl_Interp* interp, const cv::Mat& mat);
     
-    // Get Mat from TCL object
+    // Get Mat from TCL object (handle string, using the global handle system)
     static cv::Mat GetMatFromObj(Tcl_Interp* interp, Tcl_Obj* obj);
     
     // Check if TCL object is a Mat

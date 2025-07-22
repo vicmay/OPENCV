@@ -1,5 +1,6 @@
 #include "opencv_tcl.h"
 #include <tcl.h>
+#include "handles.h"
 
 // Mat type constants
 static const char* MAT_TYPE_NAMES[] = {
@@ -36,29 +37,18 @@ static int GetMatTypeFromString(const char* typeStr) {
 
 // Create TCL object from Mat
 Tcl_Obj* MatWrapper::CreateTclObj(Tcl_Interp* interp, const cv::Mat& mat) {
-    // Create a unique name for the matrix
-    static int matCounter = 0;
-    std::string matName = "mat_" + std::to_string(matCounter++);
-    
-    // Store the matrix in global data
-    OpenCVData* data = OpenCVUtils::GetOpenCVData(interp);
-    if (data) {
-        data->matrices[matName] = std::make_shared<MatWrapper>(mat, matName);
-    }
-    
-    // Return the matrix name as TCL object
-    return Tcl_NewStringObj(matName.c_str(), -1);
+    // Create a new handle for the matrix in the global table
+    auto handle = opencv_tcl::new_mat_handle(std::make_shared<cv::Mat>(mat));
+    return Tcl_NewStringObj(handle.c_str(), -1);
 }
 
 // Get Mat from TCL object
 cv::Mat MatWrapper::GetMatFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
     const char* matName = Tcl_GetString(obj);
-    
-    OpenCVData* data = OpenCVUtils::GetOpenCVData(interp);
-    if (data && data->matrices.find(matName) != data->matrices.end()) {
-        return data->matrices[matName]->mat;
+    auto matPtr = opencv_tcl::get_mat(matName);
+    if (matPtr) {
+        return *matPtr;
     }
-    
     // Return empty matrix if not found
     return cv::Mat();
 }
@@ -104,10 +94,10 @@ TCL_CMD_IMPL(OpencvMatCreate) {
     }
     
     // Store matrix
-    OpenCVData* data = OpenCVUtils::GetOpenCVData(interp);
-    if (data) {
-        data->matrices[matName] = std::make_shared<MatWrapper>(mat, matName);
-    }
+    // OpenCVData* data = OpenCVUtils::GetOpenCVData(interp); // Removed
+    // if (data) { // Removed
+    //     data->matrices[matName] = std::make_shared<MatWrapper>(mat, matName); // Removed
+    // } // Removed
     
     Tcl_SetObjResult(interp, Tcl_NewStringObj(matName.c_str(), -1));
     return TCL_OK;
@@ -122,10 +112,10 @@ TCL_CMD_IMPL(OpencvMatDestroy) {
     
     const char* matName = Tcl_GetString(objv[1]);
     
-    OpenCVData* data = OpenCVUtils::GetOpenCVData(interp);
-    if (data) {
-        data->matrices.erase(matName);
-    }
+    // OpenCVData* data = OpenCVUtils::GetOpenCVData(interp); // Removed
+    // if (data) { // Removed
+    //     data->matrices.erase(matName); // Removed
+    // } // Removed
     
     return TCL_OK;
 }
