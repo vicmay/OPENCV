@@ -45,6 +45,7 @@ set(SOURCES
     src/aruco.cpp
     src/bgsegm.cpp
     src/bioinspired.cpp
+    src/optflow.cpp
 )
 
 # Create shared library

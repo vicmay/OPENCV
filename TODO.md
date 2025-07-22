@@ -30,7 +30,7 @@
 - [x] aruco  - Marker detection (all public OpenCV 4.6.0 aruco module functions exposed to TCL)
 - [x] bgsegm  - Background segmentation (all public OpenCV 4.6.0 bgsegm module functions exposed to TCL; unavailable features are commented in code)
 - [x] bioinspired  - Bio-inspired vision (all public OpenCV 4.6.0 bioinspired module functions exposed to TCL; unavailable features are commented in code)
-- [ ] optflow         - Advanced optical flow
+- [in progress] optflow  - Advanced optical flow (skeleton and registration implemented)
 - [ ] saliency        - Visual saliency
 - [ ] stereo          - Advanced stereo vision
 - [ ] structured_light- Structured light 3D
