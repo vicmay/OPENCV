@@ -12,6 +12,18 @@ static std::unordered_map<std::string, Ptr<Dictionary>> dict_handles;
 static std::unordered_map<std::string, Ptr<GridBoard>> board_handles;
 static int dict_counter = 0, board_counter = 0;
 
+// Helper: parse named arguments (add if not present)
+static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[], std::map<std::string, Tcl_Obj*>& args, int start=1) {
+    for (int i = start; i < objc; i += 2) {
+        if (i+1 >= objc) {
+            Tcl_SetResult(interp, (char*)"Missing value for argument", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i+1];
+    }
+    return TCL_OK;
+}
 // Helper: Convert Tcl list to vector<vector<Point2f>>
 static std::vector<std::vector<cv::Point2f>> GetCornersVecFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
     std::vector<std::vector<cv::Point2f>> corners;
@@ -232,11 +244,13 @@ TCL_CMD_IMPL(OpencvArucoCreateGridBoard) {
         return TCL_ERROR;
     }
     int markersX, markersY;
-    float markerLength, markerSeparation;
+    double markerLengthD, markerSeparationD;
     if (Tcl_GetIntFromObj(interp, args["-markersX"], &markersX) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIntFromObj(interp, args["-markersY"], &markersY) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, args["-markerLength"], &markerLength) != TCL_OK) return TCL_ERROR;
-    if (Tcl_GetDoubleFromObj(interp, args["-markerSeparation"], &markerSeparation) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, args["-markerLength"], &markerLengthD) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetDoubleFromObj(interp, args["-markerSeparation"], &markerSeparationD) != TCL_OK) return TCL_ERROR;
+    float markerLength = static_cast<float>(markerLengthD);
+    float markerSeparation = static_cast<float>(markerSeparationD);
     std::string dictHandle = Tcl_GetString(args["-dictHandle"]);
     auto it = dict_handles.find(dictHandle);
     if (it == dict_handles.end()) {
