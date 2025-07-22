@@ -21,3 +21,5 @@ set_tests_properties(test_opencv_tcl PROPERTIES
 # add_test(NAME test_tracking COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_tracking.tcl) 
 # Placeholder for future aruco module tests
 # add_test(NAME test_aruco COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_aruco.tcl) 
+# Placeholder for future bgsegm module tests
+# add_test(NAME test_bgsegm COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_bgsegm.tcl) 

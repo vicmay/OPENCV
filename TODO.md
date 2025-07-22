@@ -28,7 +28,7 @@
 - [x] text  - Text detection/OCR (all public OpenCV 4.6.0 text module functions exposed to TCL)
 - [x] tracking  - Advanced tracking (all public OpenCV 4.6.0 tracking module functions exposed to TCL)
 - [x] aruco  - Marker detection (all public OpenCV 4.6.0 aruco module functions exposed to TCL)
-- [ ] bgsegm          - Background segmentation
+- [in progress] bgsegm  - Background segmentation (skeleton and registration implemented)
 - [ ] bioinspired     - Bio-inspired vision
 - [ ] optflow         - Advanced optical flow
 - [ ] saliency        - Visual saliency

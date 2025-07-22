@@ -43,6 +43,7 @@ set(SOURCES
     src/text.cpp
     src/tracking.cpp
     src/aruco.cpp
+    src/bgsegm.cpp
 )
 
 # Create shared library
