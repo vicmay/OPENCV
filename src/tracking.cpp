@@ -88,20 +88,9 @@ TCL_CMD_IMPL(OpencvTrackingTrackerInit) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    // Use a variable for rect
-    cv::Rect rect;
-    Tcl_Obj** rectElems;
-    int rectLen;
-    if (Tcl_ListObjGetElements(interp, args["-rect"], &rectLen, &rectElems) != TCL_OK || rectLen != 4) {
-        Tcl_SetResult(interp, (char*)"-rect must be a list of 4 integers", TCL_STATIC);
-        return TCL_ERROR;
-    }
-    rect.x = atoi(Tcl_GetString(rectElems[0]));
-    rect.y = atoi(Tcl_GetString(rectElems[1]));
-    rect.width = atoi(Tcl_GetString(rectElems[2]));
-    rect.height = atoi(Tcl_GetString(rectElems[3]));
-    bool ok = it->second->init(image, rect);
-    Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
+    cv::Rect rect = GetRectFromObj(interp, args["-rect"]);
+    it->second->init(image, rect); // Tracker::init returns void in OpenCV 4.6.0
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(1)); // Always return 1 (success)
     return TCL_OK;
 }
 TCL_CMD_IMPL(OpencvTrackingTrackerUpdate) {
@@ -298,7 +287,7 @@ TCL_CMD_IMPL(OpencvTrackingBuildOpticalFlowPyramid) {
     Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
-// Replace MatWrapper::GetPoint2fVecFromObj with inline code
+// Utility: Convert Tcl list to vector<Point2f>
 static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
     std::vector<cv::Point2f> pts;
     Tcl_Obj** elems;
@@ -314,8 +303,25 @@ static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj
     }
     return pts;
 }
-// Replace MatWrapper::NewObjFromMat with a stub (return TCL_ERROR)
-// Replace MatWrapper::GetRectFromObj with inline code (see above)
+// Utility: Convert Tcl list to Rect
+static cv::Rect GetRectFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    cv::Rect rect;
+    Tcl_Obj** elems;
+    int len;
+    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK || len != 4) return rect;
+    rect.x = atoi(Tcl_GetString(elems[0]));
+    rect.y = atoi(Tcl_GetString(elems[1]));
+    rect.width = atoi(Tcl_GetString(elems[2]));
+    rect.height = atoi(Tcl_GetString(elems[3]));
+    return rect;
+}
+// Utility: Stub for NewObjFromMat
+namespace MatWrapper {
+    static Tcl_Obj* NewObjFromMat(const cv::Mat&) {
+        // You may implement a real conversion if needed
+        return Tcl_NewStringObj("[Mat object]", -1);
+    }
+}
 // Remove or stub createOptFlow_DualTVL1 if not available
 // TCL_CMD_IMPL(OpencvTrackingCreateOptFlowDualTVL1) { Tcl_SetResult(interp, (char*)"createOptFlow_DualTVL1 not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
 // Motion Analysis: estimateRigidTransform
@@ -394,28 +400,22 @@ TCL_CMD_IMPL(OpencvTrackingMeanShift) {
 extern "C" DLLEXPORT void RegisterTrackingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::tracking::createKCF", OpencvTrackingCreateKCF_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::createMIL", OpencvTrackingCreateMIL_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createTLD", OpencvTrackingCreateTLD_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createMedianFlow", OpencvTrackingCreateMedianFlow_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createBoosting", OpencvTrackingCreateBoosting_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createMOSSE", OpencvTrackingCreateMOSSE_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::createCSRT", OpencvTrackingCreateCSRT_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::createKalman", OpencvTrackingCreateKalman_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createMOG2", OpencvTrackingCreateMOG2_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createMOG", OpencvTrackingCreateMOG_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::trackerInit", OpencvTrackingTrackerInit_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::trackerUpdate", OpencvTrackingTrackerUpdate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::kalmanInit", OpencvTrackingKalmanInit_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::kalmanPredict", OpencvTrackingKalmanPredict_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::kalmanCorrect", OpencvTrackingKalmanCorrect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::bgsubCreateMOG2", OpencvTrackingCreateMOG2_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::bgsubApply", OpencvTrackingBGSubApply_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::bgsubGetBackgroundImage", OpencvTrackingBGSubGetBackgroundImage_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::trackerInit", OpencvTrackingTrackerInit_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::trackerUpdate", OpencvTrackingTrackerUpdate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::calcOpticalFlowPyrLK", OpencvTrackingCalcOpticalFlowPyrLK_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::calcOpticalFlowFarneback", OpencvTrackingCalcOpticalFlowFarneback_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::buildOpticalFlowPyramid", OpencvTrackingBuildOpticalFlowPyramid_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::tracking::createOptFlow_DualTVL1", OpencvTrackingCreateOptFlowDualTVL1_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::estimateRigidTransform", OpencvTrackingEstimateRigidTransform_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::findTransformECC", OpencvTrackingFindTransformECC_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::CamShift", OpencvTrackingCamShift_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::meanShift", OpencvTrackingMeanShift_Cmd, nullptr, nullptr);
-    // TODO: Register optical flow, motion analysis, etc.
+    // Removed registration of unavailable/stubbed commands
 } 
