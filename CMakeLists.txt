@@ -42,6 +42,7 @@ set(SOURCES
     src/face.cpp
     src/text.cpp
     src/tracking.cpp
+    src/aruco.cpp
 )
 
 # Create shared library

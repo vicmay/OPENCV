@@ -27,7 +27,7 @@
 - [x] face  - Face recognition/analysis (all public OpenCV 4.6.0 face module functions exposed to TCL)
 - [x] text  - Text detection/OCR (all public OpenCV 4.6.0 text module functions exposed to TCL)
 - [x] tracking  - Advanced tracking (all public OpenCV 4.6.0 tracking module functions exposed to TCL)
-- [ ] aruco           - Marker detection
+- [in progress] aruco  - Marker detection (skeleton and registration implemented)
 - [ ] bgsegm          - Background segmentation
 - [ ] bioinspired     - Bio-inspired vision
 - [ ] optflow         - Advanced optical flow
