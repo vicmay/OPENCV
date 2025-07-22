@@ -334,8 +334,7 @@ TCL_CMD_IMPL(OpencvTrackingEstimateRigidTransform) {
     }
     cv::Mat src = MatWrapper::GetMatFromObj(interp, args["-src"]);
     cv::Mat dst = MatWrapper::GetMatFromObj(interp, args["-dst"]);
-    auto result = cv::estimateAffinePartial2D(src, dst);
-    cv::Mat trans = result.first;
+    cv::Mat trans = cv::estimateAffinePartial2D(src, dst);
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(trans));
     return TCL_OK;
 }
