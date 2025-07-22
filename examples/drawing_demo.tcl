@@ -3,7 +3,9 @@
 ;# Drawing Demo Example
 ;# Demonstrates drawing various geometric shapes and text on images
 
-package require opencv
+#package require opencv
+load ./opencv.so
+source ../tcl/opencv.tcl
 
 ;# Create a blank image
 set width 800

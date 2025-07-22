@@ -3,7 +3,8 @@
 ;# Basic Image Processing Example
 ;# Demonstrates loading, processing, and displaying images
 
-package require opencv
+#package require opencv
+load ./opencv.so
 
 ;# Check if image file is provided
 if {$argc < 1} {

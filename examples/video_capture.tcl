@@ -3,7 +3,8 @@
 ;# Video Capture Example
 ;# Demonstrates reading from camera or video file and processing frames
 
-package require opencv
+#package require opencv
+load ./opencv.so
 
 ;# Check command line arguments
 if {$argc < 1} {

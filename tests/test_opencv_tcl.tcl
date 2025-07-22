@@ -3,7 +3,9 @@
 ;# Test script for TCL OpenCV bindings
 ;# Tests all major functionality
 
-package require opencv
+#package require opencv
+load ./opencv.so
+source ../tcl/opencv.tcl
 
 ;# Test counter
 set test_count 0
