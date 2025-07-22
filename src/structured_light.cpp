@@ -26,19 +26,15 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
     return TCL_OK;
 }
 
-// Helper: Convert TCL dict to GrayCodePattern::Params
-static GrayCodePattern::Params GrayCodeParamsFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
-    GrayCodePattern::Params params;
+// Helper: Convert TCL dict to GrayCodePattern::Params (only width, height)
+static Ptr<GrayCodePattern::Params> GrayCodeParamsFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    Ptr<GrayCodePattern::Params> params = makePtr<GrayCodePattern::Params>();
     Tcl_DictSearch search; Tcl_Obj *key, *value; int done;
     if (Tcl_DictObjFirst(interp, obj, &search, &key, &value, &done) == TCL_OK) {
         while (!done) {
             std::string k = Tcl_GetString(key);
-            if (k == "width") Tcl_GetIntFromObj(interp, value, &params.width);
-            else if (k == "height") Tcl_GetIntFromObj(interp, value, &params.height);
-            else if (k == "minDisparity") Tcl_GetIntFromObj(interp, value, &params.minDisparity);
-            else if (k == "numberOfDisparities") Tcl_GetIntFromObj(interp, value, &params.numberOfDisparities);
-            else if (k == "whiteThreshold") Tcl_GetIntFromObj(interp, value, &params.whiteThreshold);
-            else if (k == "blackThreshold") Tcl_GetIntFromObj(interp, value, &params.blackThreshold);
+            if (k == "width") Tcl_GetIntFromObj(interp, value, &params->width);
+            else if (k == "height") Tcl_GetIntFromObj(interp, value, &params->height);
             Tcl_DictObjNext(&search, &key, &value, &done);
         }
         Tcl_DictObjDone(&search);
@@ -49,26 +45,17 @@ static Tcl_Obj* GrayCodeParamsToObj(Tcl_Interp* interp, const GrayCodePattern::P
     Tcl_Obj* dict = Tcl_NewDictObj();
     Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("width", -1), Tcl_NewIntObj(params.width));
     Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("height", -1), Tcl_NewIntObj(params.height));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("minDisparity", -1), Tcl_NewIntObj(params.minDisparity));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("numberOfDisparities", -1), Tcl_NewIntObj(params.numberOfDisparities));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("whiteThreshold", -1), Tcl_NewIntObj(params.whiteThreshold));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("blackThreshold", -1), Tcl_NewIntObj(params.blackThreshold));
     return dict;
 }
-// Helper: Convert TCL dict to SinusoidalPattern::Params
-static SinusoidalPattern::Params SinusoidalParamsFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
-    SinusoidalPattern::Params params;
+// Helper: Convert TCL dict to SinusoidalPattern::Params (only width, height)
+static Ptr<SinusoidalPattern::Params> SinusoidalParamsFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    Ptr<SinusoidalPattern::Params> params = makePtr<SinusoidalPattern::Params>();
     Tcl_DictSearch search; Tcl_Obj *key, *value; int done;
     if (Tcl_DictObjFirst(interp, obj, &search, &key, &value, &done) == TCL_OK) {
         while (!done) {
             std::string k = Tcl_GetString(key);
-            if (k == "width") Tcl_GetIntFromObj(interp, value, &params.width);
-            else if (k == "height") Tcl_GetIntFromObj(interp, value, &params.height);
-            else if (k == "nRows") Tcl_GetIntFromObj(interp, value, &params.nRows);
-            else if (k == "nCols") Tcl_GetIntFromObj(interp, value, &params.nCols);
-            else if (k == "grayCodeNLevels") Tcl_GetIntFromObj(interp, value, &params.grayCodeNLevels);
-            else if (k == "sinusoidalNLevels") Tcl_GetIntFromObj(interp, value, &params.sinusoidalNLevels);
-            else if (k == "patternType") Tcl_GetIntFromObj(interp, value, &params.patternType);
+            if (k == "width") Tcl_GetIntFromObj(interp, value, &params->width);
+            else if (k == "height") Tcl_GetIntFromObj(interp, value, &params->height);
             Tcl_DictObjNext(&search, &key, &value, &done);
         }
         Tcl_DictObjDone(&search);
@@ -79,11 +66,6 @@ static Tcl_Obj* SinusoidalParamsToObj(Tcl_Interp* interp, const SinusoidalPatter
     Tcl_Obj* dict = Tcl_NewDictObj();
     Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("width", -1), Tcl_NewIntObj(params.width));
     Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("height", -1), Tcl_NewIntObj(params.height));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("nRows", -1), Tcl_NewIntObj(params.nRows));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("nCols", -1), Tcl_NewIntObj(params.nCols));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("grayCodeNLevels", -1), Tcl_NewIntObj(params.grayCodeNLevels));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("sinusoidalNLevels", -1), Tcl_NewIntObj(params.sinusoidalNLevels));
-    Tcl_DictObjPut(interp, dict, Tcl_NewStringObj("patternType", -1), Tcl_NewIntObj(params.patternType));
     return dict;
 }
 
@@ -91,7 +73,7 @@ static Tcl_Obj* SinusoidalParamsToObj(Tcl_Interp* interp, const SinusoidalPatter
 TCL_CMD_IMPL(OpencvStructuredLightCreateGrayCodePattern) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    GrayCodePattern::Params params;
+    Ptr<GrayCodePattern::Params> params = makePtr<GrayCodePattern::Params>();
     if (args.count("-params")) params = GrayCodeParamsFromObj(interp, args["-params"]);
     auto ptr = GrayCodePattern::create(params);
     std::string handle = "graycode_" + std::to_string(++graycode_counter);
@@ -103,7 +85,7 @@ TCL_CMD_IMPL(OpencvStructuredLightCreateGrayCodePattern) {
 TCL_CMD_IMPL(OpencvStructuredLightCreateSinusoidalPattern) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    SinusoidalPattern::Params params;
+    Ptr<SinusoidalPattern::Params> params = makePtr<SinusoidalPattern::Params>();
     if (args.count("-params")) params = SinusoidalParamsFromObj(interp, args["-params"]);
     auto ptr = SinusoidalPattern::create(params);
     std::string handle = "sinusoidal_" + std::to_string(++sinusoidal_counter);
@@ -145,8 +127,71 @@ TCL_CMD_IMPL(OpencvStructuredLightSinusoidalPatternGenerate) {
     Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
-// TCL: opencv::structuredLight::grayCodePatternEstimateShadowMasks -handle val -images list
-TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternEstimateShadowMasks) {
+// TCL: opencv::structuredLight::grayCodePatternSetWhiteThreshold -handle val -value int
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternSetWhiteThreshold) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle") || !args.count("-value")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = graycode_handles.find(handle);
+    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
+    int value; Tcl_GetIntFromObj(interp, args["-value"], &value);
+    it->second->setWhiteThreshold(value);
+    return TCL_OK;
+}
+// TCL: opencv::structuredLight::grayCodePatternSetBlackThreshold -handle val -value int
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternSetBlackThreshold) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle") || !args.count("-value")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = graycode_handles.find(handle);
+    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
+    int value; Tcl_GetIntFromObj(interp, args["-value"], &value);
+    it->second->setBlackThreshold(value);
+    return TCL_OK;
+}
+// TCL: opencv::structuredLight::grayCodePatternGetWhiteThreshold -handle val
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternGetWhiteThreshold) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = graycode_handles.find(handle);
+    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(it->second->getWhiteThreshold()));
+    return TCL_OK;
+}
+// TCL: opencv::structuredLight::grayCodePatternGetBlackThreshold -handle val
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternGetBlackThreshold) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = graycode_handles.find(handle);
+    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
+    Tcl_SetObjResult(interp, Tcl_NewIntObj(it->second->getBlackThreshold()));
+    return TCL_OK;
+}
+// TCL: opencv::structuredLight::grayCodePatternGetImagesForShadowMasks -handle val
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternGetImagesForShadowMasks) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = graycode_handles.find(handle);
+    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
+    std::vector<cv::Mat> images;
+    it->second->getImagesForShadowMasks(images);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& m : images) {
+        Tcl_ListObjAppendElement(interp, result, MatWrapper::CreateTclObj(interp, m));
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// TCL: opencv::structuredLight::grayCodePatternGetDataMask -handle val -images list
+TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternGetDataMask) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
     if (!args.count("-handle") || !args.count("-images")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
@@ -160,112 +205,38 @@ TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternEstimateShadowMasks) {
         Tcl_Obj* mObj; Tcl_ListObjIndex(interp, imgList, i, &mObj);
         images.push_back(MatWrapper::GetMatFromObj(interp, mObj));
     }
-    cv::Mat shadowMask;
-    it->second->estimateShadowMasks(images, shadowMask);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, shadowMask));
+    cv::Mat dataMask;
+    it->second->getDataMask(images, dataMask);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dataMask));
     return TCL_OK;
 }
-// TCL: opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap -handle val -wrappedPhaseMap mat -shadowMask mat
+// TCL: opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap -handle val -wrappedPhaseMap mat -camSize {w h} ?-shadowMask mat?
 TCL_CMD_IMPL(OpencvStructuredLightSinusoidalPatternUnwrapPhaseMap) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle") || !args.count("-wrappedPhaseMap") || !args.count("-shadowMask")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-handle") || !args.count("-wrappedPhaseMap") || !args.count("-camSize")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
     std::string handle = Tcl_GetString(args["-handle"]);
     auto it = sinusoidal_handles.find(handle);
     if (it == sinusoidal_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid SinusoidalPattern handle", TCL_STATIC); return TCL_ERROR; }
     cv::Mat wrappedPhaseMap = MatWrapper::GetMatFromObj(interp, args["-wrappedPhaseMap"]);
-    cv::Mat shadowMask = MatWrapper::GetMatFromObj(interp, args["-shadowMask"]);
+    Tcl_Obj* sizeList = args["-camSize"];
+    int len = 0; Tcl_ListObjLength(interp, sizeList, &len);
+    if (len != 2) { Tcl_SetResult(interp, (char*)"-camSize must be a list of two integers", TCL_STATIC); return TCL_ERROR; }
+    Tcl_Obj* wObj; Tcl_Obj* hObj;
+    Tcl_ListObjIndex(interp, sizeList, 0, &wObj);
+    Tcl_ListObjIndex(interp, sizeList, 1, &hObj);
+    int w = 0, h = 0;
+    Tcl_GetIntFromObj(interp, wObj, &w);
+    Tcl_GetIntFromObj(interp, hObj, &h);
+    cv::Size camSize(w, h);
     cv::Mat unwrappedPhaseMap;
-    it->second->unwrapPhaseMap(wrappedPhaseMap, shadowMask, unwrappedPhaseMap);
+    if (args.count("-shadowMask")) {
+        cv::Mat shadowMask = MatWrapper::GetMatFromObj(interp, args["-shadowMask"]);
+        it->second->unwrapPhaseMap(wrappedPhaseMap, unwrappedPhaseMap, camSize, shadowMask);
+    } else {
+        it->second->unwrapPhaseMap(wrappedPhaseMap, unwrappedPhaseMap, camSize);
+    }
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, unwrappedPhaseMap));
-    return TCL_OK;
-}
-// TCL: opencv::structuredLight::patternComputePhaseMap -handle val -patternImages list -shadowMask mat
-TCL_CMD_IMPL(OpencvStructuredLightPatternComputePhaseMap) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle") || !args.count("-patternImages")) { Tcl_SetResult(interp, (char*)"Missing required arguments", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    // Try both handle maps
-    auto itg = graycode_handles.find(handle);
-    auto its = sinusoidal_handles.find(handle);
-    Ptr<StructuredLightPattern> ptr;
-    if (itg != graycode_handles.end()) ptr = itg->second;
-    else if (its != sinusoidal_handles.end()) ptr = its->second;
-    else { Tcl_SetResult(interp, (char*)"Invalid pattern handle", TCL_STATIC); return TCL_ERROR; }
-    Tcl_Obj* imgList = args["-patternImages"];
-    int len = 0; Tcl_ListObjLength(interp, imgList, &len);
-    std::vector<cv::Mat> images;
-    for (int i = 0; i < len; ++i) {
-        Tcl_Obj* mObj; Tcl_ListObjIndex(interp, imgList, i, &mObj);
-        images.push_back(MatWrapper::GetMatFromObj(interp, mObj));
-    }
-    cv::Mat phaseMap, shadowMask;
-    if (args.count("-shadowMask")) shadowMask = MatWrapper::GetMatFromObj(interp, args["-shadowMask"]);
-    bool ok = ptr->computePhaseMap(images, phaseMap, shadowMask);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, phaseMap));
-    return ok ? TCL_OK : TCL_ERROR;
-}
-// TCL: opencv::structuredLight::patternGetImagesForShadowMasks -handle val
-TCL_CMD_IMPL(OpencvStructuredLightPatternGetImagesForShadowMasks) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    // Try both handle maps
-    auto itg = graycode_handles.find(handle);
-    auto its = sinusoidal_handles.find(handle);
-    Ptr<StructuredLightPattern> ptr;
-    if (itg != graycode_handles.end()) ptr = itg->second;
-    else if (its != sinusoidal_handles.end()) ptr = its->second;
-    else { Tcl_SetResult(interp, (char*)"Invalid pattern handle", TCL_STATIC); return TCL_ERROR; }
-    std::vector<cv::Mat> images;
-    ptr->getImagesForShadowMasks(images);
-    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
-    for (const auto& m : images) {
-        Tcl_ListObjAppendElement(interp, result, MatWrapper::CreateTclObj(interp, m));
-    }
-    Tcl_SetObjResult(interp, result);
-    return TCL_OK;
-}
-// TCL: opencv::structuredLight::patternGetDataMask -handle val
-TCL_CMD_IMPL(OpencvStructuredLightPatternGetDataMask) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    // Try both handle maps
-    auto itg = graycode_handles.find(handle);
-    auto its = sinusoidal_handles.find(handle);
-    Ptr<StructuredLightPattern> ptr;
-    if (itg != graycode_handles.end()) ptr = itg->second;
-    else if (its != sinusoidal_handles.end()) ptr = its->second;
-    else { Tcl_SetResult(interp, (char*)"Invalid pattern handle", TCL_STATIC); return TCL_ERROR; }
-    cv::Mat dataMask;
-    ptr->getDataMask(dataMask);
-    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, dataMask));
-    return TCL_OK;
-}
-// TCL: opencv::structuredLight::grayCodePatternGetParams -handle val
-TCL_CMD_IMPL(OpencvStructuredLightGrayCodePatternGetParams) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = graycode_handles.find(handle);
-    if (it == graycode_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid GrayCodePattern handle", TCL_STATIC); return TCL_ERROR; }
-    Tcl_SetObjResult(interp, GrayCodeParamsToObj(interp, it->second->getParams()));
-    return TCL_OK;
-}
-// TCL: opencv::structuredLight::sinusoidalPatternGetParams -handle val
-TCL_CMD_IMPL(OpencvStructuredLightSinusoidalPatternGetParams) {
-    std::map<std::string, Tcl_Obj*> args;
-    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle")) { Tcl_SetResult(interp, (char*)"Missing -handle", TCL_STATIC); return TCL_ERROR; }
-    std::string handle = Tcl_GetString(args["-handle"]);
-    auto it = sinusoidal_handles.find(handle);
-    if (it == sinusoidal_handles.end()) { Tcl_SetResult(interp, (char*)"Invalid SinusoidalPattern handle", TCL_STATIC); return TCL_ERROR; }
-    Tcl_SetObjResult(interp, SinusoidalParamsToObj(interp, it->second->getParams()));
     return TCL_OK;
 }
 // TCL: opencv::structuredLight::grayCodePatternRelease -handle val
@@ -292,13 +263,13 @@ extern "C" DLLEXPORT void RegisterStructuredLightCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::createSinusoidalPattern", OpencvStructuredLightCreateSinusoidalPattern_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGenerate", OpencvStructuredLightGrayCodePatternGenerate_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::sinusoidalPatternGenerate", OpencvStructuredLightSinusoidalPatternGenerate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternEstimateShadowMasks", OpencvStructuredLightGrayCodePatternEstimateShadowMasks_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternSetWhiteThreshold", OpencvStructuredLightGrayCodePatternSetWhiteThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternSetBlackThreshold", OpencvStructuredLightGrayCodePatternSetBlackThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGetWhiteThreshold", OpencvStructuredLightGrayCodePatternGetWhiteThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGetBlackThreshold", OpencvStructuredLightGrayCodePatternGetBlackThreshold_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGetImagesForShadowMasks", OpencvStructuredLightGrayCodePatternGetImagesForShadowMasks_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGetDataMask", OpencvStructuredLightGrayCodePatternGetDataMask_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap", OpencvStructuredLightSinusoidalPatternUnwrapPhaseMap_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::patternComputePhaseMap", OpencvStructuredLightPatternComputePhaseMap_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::patternGetImagesForShadowMasks", OpencvStructuredLightPatternGetImagesForShadowMasks_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::patternGetDataMask", OpencvStructuredLightPatternGetDataMask_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternGetParams", OpencvStructuredLightGrayCodePatternGetParams_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::structuredLight::sinusoidalPatternGetParams", OpencvStructuredLightSinusoidalPatternGetParams_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::grayCodePatternRelease", OpencvStructuredLightGrayCodePatternRelease_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::structuredLight::sinusoidalPatternRelease", OpencvStructuredLightSinusoidalPatternRelease_Cmd, nullptr, nullptr);
 } 
