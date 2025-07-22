@@ -685,17 +685,17 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::objdetect::detectMultiScale | Pending | Pending |
-| ::opencv::objdetect::groupRectangles | Pending | Pending |
-| ::opencv::objdetect::qrCodeDetectAndDecode | Pending | Pending |
-| ::opencv::objdetect::qrCodeDecode | Pending | Pending |
-| ::opencv::objdetect::qrCodeCreate | Pending | Pending |
-| ::opencv::objdetect::hogDetectMultiScale | Pending | Pending |
-| ::opencv::objdetect::hogSetSvmDetector | Pending | Pending |
-| ::opencv::objdetect::hogCreate | Pending | Pending |
-| ::opencv::objdetect::detectMultiScaleAdv | Pending | Pending |
-| ::opencv::objdetect::qrCodeDetect | Pending | Pending |
-| ::opencv::objdetect::hogDetect | Pending | Pending |
+| ::opencv::objdetect::detectMultiScale | Complete | Complete |
+| ::opencv::objdetect::hogCreate | Complete | Complete |
+| ::opencv::objdetect::hogSetSvmDetector | Complete | Complete |
+| ::opencv::objdetect::hogDetect | Complete | Complete |
+| ::opencv::objdetect::hogDetectMultiScale | Complete | Complete |
+| ::opencv::objdetect::qrCodeCreate | Complete | Complete |
+| ::opencv::objdetect::qrCodeDetect | Complete | Complete |
+| ::opencv::objdetect::qrCodeDecode | Complete | Complete |
+| ::opencv::objdetect::qrCodeDetectAndDecode | Complete | Complete |
+| ::opencv::objdetect::groupRectangles | Complete | Complete |
+| ::opencv::objdetect::detectMultiScaleAdv | Complete | Complete |
 
 ## ::opencv::structuredLight
 
