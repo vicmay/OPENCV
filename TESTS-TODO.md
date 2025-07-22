@@ -193,24 +193,24 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::ml::kNearestPredict | Pending | Pending |
-| ::opencv::ml::annMLPPredict | Pending | Pending |
-| ::opencv::ml::rTreesCreate | Pending | Pending |
-| ::opencv::ml::annMLPCreate | Pending | Pending |
-| ::opencv::ml::kNearestTrain | Pending | Pending |
-| ::opencv::ml::annMLPTrain | Pending | Pending |
-| ::opencv::ml::rTreesPredict | Pending | Pending |
-| ::opencv::ml::svmPredict | Pending | Pending |
-| ::opencv::ml::kNearestCreate | Pending | Pending |
-| ::opencv::ml::svmCreate | Pending | Pending |
-| ::opencv::ml::rTreesTrain | Pending | Pending |
-| ::opencv::ml::svmSetKernel | Pending | Pending |
-| ::opencv::ml::svmSetType | Pending | Pending |
-| ::opencv::ml::svmTrainAuto | Pending | Pending |
-| ::opencv::ml::svmSetC | Pending | Pending |
-| ::opencv::ml::svmSetGamma | Pending | Pending |
-| ::opencv::ml::svmSave | Pending | Pending |
-| ::opencv::ml::svmLoad | Pending | Pending |
+| ::opencv::ml::kNearestPredict | Complete | Complete |
+| ::opencv::ml::annMLPPredict | Complete | Complete |
+| ::opencv::ml::rTreesCreate | Complete | Complete |
+| ::opencv::ml::annMLPCreate | Complete | Complete |
+| ::opencv::ml::kNearestTrain | Complete | Complete |
+| ::opencv::ml::annMLPTrain | Complete | Complete |
+| ::opencv::ml::rTreesPredict | Complete | Complete |
+| ::opencv::ml::svmPredict | Complete | Complete |
+| ::opencv::ml::kNearestCreate | Complete | Complete |
+| ::opencv::ml::svmCreate | Complete | Complete |
+| ::opencv::ml::rTreesTrain | Complete | Complete |
+| ::opencv::ml::svmSetKernel | Complete | Complete |
+| ::opencv::ml::svmSetType | Complete | Complete |
+| ::opencv::ml::svmTrainAuto | Complete | Complete |
+| ::opencv::ml::svmSetC | Complete | Complete |
+| ::opencv::ml::svmSetGamma | Complete | Complete |
+| ::opencv::ml::svmSave | Complete | Complete |
+| ::opencv::ml::svmLoad | Complete | Complete |
 
 ## ::opencv::aruco
 
