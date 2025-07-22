@@ -49,6 +49,7 @@ set(SOURCES
     src/saliency.cpp
     src/stereo.cpp
     src/structured_light.cpp
+    src/surface_matching.cpp
 )
 
 # Create shared library

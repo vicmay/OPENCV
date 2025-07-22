@@ -152,5 +152,6 @@ extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterSaliencyCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterStereoCommands(Tcl_Interp* interp);
 extern "C" DLLEXPORT void RegisterStructuredLightCommands(Tcl_Interp* interp);
+extern "C" DLLEXPORT void RegisterSurfaceMatchingCommands(Tcl_Interp* interp);
 
 #endif // OPENCV_TCL_H 
