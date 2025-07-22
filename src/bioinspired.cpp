@@ -43,9 +43,9 @@ TCL_CMD_IMPL(OpencvBioinspiredCreateRetina) {
     Tcl_GetIntFromObj(interp, hObj, &height);
     Size inputSize(width, height);
     // Optional arguments
-    bool colorMode = true;
+    int colorMode = 1;
     int colorSamplingMethod = RETINA_COLOR_BAYER;
-    bool useRetinaLogSampling = false;
+    int useRetinaLogSampling = 0;
     double reductionFactor = 1.0;
     double samplingStrength = 10.0;
     if (args.count("-colorMode")) Tcl_GetBooleanFromObj(interp, args["-colorMode"], &colorMode);
@@ -54,7 +54,7 @@ TCL_CMD_IMPL(OpencvBioinspiredCreateRetina) {
     if (args.count("-reductionFactor")) Tcl_GetDoubleFromObj(interp, args["-reductionFactor"], &reductionFactor);
     if (args.count("-samplingStrength")) Tcl_GetDoubleFromObj(interp, args["-samplingStrength"], &samplingStrength);
     // Create Retina
-    Ptr<Retina> retina = Retina::create(inputSize, colorMode, colorSamplingMethod, useRetinaLogSampling, reductionFactor, samplingStrength);
+    Ptr<Retina> retina = Retina::create(inputSize, colorMode != 0, colorSamplingMethod, useRetinaLogSampling != 0, reductionFactor, samplingStrength);
     std::string handle = "retina_" + std::to_string(++retina_counter);
     retina_handles[handle] = retina;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
