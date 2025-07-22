@@ -282,6 +282,150 @@ TCL_CMD_IMPL(OpencvFace##NAME##Load) { \
 FACE_BASIC_METHODS(Eigen, eigen_handles, EigenFaceRecognizer)
 FACE_BASIC_METHODS(Fisher, fisher_handles, FisherFaceRecognizer)
 
+// TCL: opencv::face::facemarkLBFLoadModel -handle val -model val
+TCL_CMD_IMPL(OpencvFaceFacemarkLBFLoadModel) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle") || !args.count("-model")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -model", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = facemarklbf_handles.find(handle);
+    if (it == facemarklbf_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid FacemarkLBF handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string model = Tcl_GetString(args["-model"]);
+    it->second->loadModel(model);
+    return TCL_OK;
+}
+
+// TCL: opencv::face::facemarkLBFFit -handle val -image val -faces val
+TCL_CMD_IMPL(OpencvFaceFacemarkLBFFit) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-handle") || !args.count("-image") || !args.count("-faces")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -image -faces", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-handle"]);
+    auto it = facemarklbf_handles.find(handle);
+    if (it == facemarklbf_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid FacemarkLBF handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-image"]);
+    Tcl_Obj* facesList = args["-faces"];
+    int facesLen;
+    Tcl_ListObjLength(interp, facesList, &facesLen);
+    std::vector<cv::Rect> faces;
+    for (int i = 0; i < facesLen; ++i) {
+        Tcl_Obj* rectObj;
+        Tcl_ListObjIndex(interp, facesList, i, &rectObj);
+        int rectLen;
+        Tcl_ListObjLength(interp, rectObj, &rectLen);
+        if (rectLen != 4) {
+            Tcl_SetResult(interp, (char*)"Each face rect must have 4 elements (x y w h)", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        int x, y, w, h;
+        Tcl_Obj* valObj;
+        Tcl_ListObjIndex(interp, rectObj, 0, &valObj); Tcl_GetIntFromObj(interp, valObj, &x);
+        Tcl_ListObjIndex(interp, rectObj, 1, &valObj); Tcl_GetIntFromObj(interp, valObj, &y);
+        Tcl_ListObjIndex(interp, rectObj, 2, &valObj); Tcl_GetIntFromObj(interp, valObj, &w);
+        Tcl_ListObjIndex(interp, rectObj, 3, &valObj); Tcl_GetIntFromObj(interp, valObj, &h);
+        faces.emplace_back(x, y, w, h);
+    }
+    std::vector<std::vector<cv::Point2f>> landmarks;
+    bool ok = it->second->fit(img, faces, landmarks);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& lm : landmarks) {
+        Tcl_Obj* lmList = Tcl_NewListObj(0, nullptr);
+        for (const auto& pt : lm) {
+            Tcl_Obj* ptList = Tcl_NewListObj(0, nullptr);
+            Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.x));
+            Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.y));
+            Tcl_ListObjAppendElement(interp, lmList, ptList);
+        }
+        Tcl_ListObjAppendElement(interp, result, lmList);
+    }
+    Tcl_SetObjResult(interp, result);
+    return ok ? TCL_OK : TCL_ERROR;
+}
+
+// TCL: opencv::face::drawFacemarks -image val -points val ?-color {b g r}?
+TCL_CMD_IMPL(OpencvFaceDrawFacemarks) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-image") || !args.count("-points")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -image -points", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-image"]);
+    Tcl_Obj* pointsList = args["-points"];
+    int ptsLen;
+    Tcl_ListObjLength(interp, pointsList, &ptsLen);
+    std::vector<cv::Point2f> points;
+    for (int i = 0; i < ptsLen; ++i) {
+        Tcl_Obj* ptObj;
+        Tcl_ListObjIndex(interp, pointsList, i, &ptObj);
+        int ptLen;
+        Tcl_ListObjLength(interp, ptObj, &ptLen);
+        if (ptLen != 2) {
+            Tcl_SetResult(interp, (char*)"Each point must have 2 elements (x y)", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        double x, y;
+        Tcl_Obj* valObj;
+        Tcl_ListObjIndex(interp, ptObj, 0, &valObj); Tcl_GetDoubleFromObj(interp, valObj, &x);
+        Tcl_ListObjIndex(interp, ptObj, 1, &valObj); Tcl_GetDoubleFromObj(interp, valObj, &y);
+        points.emplace_back(x, y);
+    }
+    cv::Scalar color(255, 0, 0);
+    if (args.count("-color")) {
+        Tcl_Obj* colorList = args["-color"];
+        int colorLen;
+        Tcl_ListObjLength(interp, colorList, &colorLen);
+        if (colorLen == 3) {
+            int b, g, r;
+            Tcl_Obj* valObj;
+            Tcl_ListObjIndex(interp, colorList, 0, &valObj); Tcl_GetIntFromObj(interp, valObj, &b);
+            Tcl_ListObjIndex(interp, colorList, 1, &valObj); Tcl_GetIntFromObj(interp, valObj, &g);
+            Tcl_ListObjIndex(interp, colorList, 2, &valObj); Tcl_GetIntFromObj(interp, valObj, &r);
+            color = cv::Scalar(b, g, r);
+        }
+    }
+    cv::face::drawFacemarks(img, points, color);
+    Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, img));
+    return TCL_OK;
+}
+
+// TCL: opencv::face::getFacesHAAR -image val -cascade val
+TCL_CMD_IMPL(OpencvFaceGetFacesHAAR) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-image") || !args.count("-cascade")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -image -cascade", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-image"]);
+    std::string cascade = Tcl_GetString(args["-cascade"]);
+    std::vector<cv::Rect> faces;
+    bool ok = cv::face::getFacesHAAR(img, faces, cascade);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& r : faces) {
+        Tcl_Obj* rectList = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.x));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.y));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.width));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(r.height));
+        Tcl_ListObjAppendElement(interp, result, rectList);
+    }
+    Tcl_SetObjResult(interp, result);
+    return ok ? TCL_OK : TCL_ERROR;
+}
+
 // Registration
 extern "C" DLLEXPORT void RegisterFaceCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::face::createLBPHFaceRecognizer", OpencvFaceCreateLBPHFaceRecognizer_Cmd, nullptr, nullptr);
@@ -303,4 +447,8 @@ extern "C" DLLEXPORT void RegisterFaceCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::face::fisherPredict", OpencvFaceFisherPredict_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::face::fisherSave", OpencvFaceFisherSave_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::face::fisherLoad", OpencvFaceFisherLoad_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::face::facemarkLBFLoadModel", OpencvFaceFacemarkLBFLoadModel_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::face::facemarkLBFFit", OpencvFaceFacemarkLBFFit_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::face::drawFacemarks", OpencvFaceDrawFacemarks_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::face::getFacesHAAR", OpencvFaceGetFacesHAAR_Cmd, nullptr, nullptr);
 } 
