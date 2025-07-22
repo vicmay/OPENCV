@@ -728,18 +728,18 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::features2d::bfMatcherKnnMatch | Pending | Pending |
-| ::opencv::features2d::detectAndCompute | Pending | Pending |
-| ::opencv::features2d::bfMatcherMatch | Pending | Pending |
-| ::opencv::features2d::siftCreate | Pending | Pending |
-| ::opencv::features2d::orbCreate | Pending | Pending |
-| ::opencv::features2d::briskCreate | Pending | Pending |
-| ::opencv::features2d::computeDescriptors | Pending | Pending |
-| ::opencv::features2d::akazeCreate | Pending | Pending |
-| ::opencv::features2d::bfMatcherCreate | Pending | Pending |
-| ::opencv::features2d::cornerHarris | Pending | Pending |
-| ::opencv::features2d::fastCreate | Pending | Pending |
-| ::opencv::features2d::detectKeypoints | Pending | Pending |
+| ::opencv::features2d::cornerHarris | Complete | Complete |
+| ::opencv::features2d::siftCreate | Complete | Complete |
+| ::opencv::features2d::orbCreate | Complete | Complete |
+| ::opencv::features2d::briskCreate | Complete | Complete |
+| ::opencv::features2d::akazeCreate | Complete | Complete |
+| ::opencv::features2d::fastCreate | Complete | Complete |
+| ::opencv::features2d::detectKeypoints | Complete | Complete |
+| ::opencv::features2d::computeDescriptors | Complete | Complete |
+| ::opencv::features2d::detectAndCompute | Complete | Complete |
+| ::opencv::features2d::bfMatcherCreate | Complete | Complete |
+| ::opencv::features2d::bfMatcherMatch | Complete | Complete |
+| ::opencv::features2d::bfMatcherKnnMatch | Complete | Complete |
 
 ## ::opencv::flann
 
