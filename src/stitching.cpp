@@ -59,7 +59,7 @@ TCL_CMD_IMPL(OpencvStitchImages) {
     return TCL_OK;
 }
 
-// opencv::stitcher_create ?mode?
+// opencv::stitcherCreate ?mode?
 TCL_CMD_IMPL(OpencvStitcherCreate) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -74,7 +74,7 @@ TCL_CMD_IMPL(OpencvStitcherCreate) {
     return TCL_OK;
 }
 
-// opencv::stitcher_destroy handle
+// opencv::stitcherDestroy handle
 TCL_CMD_IMPL(OpencvStitcherDestroy) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -88,7 +88,7 @@ TCL_CMD_IMPL(OpencvStitcherDestroy) {
     return TCL_OK;
 }
 
-// opencv::stitcher_setMode handle mode
+// opencv::stitcherSetMode handle mode
 TCL_CMD_IMPL(OpencvStitcherSetMode) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -110,7 +110,7 @@ TCL_CMD_IMPL(OpencvStitcherSetMode) {
     return TCL_OK;
 }
 
-// opencv::stitcher_estimateTransform handle imageList
+// opencv::stitcherEstimateTransform handle imageList
 TCL_CMD_IMPL(OpencvStitcherEstimateTransform) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -139,7 +139,7 @@ TCL_CMD_IMPL(OpencvStitcherEstimateTransform) {
     return TCL_OK;
 }
 
-// opencv::stitcher_composePanorama handle ?imageList?
+// opencv::stitcherComposePanorama handle ?imageList?
 TCL_CMD_IMPL(OpencvStitcherComposePanorama) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -168,7 +168,7 @@ TCL_CMD_IMPL(OpencvStitcherComposePanorama) {
     return TCL_OK;
 }
 
-// opencv::stitcher_status handle
+// opencv::stitcherStatus handle
 TCL_CMD_IMPL(OpencvStitcherStatus) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -188,10 +188,10 @@ TCL_CMD_IMPL(OpencvStitcherStatus) {
 // Registration function for stitching commands
 void RegisterStitchingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::stitching::stitchImages", OpencvStitchImages_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_create", OpencvStitcherCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_destroy", OpencvStitcherDestroy_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_setMode", OpencvStitcherSetMode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_estimateTransform", OpencvStitcherEstimateTransform_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_composePanorama", OpencvStitcherComposePanorama_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcher_status", OpencvStitcherStatus_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherCreate", OpencvStitcherCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherDestroy", OpencvStitcherDestroy_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherSetMode", OpencvStitcherSetMode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherEstimateTransform", OpencvStitcherEstimateTransform_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherComposePanorama", OpencvStitcherComposePanorama_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::stitching::stitcherStatus", OpencvStitcherStatus_Cmd, nullptr, nullptr);
 } 

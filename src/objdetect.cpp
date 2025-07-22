@@ -23,14 +23,14 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
     return TCL_OK;
 }
 
-// opencv::HOG_create
+// opencv::hogCreate
 TCL_CMD_IMPL(OpencvHOGCreate) {
     std::string handle = "hog_" + std::to_string(++hog_counter);
     hog_handles[handle] = cv::makePtr<cv::HOGDescriptor>();
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-// opencv::HOG_setSVMDetector hog_handle detectorType
+// opencv::hogSetSvmDetector hog_handle detectorType
 TCL_CMD_IMPL(OpencvHOGSetSVMDetector) {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "hog_handle detectorType");
@@ -53,7 +53,7 @@ TCL_CMD_IMPL(OpencvHOGSetSVMDetector) {
     }
     return TCL_OK;
 }
-// opencv::HOG_detect hog_handle img
+// opencv::hogDetect hog_handle img
 TCL_CMD_IMPL(OpencvHOGDetect) {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "hog_handle img");
@@ -78,7 +78,7 @@ TCL_CMD_IMPL(OpencvHOGDetect) {
     Tcl_SetObjResult(interp, resultList);
     return TCL_OK;
 }
-// opencv::HOG_detectMultiScale hog_handle img
+// opencv::hogDetectMultiScale hog_handle img
 TCL_CMD_IMPL(OpencvHOGDetectMultiScale) {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "hog_handle img");
@@ -105,14 +105,14 @@ TCL_CMD_IMPL(OpencvHOGDetectMultiScale) {
     Tcl_SetObjResult(interp, resultList);
     return TCL_OK;
 }
-// opencv::QRCode_create
+// opencv::qrCodeCreate
 TCL_CMD_IMPL(OpencvQRCodeCreate) {
     std::string handle = "qr_" + std::to_string(++qr_counter);
     qr_handles[handle] = cv::makePtr<cv::QRCodeDetector>();
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-// opencv::QRCode_detect qr_handle img
+// opencv::qrCodeDetect qr_handle img
 TCL_CMD_IMPL(OpencvQRCodeDetect) {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "qr_handle img");
@@ -140,7 +140,7 @@ TCL_CMD_IMPL(OpencvQRCodeDetect) {
     Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
-// opencv::QRCode_decode qr_handle img points
+// opencv::qrCodeDecode qr_handle img points
 TCL_CMD_IMPL(OpencvQRCodeDecode) {
     if (objc != 4) {
         Tcl_WrongNumArgs(interp, 1, objv, "qr_handle img points");
@@ -166,7 +166,7 @@ TCL_CMD_IMPL(OpencvQRCodeDecode) {
     Tcl_SetObjResult(interp, Tcl_NewStringObj(decoded.c_str(), -1));
     return TCL_OK;
 }
-// opencv::QRCode_detectAndDecode qr_handle img
+// opencv::qrCodeDetectAndDecode qr_handle img
 TCL_CMD_IMPL(OpencvQRCodeDetectAndDecode) {
     if (objc != 3) {
         Tcl_WrongNumArgs(interp, 1, objv, "qr_handle img");

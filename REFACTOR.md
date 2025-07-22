@@ -1,7 +1,7 @@
 # OpenCV Tcl Binding Refactor Plan: Namespace & Naming Violations
 
 ## Overview
-This document lists all Tcl commands in the OpenCV Tcl binding that violate the project’s namespace and naming conventions. It also provides a plan for refactoring them to comply with the following rules:
+This document lists all Tcl commands in the OpenCV Tcl binding that violate(d) the project’s namespace and naming conventions. It also provides a plan for refactoring them to comply with the following rules:
 
 - **All commands must be registered under their own sub-namespace** (e.g., `::opencv::ximgproc::superpixelLscIterate`).
 - **All commands must use camelCase** (e.g., `superpixelLscIterate`).
@@ -10,9 +10,18 @@ This document lists all Tcl commands in the OpenCV Tcl binding that violate the 
 
 ---
 
-## Violating Commands (as of current codebase)
+## Violating Commands (as of original codebase)
 
-### ximgproc module (src/ximgproc.cpp)
+### ximgproc, features2d, ml, calib3d modules
+- **Status:** ✅ All Tcl command registrations for these modules have been refactored to use the correct sub-namespace and camelCase naming as of [commit 2f2715e].
+- **Usages in examples and tests:** No usages of the old command names were found, so no changes were needed in those files.
+
+### (Original table of violations retained for historical reference)
+
+<details>
+<summary>Show original violations table</summary>
+
+#### ximgproc module (src/ximgproc.cpp)
 | Current Command                        | Problem         | Should Be                                 |
 |----------------------------------------|-----------------|-------------------------------------------|
 | opencv::superpixelLSCIterate           | No sub-namespace| opencv::ximgproc::superpixelLscIterate    |
@@ -62,7 +71,7 @@ This document lists all Tcl commands in the OpenCV Tcl binding that violate the 
 | opencv::weightedMedianFilter           | No sub-namespace| opencv::ximgproc::weightedMedianFilter    |
 | opencv::ximgprocVersion                | No sub-namespace| opencv::ximgproc::version                 |
 
-### feature_detection module (src/feature_detection.cpp)
+#### feature_detection module (src/feature_detection.cpp)
 | Current Command         | Problem         | Should Be                                 |
 |------------------------|-----------------|-------------------------------------------|
 | opencv::corner_harris  | snake_case      | opencv::features2d::cornerHarris           |
@@ -78,7 +87,7 @@ This document lists all Tcl commands in the OpenCV Tcl binding that violate the 
 | opencv::BFMatcher_match| mixed-case      | opencv::features2d::bfMatcherMatch         |
 | opencv::BFMatcher_knnMatch| mixed-case   | opencv::features2d::bfMatcherKnnMatch      |
 
-### ml module (src/ml.cpp)
+#### ml module (src/ml.cpp)
 | Current Command         | Problem         | Should Be                                 |
 |------------------------|-----------------|-------------------------------------------|
 | opencv::mlSVMSetType   | No sub-namespace| opencv::ml::svmSetType                     |
@@ -99,7 +108,7 @@ This document lists all Tcl commands in the OpenCV Tcl binding that violate the 
 | opencv::mlANNMLPTrain  | No sub-namespace| opencv::ml::annMLPTrain                    |
 | opencv::mlANNMLPPredict| No sub-namespace| opencv::ml::annMLPPredict                  |
 
-### calib3d module (src/calib3d.cpp)
+#### calib3d module (src/calib3d.cpp)
 | Current Command         | Problem         | Should Be                                 |
 |------------------------|-----------------|-------------------------------------------|
 | opencv::projectPoints  | No sub-namespace| opencv::calib3d::projectPoints             |
@@ -114,13 +123,15 @@ This document lists all Tcl commands in the OpenCV Tcl binding that violate the 
 | opencv::undistortPoints| No sub-namespace| opencv::calib3d::undistortPoints           |
 | opencv::initUndistortRectifyMap| No sub-namespace| opencv::calib3d::initUndistortRectifyMap|
 
+</details>
+
 ---
 
 ## Refactor Plan
 
-1. **Update all registration functions** to use the correct sub-namespace and camelCase names for every command.
-2. **Rename all snake_case and mixed-case commands** to camelCase.
-3. **Update all documentation, examples, and tests** to use the new command names and namespaces.
+1. **Update all registration functions** to use the correct sub-namespace and camelCase names for every command. **(Completed for ximgproc, features2d, ml, calib3d)**
+2. **Rename all snake_case and mixed-case commands** to camelCase. **(Completed for ximgproc, features2d, ml, calib3d)**
+3. **Update all documentation, examples, and tests** to use the new command names and namespaces. **(Checked: no changes needed for ximgproc, features2d, ml, calib3d)**
 4. **Deprecate old command names** (optionally, provide aliases for backward compatibility, but this is not required by current project rules).
 5. **Enforce these conventions for all new commands** going forward.
 
