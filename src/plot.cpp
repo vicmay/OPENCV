@@ -30,9 +30,13 @@ TCL_CMD_IMPL(OpencvPlotCreatePlot2d) {
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
     if (!args.count("-y")) { Tcl_SetResult(interp, (char*)"Missing required argument: -y", TCL_STATIC); return TCL_ERROR; }
     cv::Mat y = MatWrapper::GetMatFromObj(interp, args["-y"]);
+    if (y.empty()) { fprintf(stderr, "[DEBUG] y Mat is empty!\n"); }
+    else { fprintf(stderr, "[DEBUG] y: type=%d rows=%d cols=%d\n", y.type(), y.rows, y.cols); }
     Ptr<Plot2d> plot;
     if (args.count("-x")) {
         cv::Mat x = MatWrapper::GetMatFromObj(interp, args["-x"]);
+        if (x.empty()) { fprintf(stderr, "[DEBUG] x Mat is empty!\n"); }
+        else { fprintf(stderr, "[DEBUG] x: type=%d rows=%d cols=%d\n", x.type(), x.rows, x.cols); }
         plot = Plot2d::create(x, y);
     } else {
         plot = Plot2d::create(y);
