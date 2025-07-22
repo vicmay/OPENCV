@@ -282,25 +282,25 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::tracking::findTransformECC | Pending | Pending |
-| ::opencv::tracking::createKCF | Pending | Pending |
-| ::opencv::tracking::trackerInit | Pending | Pending |
-| ::opencv::tracking::calcOpticalFlowPyrLK | Pending | Pending |
-| ::opencv::tracking::bgsubApply | Pending | Pending |
-| ::opencv::tracking::buildOpticalFlowPyramid | Pending | Pending |
-| ::opencv::tracking::calcOpticalFlowFarneback | Pending | Pending |
-| ::opencv::tracking::kalmanCorrect | Pending | Pending |
-| ::opencv::tracking::bgsubGetBackgroundImage | Pending | Pending |
-| ::opencv::tracking::meanShift | Pending | Pending |
-| ::opencv::tracking::kalmanPredict | Pending | Pending |
-| ::opencv::tracking::trackerUpdate | Pending | Pending |
-| ::opencv::tracking::createCSRT | Pending | Pending |
-| ::opencv::tracking::createKalman | Pending | Pending |
-| ::opencv::tracking::kalmanInit | Pending | Pending |
-| ::opencv::tracking::bgsubCreateMOG2 | Pending | Pending |
-| ::opencv::tracking::createMIL | Pending | Pending |
-| ::opencv::tracking::CamShift | Pending | Pending |
-| ::opencv::tracking::estimateRigidTransform | Pending | Pending |
+| ::opencv::tracking::findTransformECC | Complete | Complete |
+| ::opencv::tracking::createKCF | Complete | Complete |
+| ::opencv::tracking::trackerInit | Complete | Complete |
+| ::opencv::tracking::calcOpticalFlowPyrLK | Complete | Complete |
+| ::opencv::tracking::bgsubApply | Complete | Complete |
+| ::opencv::tracking::buildOpticalFlowPyramid | Complete | Complete |
+| ::opencv::tracking::calcOpticalFlowFarneback | Complete | Complete |
+| ::opencv::tracking::kalmanCorrect | Complete | Complete |
+| ::opencv::tracking::bgsubGetBackgroundImage | Complete | Complete |
+| ::opencv::tracking::meanShift | Complete | Complete |
+| ::opencv::tracking::kalmanPredict | Complete | Complete |
+| ::opencv::tracking::trackerUpdate | Complete | Complete |
+| ::opencv::tracking::createCSRT | Complete | Complete |
+| ::opencv::tracking::createKalman | Complete | Complete |
+| ::opencv::tracking::kalmanInit | Complete | Complete |
+| ::opencv::tracking::bgsubCreateMOG2 | Complete | Complete |
+| ::opencv::tracking::createMIL | Complete | Complete |
+| ::opencv::tracking::CamShift | Complete | Complete |
+| ::opencv::tracking::estimateRigidTransform | Complete | Complete |
 
 ## ::opencv::drawing
 
