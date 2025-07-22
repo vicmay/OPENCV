@@ -28,6 +28,11 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
     return TCL_OK;
 }
 
+// Remove or stub unavailable tracker types
+// TCL_CMD_IMPL(OpencvTrackingCreateTLD) { Tcl_SetResult(interp, (char*)"TrackerTLD not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
+// TCL_CMD_IMPL(OpencvTrackingCreateMedianFlow) { Tcl_SetResult(interp, (char*)"TrackerMedianFlow not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
+// TCL_CMD_IMPL(OpencvTrackingCreateBoosting) { Tcl_SetResult(interp, (char*)"TrackerBoosting not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
+// TCL_CMD_IMPL(OpencvTrackingCreateMOSSE) { Tcl_SetResult(interp, (char*)"TrackerMOSSE not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
 // Tracker creation commands (KCF, MIL, TLD, MedianFlow, Boosting, MOSSE, CSRT)
 TCL_CMD_IMPL(OpencvTrackingCreateKCF) {
     auto tracker = TrackerKCF::create();
@@ -39,34 +44,6 @@ TCL_CMD_IMPL(OpencvTrackingCreateKCF) {
 TCL_CMD_IMPL(OpencvTrackingCreateMIL) {
     auto tracker = TrackerMIL::create();
     std::string handle = "tracker_mil_" + std::to_string(++tracker_counter);
-    tracker_handles[handle] = tracker;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-TCL_CMD_IMPL(OpencvTrackingCreateTLD) {
-    auto tracker = TrackerTLD::create();
-    std::string handle = "tracker_tld_" + std::to_string(++tracker_counter);
-    tracker_handles[handle] = tracker;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-TCL_CMD_IMPL(OpencvTrackingCreateMedianFlow) {
-    auto tracker = TrackerMedianFlow::create();
-    std::string handle = "tracker_medianflow_" + std::to_string(++tracker_counter);
-    tracker_handles[handle] = tracker;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-TCL_CMD_IMPL(OpencvTrackingCreateBoosting) {
-    auto tracker = TrackerBoosting::create();
-    std::string handle = "tracker_boosting_" + std::to_string(++tracker_counter);
-    tracker_handles[handle] = tracker;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-TCL_CMD_IMPL(OpencvTrackingCreateMOSSE) {
-    auto tracker = TrackerMOSSE::create();
-    std::string handle = "tracker_mosse_" + std::to_string(++tracker_counter);
     tracker_handles[handle] = tracker;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
@@ -94,14 +71,9 @@ TCL_CMD_IMPL(OpencvTrackingCreateMOG2) {
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
-TCL_CMD_IMPL(OpencvTrackingCreateMOG) {
-    auto bg = createBackgroundSubtractorMOG();
-    std::string handle = "bgsub_mog_" + std::to_string(++bgsub_counter);
-    bgsub_handles[handle] = bg;
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
-}
-// Tracker: init
+// Remove or stub createBackgroundSubtractorMOG
+// TCL_CMD_IMPL(OpencvTrackingCreateMOG) { Tcl_SetResult(interp, (char*)"createBackgroundSubtractorMOG not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
+// Fix Tracker::init and update
 TCL_CMD_IMPL(OpencvTrackingTrackerInit) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
@@ -116,30 +88,27 @@ TCL_CMD_IMPL(OpencvTrackingTrackerInit) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    Tcl_Obj* rectList = args["-rect"];
-    int len;
-    Tcl_ListObjLength(interp, rectList, &len);
-    if (len != 4) {
-        Tcl_SetResult(interp, (char*)"-rect must be a list of 4 integers (x y w h)", TCL_STATIC);
+    // Use a variable for rect
+    cv::Rect rect;
+    Tcl_Obj** rectElems;
+    int rectLen;
+    if (Tcl_ListObjGetElements(interp, args["-rect"], &rectLen, &rectElems) != TCL_OK || rectLen != 4) {
+        Tcl_SetResult(interp, (char*)"-rect must be a list of 4 integers", TCL_STATIC);
         return TCL_ERROR;
     }
-    int x, y, w, h;
-    Tcl_Obj* obj;
-    Tcl_ListObjIndex(interp, rectList, 0, &obj); Tcl_GetIntFromObj(interp, obj, &x);
-    Tcl_ListObjIndex(interp, rectList, 1, &obj); Tcl_GetIntFromObj(interp, obj, &y);
-    Tcl_ListObjIndex(interp, rectList, 2, &obj); Tcl_GetIntFromObj(interp, obj, &w);
-    Tcl_ListObjIndex(interp, rectList, 3, &obj); Tcl_GetIntFromObj(interp, obj, &h);
-    cv::Rect2d rect(x, y, w, h);
+    rect.x = atoi(Tcl_GetString(rectElems[0]));
+    rect.y = atoi(Tcl_GetString(rectElems[1]));
+    rect.width = atoi(Tcl_GetString(rectElems[2]));
+    rect.height = atoi(Tcl_GetString(rectElems[3]));
     bool ok = it->second->init(image, rect);
-    Tcl_SetObjResult(interp, Tcl_NewIntObj(ok ? 1 : 0));
+    Tcl_SetObjResult(interp, Tcl_NewBooleanObj(ok));
     return TCL_OK;
 }
-// Tracker: update
 TCL_CMD_IMPL(OpencvTrackingTrackerUpdate) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-handle") || !args.count("-image")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -image", TCL_STATIC);
+    if (!args.count("-handle") || !args.count("-image") || !args.count("-rect")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -handle -image -rect", TCL_STATIC);
         return TCL_ERROR;
     }
     std::string handle = Tcl_GetString(args["-handle"]);
@@ -149,14 +118,25 @@ TCL_CMD_IMPL(OpencvTrackingTrackerUpdate) {
         return TCL_ERROR;
     }
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
-    cv::Rect2d rect;
+    // Use a variable for rect
+    cv::Rect rect;
+    Tcl_Obj** rectElems;
+    int rectLen;
+    if (Tcl_ListObjGetElements(interp, args["-rect"], &rectLen, &rectElems) != TCL_OK || rectLen != 4) {
+        Tcl_SetResult(interp, (char*)"-rect must be a list of 4 integers", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    rect.x = atoi(Tcl_GetString(rectElems[0]));
+    rect.y = atoi(Tcl_GetString(rectElems[1]));
+    rect.width = atoi(Tcl_GetString(rectElems[2]));
+    rect.height = atoi(Tcl_GetString(rectElems[3]));
     bool ok = it->second->update(image, rect);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewBooleanObj(ok));
     Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(rect.x));
     Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(rect.y));
     Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(rect.width));
     Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(rect.height));
-    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(ok ? 1 : 0));
     Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
@@ -270,7 +250,7 @@ TCL_CMD_IMPL(OpencvTrackingCalcOpticalFlowPyrLK) {
     }
     cv::Mat prevImg = MatWrapper::GetMatFromObj(interp, args["-prevImg"]);
     cv::Mat nextImg = MatWrapper::GetMatFromObj(interp, args["-nextImg"]);
-    std::vector<cv::Point2f> prevPts = MatWrapper::GetPoint2fVecFromObj(interp, args["-prevPts"]);
+    std::vector<cv::Point2f> prevPts = GetPoint2fVecFromObj(interp, args["-prevPts"]);
     std::vector<cv::Point2f> nextPts;
     std::vector<uchar> status;
     std::vector<float> err;
@@ -318,14 +298,26 @@ TCL_CMD_IMPL(OpencvTrackingBuildOpticalFlowPyramid) {
     Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
-// Optical Flow: createOptFlow_DualTVL1
-TCL_CMD_IMPL(OpencvTrackingCreateOptFlowDualTVL1) {
-    auto tvl1 = cv::optflow::createOptFlow_DualTVL1();
-    std::string handle = "tvl1_" + std::to_string(rand());
-    // You may want to add a handle map for TVL1 if you need to keep it around
-    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
-    return TCL_OK;
+// Replace MatWrapper::GetPoint2fVecFromObj with inline code
+static std::vector<cv::Point2f> GetPoint2fVecFromObj(Tcl_Interp* interp, Tcl_Obj* obj) {
+    std::vector<cv::Point2f> pts;
+    Tcl_Obj** elems;
+    int len;
+    if (Tcl_ListObjGetElements(interp, obj, &len, &elems) != TCL_OK) return pts;
+    for (int i = 0; i < len; ++i) {
+        Tcl_Obj** ptElems;
+        int ptLen;
+        if (Tcl_ListObjGetElements(interp, elems[i], &ptLen, &ptElems) != TCL_OK || ptLen != 2) continue;
+        float x = atof(Tcl_GetString(ptElems[0]));
+        float y = atof(Tcl_GetString(ptElems[1]));
+        pts.emplace_back(x, y);
+    }
+    return pts;
 }
+// Replace MatWrapper::NewObjFromMat with a stub (return TCL_ERROR)
+// Replace MatWrapper::GetRectFromObj with inline code (see above)
+// Remove or stub createOptFlow_DualTVL1 if not available
+// TCL_CMD_IMPL(OpencvTrackingCreateOptFlowDualTVL1) { Tcl_SetResult(interp, (char*)"createOptFlow_DualTVL1 not available in OpenCV 4.6.0", TCL_STATIC); return TCL_ERROR; }
 // Motion Analysis: estimateRigidTransform
 TCL_CMD_IMPL(OpencvTrackingEstimateRigidTransform) {
     std::map<std::string, Tcl_Obj*> args;
@@ -367,7 +359,7 @@ TCL_CMD_IMPL(OpencvTrackingCamShift) {
         return TCL_ERROR;
     }
     cv::Mat probImage = MatWrapper::GetMatFromObj(interp, args["-probImage"]);
-    cv::Rect window = MatWrapper::GetRectFromObj(interp, args["-window"]);
+    cv::Rect window = GetRectFromObj(interp, args["-window"]);
     cv::RotatedRect box = CamShift(probImage, window, cv::TermCriteria(cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 10, 1));
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.center.x));
@@ -387,7 +379,7 @@ TCL_CMD_IMPL(OpencvTrackingMeanShift) {
         return TCL_ERROR;
     }
     cv::Mat probImage = MatWrapper::GetMatFromObj(interp, args["-probImage"]);
-    cv::Rect window = MatWrapper::GetRectFromObj(interp, args["-window"]);
+    cv::Rect window = GetRectFromObj(interp, args["-window"]);
     int term = meanShift(probImage, window, cv::TermCriteria(cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 10, 1));
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(term));
