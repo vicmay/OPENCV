@@ -79,6 +79,94 @@ TCL_CMD_IMPL(OpencvOptflowCreateSparseToDense) {
     return TCL_OK;
 }
 
+// TCL: opencv::optflow::calcOpticalFlowSF -from val -to val -layers int -averagingBlockSize int -maxFlow int
+TCL_CMD_IMPL(OpencvOptflowCalcOpticalFlowSF) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-from") || !args.count("-to") || !args.count("-layers") || !args.count("-averagingBlockSize") || !args.count("-maxFlow")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -from -to -layers -averagingBlockSize -maxFlow", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat from = MatWrapper::GetMatFromObj(interp, args["-from"]);
+    cv::Mat to = MatWrapper::GetMatFromObj(interp, args["-to"]);
+    int layers, averagingBlockSize, maxFlow;
+    Tcl_GetIntFromObj(interp, args["-layers"], &layers);
+    Tcl_GetIntFromObj(interp, args["-averagingBlockSize"], &averagingBlockSize);
+    Tcl_GetIntFromObj(interp, args["-maxFlow"], &maxFlow);
+    cv::Mat flow;
+    calcOpticalFlowSF(from, to, flow, layers, averagingBlockSize, maxFlow);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(flow));
+    return TCL_OK;
+}
+// TCL: opencv::optflow::calcOpticalFlowDenseRLOF -from val -to val
+TCL_CMD_IMPL(OpencvOptflowCalcOpticalFlowDenseRLOF) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-from") || !args.count("-to")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -from -to", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat from = MatWrapper::GetMatFromObj(interp, args["-from"]);
+    cv::Mat to = MatWrapper::GetMatFromObj(interp, args["-to"]);
+    cv::Mat flow;
+    calcOpticalFlowDenseRLOF(from, to, flow);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(flow));
+    return TCL_OK;
+}
+// TCL: opencv::optflow::calcOpticalFlowSparseRLOF -prevImg val -nextImg val -prevPts val
+TCL_CMD_IMPL(OpencvOptflowCalcOpticalFlowSparseRLOF) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-prevImg") || !args.count("-nextImg") || !args.count("-prevPts")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -prevImg -nextImg -prevPts", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat prevImg = MatWrapper::GetMatFromObj(interp, args["-prevImg"]);
+    cv::Mat nextImg = MatWrapper::GetMatFromObj(interp, args["-nextImg"]);
+    // Assume GetPoint2fVecFromObj is available as in tracking.cpp
+    std::vector<cv::Point2f> prevPts = GetPoint2fVecFromObj(interp, args["-prevPts"]);
+    std::vector<cv::Point2f> nextPts;
+    std::vector<uchar> status;
+    std::vector<float> err;
+    calcOpticalFlowSparseRLOF(prevImg, nextImg, prevPts, nextPts, status, err);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& pt : nextPts) {
+        Tcl_Obj* ptList = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.x));
+        Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.y));
+        Tcl_ListObjAppendElement(interp, result, ptList);
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// TCL: opencv::optflow::calcOpticalFlowSparseToDense -from val -to val
+TCL_CMD_IMPL(OpencvOptflowCalcOpticalFlowSparseToDense) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-from") || !args.count("-to")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -from -to", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat from = MatWrapper::GetMatFromObj(interp, args["-from"]);
+    cv::Mat to = MatWrapper::GetMatFromObj(interp, args["-to"]);
+    cv::Mat flow;
+    calcOpticalFlowSparseToDense(from, to, flow);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(flow));
+    return TCL_OK;
+}
+
 // Registration function for optflow commands
 extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::info", OpencvOptflowInfo_Cmd, nullptr, nullptr);
@@ -89,4 +177,8 @@ extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::createSimpleFlow", OpencvOptflowCreateSimpleFlow_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::createSparseRLOF", OpencvOptflowCreateSparseRLOF_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::createSparseToDense", OpencvOptflowCreateSparseToDense_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSF", OpencvOptflowCalcOpticalFlowSF_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowDenseRLOF", OpencvOptflowCalcOpticalFlowDenseRLOF_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSparseRLOF", OpencvOptflowCalcOpticalFlowSparseRLOF_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSparseToDense", OpencvOptflowCalcOpticalFlowSparseToDense_Cmd, nullptr, nullptr);
 } 
