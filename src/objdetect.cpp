@@ -308,14 +308,14 @@ TCL_CMD_IMPL(OpencvDetectMultiScale) {
 // Registration function for objdetect commands
 void RegisterObjdetectCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::objdetect::detectMultiScale", OpencvDetectMultiScale_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_create", OpencvHOGCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_setSVMDetector", OpencvHOGSetSVMDetector_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_detect", OpencvHOGDetect_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::HOG_detectMultiScale", OpencvHOGDetectMultiScale_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_create", OpencvQRCodeCreate_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_detect", OpencvQRCodeDetect_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_decode", OpencvQRCodeDecode_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::objdetect::QRCode_detectAndDecode", OpencvQRCodeDetectAndDecode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::hogCreate", OpencvHOGCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::hogSetSvmDetector", OpencvHOGSetSVMDetector_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::hogDetect", OpencvHOGDetect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::hogDetectMultiScale", OpencvHOGDetectMultiScale_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::qrCodeCreate", OpencvQRCodeCreate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::qrCodeDetect", OpencvQRCodeDetect_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::qrCodeDecode", OpencvQRCodeDecode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::objdetect::qrCodeDetectAndDecode", OpencvQRCodeDetectAndDecode_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::objdetect::groupRectangles", OpencvGroupRectangles_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::objdetect::detectMultiScaleAdv", OpencvDetectMultiScaleAdv_Cmd, nullptr, nullptr);
 } 

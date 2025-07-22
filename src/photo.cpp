@@ -125,7 +125,7 @@ TCL_CMD_IMPL(OpencvFastNlMeansDenoisingColoredMulti) {
     return TCL_OK;
 }
 
-// denoise_TVL1
+// denoiseTvl1
 TCL_CMD_IMPL(OpencvDenoiseTVL1) {
     if (objc < 2 || objc > 4) {
         Tcl_WrongNumArgs(interp, 1, objv, "srcImgs ?lambda? ?niters?");
@@ -819,7 +819,7 @@ void RegisterPhotoCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingColored", OpencvFastNlMeansDenoisingColored_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingMulti", OpencvFastNlMeansDenoisingMulti_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::photo::fastNlMeansDenoisingColoredMulti", OpencvFastNlMeansDenoisingColoredMulti_Cmd, nullptr, nullptr);
-    Tcl_CreateObjCommand(interp, "opencv::photo::denoise_TVL1", OpencvDenoiseTVL1_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::photo::denoiseTvl1", OpencvDenoiseTVL1_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::photo::inpaint", OpencvInpaint_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::photo::seamlessClone", OpencvSeamlessClone_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::photo::colorChange", OpencvColorChange_Cmd, nullptr, nullptr);
