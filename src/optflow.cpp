@@ -1,6 +1,7 @@
 #include "opencv_tcl.h"
 #include <tcl.h>
 #include <opencv2/optflow.hpp>
+#include <opencv2/optflow/motempl.hpp>
 #include <string>
 #include <unordered_map>
 
@@ -201,6 +202,104 @@ TCL_CMD_IMPL(OpencvOptflowWriteOpticalFlow) {
     return TCL_OK;
 }
 
+// TCL: opencv::optflow::updateMotionHistory -silhouette val -mhi val -timestamp double -duration double
+TCL_CMD_IMPL(OpencvOptflowUpdateMotionHistory) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-silhouette") || !args.count("-mhi") || !args.count("-timestamp") || !args.count("-duration")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -silhouette -mhi -timestamp -duration", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat silhouette = MatWrapper::GetMatFromObj(interp, args["-silhouette"]);
+    cv::Mat mhi = MatWrapper::GetMatFromObj(interp, args["-mhi"]);
+    double timestamp, duration;
+    Tcl_GetDoubleFromObj(interp, args["-timestamp"], &timestamp);
+    Tcl_GetDoubleFromObj(interp, args["-duration"], &duration);
+    updateMotionHistory(silhouette, mhi, timestamp, duration);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(mhi));
+    return TCL_OK;
+}
+// TCL: opencv::optflow::calcMotionGradient -mhi val -delta1 double -delta2 double
+TCL_CMD_IMPL(OpencvOptflowCalcMotionGradient) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-mhi") || !args.count("-delta1") || !args.count("-delta2")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -mhi -delta1 -delta2", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat mhi = MatWrapper::GetMatFromObj(interp, args["-mhi"]);
+    double delta1, delta2;
+    Tcl_GetDoubleFromObj(interp, args["-delta1"], &delta1);
+    Tcl_GetDoubleFromObj(interp, args["-delta2"], &delta2);
+    cv::Mat mask, orientation;
+    calcMotionGradient(mhi, mask, orientation, delta1, delta2);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(mask));
+    Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(orientation));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// TCL: opencv::optflow::calcGlobalOrientation -orientation val -mask val -mhi val -timestamp double -duration double
+TCL_CMD_IMPL(OpencvOptflowCalcGlobalOrientation) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-orientation") || !args.count("-mask") || !args.count("-mhi") || !args.count("-timestamp") || !args.count("-duration")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -orientation -mask -mhi -timestamp -duration", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat orientation = MatWrapper::GetMatFromObj(interp, args["-orientation"]);
+    cv::Mat mask = MatWrapper::GetMatFromObj(interp, args["-mask"]);
+    cv::Mat mhi = MatWrapper::GetMatFromObj(interp, args["-mhi"]);
+    double timestamp, duration;
+    Tcl_GetDoubleFromObj(interp, args["-timestamp"], &timestamp);
+    Tcl_GetDoubleFromObj(interp, args["-duration"], &duration);
+    double angle = calcGlobalOrientation(orientation, mask, mhi, timestamp, duration);
+    Tcl_SetObjResult(interp, Tcl_NewDoubleObj(angle));
+    return TCL_OK;
+}
+// TCL: opencv::optflow::segmentMotion -mhi val -timestamp double -segThresh double
+TCL_CMD_IMPL(OpencvOptflowSegmentMotion) {
+    std::map<std::string, Tcl_Obj*> args;
+    for (int i = 1; i + 1 < objc; i += 2) {
+        std::string key = Tcl_GetString(objv[i]);
+        args[key] = objv[i + 1];
+    }
+    if (!args.count("-mhi") || !args.count("-timestamp") || !args.count("-segThresh")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -mhi -timestamp -segThresh", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat mhi = MatWrapper::GetMatFromObj(interp, args["-mhi"]);
+    double timestamp, segThresh;
+    Tcl_GetDoubleFromObj(interp, args["-timestamp"], &timestamp);
+    Tcl_GetDoubleFromObj(interp, args["-segThresh"], &segThresh);
+    cv::Mat segmask;
+    std::vector<cv::Rect> boundingRects;
+    segmentMotion(mhi, segmask, boundingRects, timestamp, segThresh);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(segmask));
+    Tcl_Obj* rectsList = Tcl_NewListObj(0, nullptr);
+    for (const auto& rect : boundingRects) {
+        Tcl_Obj* rectList = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(rect.x));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(rect.y));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(rect.width));
+        Tcl_ListObjAppendElement(interp, rectList, Tcl_NewIntObj(rect.height));
+        Tcl_ListObjAppendElement(interp, rectsList, rectList);
+    }
+    Tcl_ListObjAppendElement(interp, result, rectsList);
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+
 // Registration function for optflow commands
 extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::info", OpencvOptflowInfo_Cmd, nullptr, nullptr);
@@ -217,4 +316,8 @@ extern "C" DLLEXPORT void RegisterOptflowCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::optflow::calcOpticalFlowSparseToDense", OpencvOptflowCalcOpticalFlowSparseToDense_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::readOpticalFlow", OpencvOptflowReadOpticalFlow_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::optflow::writeOpticalFlow", OpencvOptflowWriteOpticalFlow_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::updateMotionHistory", OpencvOptflowUpdateMotionHistory_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcMotionGradient", OpencvOptflowCalcMotionGradient_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::calcGlobalOrientation", OpencvOptflowCalcGlobalOrientation_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::optflow::segmentMotion", OpencvOptflowSegmentMotion_Cmd, nullptr, nullptr);
 } 
