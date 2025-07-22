@@ -32,8 +32,8 @@
 - [x] bioinspired  - Bio-inspired vision (all public OpenCV 4.6.0 bioinspired module functions exposed to TCL; unavailable features are commented in code)
 - [x] optflow  - Advanced optical flow (all public OpenCV 4.6.0 optflow module functions exposed to TCL; unavailable features are commented in code)
 - [x] saliency  - Visual saliency (all public OpenCV 4.6.0 saliency module functions exposed to TCL; unavailable features are commented in code)
-- [in progress] stereo  - Advanced stereo vision (skeleton and registration implemented)
-- [ ] structured_light- Structured light 3D
+- [x] stereo  - Advanced stereo vision (all public OpenCV 4.6.0 stereo module functions exposed to TCL)
+- [in progress] structured_light- Structured light 3D (skeleton and registration in progress)
 - [ ] surface_matching- 3D surface matching
 - [ ] plot            - Plotting
 

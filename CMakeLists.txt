@@ -48,6 +48,7 @@ set(SOURCES
     src/optflow.cpp
     src/saliency.cpp
     src/stereo.cpp
+    src/structured_light.cpp
 )
 
 # Create shared library
