@@ -28,6 +28,7 @@ add_test(NAME test_opencv_face COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_op
 add_test(NAME test_opencv_feature_detection COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_feature_detection.tcl)
 add_test(NAME test_opencv_flann COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_flann.tcl)
 add_test(NAME test_opencv_photo COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_photo.tcl)
+add_test(NAME test_opencv_stitching COMMAND tclsh ${CMAKE_CURRENT_SOURCE_DIR}/test_opencv_stitching.tcl)
 
 # Set test properties
 set_tests_properties(test_opencv_tcl PROPERTIES

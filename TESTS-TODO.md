@@ -716,13 +716,13 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::stitching::stitcherDestroy | Pending | Pending |
-| ::opencv::stitching::stitchImages | Pending | Pending |
-| ::opencv::stitching::stitcherStatus | Pending | Pending |
-| ::opencv::stitching::stitcherEstimateTransform | Pending | Pending |
-| ::opencv::stitching::stitcherCreate | Pending | Pending |
-| ::opencv::stitching::stitcherComposePanorama | Pending | Pending |
-| ::opencv::stitching::stitcherSetMode | Pending | Pending |
+| ::opencv::stitching::stitchImages | Complete | Complete |
+| ::opencv::stitching::stitcherCreate | Complete | Complete |
+| ::opencv::stitching::stitcherDestroy | Complete | Complete |
+| ::opencv::stitching::stitcherSetMode | Complete | Complete |
+| ::opencv::stitching::stitcherEstimateTransform | Complete | Complete |
+| ::opencv::stitching::stitcherComposePanorama | Complete | Complete |
+| ::opencv::stitching::stitcherStatus | Complete | Complete |
 
 ## ::opencv::features2d
 
