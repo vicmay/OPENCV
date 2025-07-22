@@ -282,25 +282,25 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::tracking::findTransformECC | Complete | Complete |
 | ::opencv::tracking::createKCF | Complete | Complete |
-| ::opencv::tracking::trackerInit | Complete | Complete |
-| ::opencv::tracking::calcOpticalFlowPyrLK | Complete | Complete |
-| ::opencv::tracking::bgsubApply | Complete | Complete |
-| ::opencv::tracking::buildOpticalFlowPyramid | Complete | Complete |
-| ::opencv::tracking::calcOpticalFlowFarneback | Complete | Complete |
-| ::opencv::tracking::kalmanCorrect | Complete | Complete |
-| ::opencv::tracking::bgsubGetBackgroundImage | Complete | Complete |
-| ::opencv::tracking::meanShift | Complete | Complete |
-| ::opencv::tracking::kalmanPredict | Complete | Complete |
-| ::opencv::tracking::trackerUpdate | Complete | Complete |
+| ::opencv::tracking::createMIL | Complete | Complete |
 | ::opencv::tracking::createCSRT | Complete | Complete |
 | ::opencv::tracking::createKalman | Complete | Complete |
 | ::opencv::tracking::kalmanInit | Complete | Complete |
+| ::opencv::tracking::kalmanPredict | Complete | Complete |
+| ::opencv::tracking::kalmanCorrect | Complete | Complete |
 | ::opencv::tracking::bgsubCreateMOG2 | Complete | Complete |
-| ::opencv::tracking::createMIL | Complete | Complete |
-| ::opencv::tracking::CamShift | Complete | Complete |
+| ::opencv::tracking::bgsubApply | Complete | Complete |
+| ::opencv::tracking::bgsubGetBackgroundImage | Complete | Complete |
+| ::opencv::tracking::trackerInit | Complete | Complete |
+| ::opencv::tracking::trackerUpdate | Complete | Complete |
+| ::opencv::tracking::calcOpticalFlowPyrLK | Complete | Complete |
+| ::opencv::tracking::calcOpticalFlowFarneback | Complete | Complete |
+| ::opencv::tracking::buildOpticalFlowPyramid | Complete | Complete |
 | ::opencv::tracking::estimateRigidTransform | Complete | Complete |
+| ::opencv::tracking::findTransformECC | Complete | Complete |
+| ::opencv::tracking::CamShift | Complete | Complete |
+| ::opencv::tracking::meanShift | Complete | Complete |
 
 ## ::opencv::drawing
 
@@ -701,16 +701,16 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::structuredLight::sinusoidalPatternGenerate | Pending | Pending |
-| ::opencv::structuredLight::createGrayCodePattern | Pending | Pending |
-| ::opencv::structuredLight::grayCodePatternRelease | Pending | Pending |
-| ::opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap | Pending | Pending |
-| ::opencv::structuredLight::createSinusoidalPattern | Pending | Pending |
-| ::opencv::structuredLight::sinusoidalPatternRelease | Pending | Pending |
-| ::opencv::structuredLight::grayCodePatternGetImagesForShadowMasks | Pending | Pending |
-| ::opencv::structuredLight::grayCodePatternSetBlackThreshold | Pending | Pending |
-| ::opencv::structuredLight::grayCodePatternSetWhiteThreshold | Pending | Pending |
-| ::opencv::structuredLight::grayCodePatternGenerate | Pending | Pending |
+| ::opencv::structuredLight::createGrayCodePattern | Complete | Complete |
+| ::opencv::structuredLight::createSinusoidalPattern | Complete | Complete |
+| ::opencv::structuredLight::grayCodePatternGenerate | Complete | Complete |
+| ::opencv::structuredLight::sinusoidalPatternGenerate | Complete | Complete |
+| ::opencv::structuredLight::grayCodePatternSetWhiteThreshold | Complete | Complete |
+| ::opencv::structuredLight::grayCodePatternSetBlackThreshold | Complete | Complete |
+| ::opencv::structuredLight::grayCodePatternGetImagesForShadowMasks | Complete | Complete |
+| ::opencv::structuredLight::sinusoidalPatternUnwrapPhaseMap | Complete | Complete |
+| ::opencv::structuredLight::grayCodePatternRelease | Complete | Complete |
+| ::opencv::structuredLight::sinusoidalPatternRelease | Complete | Complete |
 
 ## ::opencv::stitching
 
