@@ -260,6 +260,144 @@ TCL_CMD_IMPL(OpencvTrackingBGSubGetBackgroundImage) {
     Tcl_SetObjResult(interp, MatWrapper::CreateTclObj(interp, bg));
     return TCL_OK;
 }
+// Optical Flow: calcOpticalFlowPyrLK
+TCL_CMD_IMPL(OpencvTrackingCalcOpticalFlowPyrLK) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-prevImg") || !args.count("-nextImg") || !args.count("-prevPts")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -prevImg -nextImg -prevPts", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat prevImg = MatWrapper::GetMatFromObj(interp, args["-prevImg"]);
+    cv::Mat nextImg = MatWrapper::GetMatFromObj(interp, args["-nextImg"]);
+    std::vector<cv::Point2f> prevPts = MatWrapper::GetPoint2fVecFromObj(interp, args["-prevPts"]);
+    std::vector<cv::Point2f> nextPts;
+    std::vector<uchar> status;
+    std::vector<float> err;
+    calcOpticalFlowPyrLK(prevImg, nextImg, prevPts, nextPts, status, err);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& pt : nextPts) {
+        Tcl_Obj* ptList = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.x));
+        Tcl_ListObjAppendElement(interp, ptList, Tcl_NewDoubleObj(pt.y));
+        Tcl_ListObjAppendElement(interp, result, ptList);
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// Optical Flow: calcOpticalFlowFarneback
+TCL_CMD_IMPL(OpencvTrackingCalcOpticalFlowFarneback) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-prevImg") || !args.count("-nextImg")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -prevImg -nextImg", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat prevImg = MatWrapper::GetMatFromObj(interp, args["-prevImg"]);
+    cv::Mat nextImg = MatWrapper::GetMatFromObj(interp, args["-nextImg"]);
+    cv::Mat flow;
+    calcOpticalFlowFarneback(prevImg, nextImg, flow, 0.5, 3, 15, 3, 5, 1.2, 0);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(flow));
+    return TCL_OK;
+}
+// Optical Flow: buildOpticalFlowPyramid
+TCL_CMD_IMPL(OpencvTrackingBuildOpticalFlowPyramid) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-img")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -img", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-img"]);
+    std::vector<cv::Mat> pyramid;
+    buildOpticalFlowPyramid(img, pyramid, cv::Size(21, 21), 3);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& mat : pyramid) {
+        Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(mat));
+    }
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// Optical Flow: createOptFlow_DualTVL1
+TCL_CMD_IMPL(OpencvTrackingCreateOptFlowDualTVL1) {
+    auto tvl1 = cv::optflow::createOptFlow_DualTVL1();
+    std::string handle = "tvl1_" + std::to_string(rand());
+    // You may want to add a handle map for TVL1 if you need to keep it around
+    Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
+    return TCL_OK;
+}
+// Motion Analysis: estimateRigidTransform
+TCL_CMD_IMPL(OpencvTrackingEstimateRigidTransform) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-src") || !args.count("-dst")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -src -dst", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat src = MatWrapper::GetMatFromObj(interp, args["-src"]);
+    cv::Mat dst = MatWrapper::GetMatFromObj(interp, args["-dst"]);
+    cv::Mat trans = estimateRigidTransform(src, dst, false);
+    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(trans));
+    return TCL_OK;
+}
+// Motion Analysis: findTransformECC
+TCL_CMD_IMPL(OpencvTrackingFindTransformECC) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-templateImg") || !args.count("-inputImg")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -templateImg -inputImg", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat templateImg = MatWrapper::GetMatFromObj(interp, args["-templateImg"]);
+    cv::Mat inputImg = MatWrapper::GetMatFromObj(interp, args["-inputImg"]);
+    cv::Mat warpMat = cv::Mat::eye(2, 3, CV_32F);
+    double cc = findTransformECC(templateImg, inputImg, warpMat);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(cc));
+    Tcl_ListObjAppendElement(interp, result, MatWrapper::NewObjFromMat(warpMat));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// Motion Analysis: CamShift
+TCL_CMD_IMPL(OpencvTrackingCamShift) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-probImage") || !args.count("-window")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -probImage -window", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat probImage = MatWrapper::GetMatFromObj(interp, args["-probImage"]);
+    cv::Rect window = MatWrapper::GetRectFromObj(interp, args["-window"]);
+    cv::RotatedRect box = CamShift(probImage, window, cv::TermCriteria(cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 10, 1));
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.center.x));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.center.y));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.size.width));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.size.height));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(box.angle));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+// Motion Analysis: meanShift
+TCL_CMD_IMPL(OpencvTrackingMeanShift) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-probImage") || !args.count("-window")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -probImage -window", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    cv::Mat probImage = MatWrapper::GetMatFromObj(interp, args["-probImage"]);
+    cv::Rect window = MatWrapper::GetRectFromObj(interp, args["-window"]);
+    int term = meanShift(probImage, window, cv::TermCriteria(cv::TermCriteria::EPS | cv::TermCriteria::COUNT, 10, 1));
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(term));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(window.x));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(window.y));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(window.width));
+    Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(window.height));
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
 // Registration function for tracking commands (add new commands)
 extern "C" DLLEXPORT void RegisterTrackingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::tracking::createKCF", OpencvTrackingCreateKCF_Cmd, nullptr, nullptr);
@@ -279,5 +417,13 @@ extern "C" DLLEXPORT void RegisterTrackingCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::tracking::kalmanCorrect", OpencvTrackingKalmanCorrect_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::bgsubApply", OpencvTrackingBGSubApply_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::tracking::bgsubGetBackgroundImage", OpencvTrackingBGSubGetBackgroundImage_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::calcOpticalFlowPyrLK", OpencvTrackingCalcOpticalFlowPyrLK_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::calcOpticalFlowFarneback", OpencvTrackingCalcOpticalFlowFarneback_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::buildOpticalFlowPyramid", OpencvTrackingBuildOpticalFlowPyramid_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::createOptFlow_DualTVL1", OpencvTrackingCreateOptFlowDualTVL1_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::estimateRigidTransform", OpencvTrackingEstimateRigidTransform_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::findTransformECC", OpencvTrackingFindTransformECC_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::CamShift", OpencvTrackingCamShift_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::tracking::meanShift", OpencvTrackingMeanShift_Cmd, nullptr, nullptr);
     // TODO: Register optical flow, motion analysis, etc.
 } 
