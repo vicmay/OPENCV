@@ -39,26 +39,26 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::bioinspired::retinaSetColorSaturation | Pending | Pending |
-| ::opencv::bioinspired::info | Pending | Pending |
-| ::opencv::bioinspired::retinaGetMagno | Pending | Pending |
-| ::opencv::bioinspired::retinaGetParvoRAW | Pending | Pending |
-| ::opencv::bioinspired::retinaActivateMovingContoursProcessing | Pending | Pending |
-| ::opencv::bioinspired::retinaWrite | Pending | Pending |
-| ::opencv::bioinspired::retinaGetInputSize | Pending | Pending |
-| ::opencv::bioinspired::createRetina | Pending | Pending |
-| ::opencv::bioinspired::retinaGetOutputSize | Pending | Pending |
-| ::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel | Pending | Pending |
-| ::opencv::bioinspired::retinaRun | Pending | Pending |
-| ::opencv::bioinspired::retinaPrintSetup | Pending | Pending |
-| ::opencv::bioinspired::retinaApplyFastToneMapping | Pending | Pending |
-| ::opencv::bioinspired::retinaGetParvo | Pending | Pending |
-| ::opencv::bioinspired::retinaSetupIPLMagnoChannel | Pending | Pending |
-| ::opencv::bioinspired::retinaSetup | Pending | Pending |
-| ::opencv::bioinspired::retinaActivateContoursProcessing | Pending | Pending |
-| ::opencv::bioinspired::retinaClearBuffers | Pending | Pending |
-| ::opencv::bioinspired::retinaGetParameters | Pending | Pending |
-| ::opencv::bioinspired::retinaGetMagnoRAW | Pending | Pending |
+| ::opencv::bioinspired::retinaSetColorSaturation | Complete | Complete |
+| ::opencv::bioinspired::info | Complete | Complete |
+| ::opencv::bioinspired::retinaGetMagno | Complete | Complete |
+| ::opencv::bioinspired::retinaGetParvoRAW | Complete | Complete |
+| ::opencv::bioinspired::retinaActivateMovingContoursProcessing | Complete | Complete |
+| ::opencv::bioinspired::retinaWrite | Complete | Complete |
+| ::opencv::bioinspired::retinaGetInputSize | Complete | Complete |
+| ::opencv::bioinspired::createRetina | Complete | Complete |
+| ::opencv::bioinspired::retinaGetOutputSize | Complete | Complete |
+| ::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel | Complete | Complete |
+| ::opencv::bioinspired::retinaRun | Complete | Complete |
+| ::opencv::bioinspired::retinaPrintSetup | Complete | Complete |
+| ::opencv::bioinspired::retinaApplyFastToneMapping | Complete | Complete |
+| ::opencv::bioinspired::retinaGetParvo | Complete | Complete |
+| ::opencv::bioinspired::retinaSetupIPLMagnoChannel | Complete | Complete |
+| ::opencv::bioinspired::retinaSetup | Complete | Complete |
+| ::opencv::bioinspired::retinaActivateContoursProcessing | Complete | Complete |
+| ::opencv::bioinspired::retinaClearBuffers | Complete | Complete |
+| ::opencv::bioinspired::retinaGetParameters | Complete | Complete |
+| ::opencv::bioinspired::retinaGetMagnoRAW | Complete | Complete |
 
 ## ::opencv::dnn
 
