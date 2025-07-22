@@ -31,7 +31,7 @@
 - [x] bgsegm  - Background segmentation (all public OpenCV 4.6.0 bgsegm module functions exposed to TCL; unavailable features are commented in code)
 - [x] bioinspired  - Bio-inspired vision (all public OpenCV 4.6.0 bioinspired module functions exposed to TCL; unavailable features are commented in code)
 - [x] optflow  - Advanced optical flow (all public OpenCV 4.6.0 optflow module functions exposed to TCL; unavailable features are commented in code)
-- [ ] saliency        - Visual saliency
+- [in progress] saliency  - Visual saliency (skeleton and registration implemented)
 - [ ] stereo          - Advanced stereo vision
 - [ ] structured_light- Structured light 3D
 - [ ] surface_matching- 3D surface matching

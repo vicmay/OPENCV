@@ -46,6 +46,7 @@ set(SOURCES
     src/bgsegm.cpp
     src/bioinspired.cpp
     src/optflow.cpp
+    src/saliency.cpp
 )
 
 # Create shared library
