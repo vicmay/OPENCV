@@ -46,8 +46,15 @@ static int MatCreate_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* cons
     if (args.count("-type")) Tcl_GetIntFromObj(interp, args["-type"], &type);
     if (args.count("-name")) name = Tcl_GetString(args["-name"]);
     auto mat = std::make_shared<cv::Mat>(rows, cols, type);
-    auto handle = new_mat_handle(mat);
-    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    std::string handle;
+    if (!name.empty()) {
+        handle = name;
+        opencv_tcl::register_mat_handle(name, mat);
+        Tcl_SetResult(interp, (char*)name.c_str(), TCL_VOLATILE);
+    } else {
+        handle = new_mat_handle(mat);
+        Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    }
     return TCL_OK;
 }
 
@@ -1053,4 +1060,64 @@ void RegisterCoreCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::core::diag", Diag_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::core::trace", Trace_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::core::matSet", MatSet_Cmd, nullptr, nullptr);
+
+    // Register OpenCV constants in the opencv namespace
+    Tcl_Eval(interp, "namespace eval opencv {} ");
+    // Color space conversion constants
+    Tcl_SetVar(interp, "opencv::COLOR_BGR2GRAY", "6", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::COLOR_RGB2GRAY", "7", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::COLOR_BGR2HSV", "40", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::COLOR_HSV2BGR", "54", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::COLOR_BGR2RGB", "4", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::COLOR_RGB2BGR", "4", TCL_GLOBAL_ONLY);
+    // Threshold types
+    Tcl_SetVar(interp, "opencv::THRESH_BINARY", "0", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::THRESH_BINARY_INV", "1", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::THRESH_TRUNC", "2", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::THRESH_TOZERO", "3", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::THRESH_TOZERO_INV", "4", TCL_GLOBAL_ONLY);
+    // Interpolation methods
+    Tcl_SetVar(interp, "opencv::INTER_NEAREST", "0", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::INTER_LINEAR", "1", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::INTER_CUBIC", "2", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::INTER_AREA", "3", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::INTER_LANCZOS4", "4", TCL_GLOBAL_ONLY);
+    // Flip codes
+    Tcl_SetVar(interp, "opencv::FLIP_HORIZONTAL", "1", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::FLIP_VERTICAL", "0", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::FLIP_BOTH", "-1", TCL_GLOBAL_ONLY);
+    // Video codecs
+    Tcl_SetVar(interp, "opencv::FOURCC_MJPG", "1196444237", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::FOURCC_MP4V", "1983148141", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::FOURCC_XVID", "1145656920", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::FOURCC_H264", "875967048", TCL_GLOBAL_ONLY);
+    // Matrix types
+    Tcl_SetVar(interp, "opencv::CV_8UC1", "0", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8UC2", "8", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8UC3", "16", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8UC4", "24", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8SC1", "1", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8SC2", "9", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8SC3", "17", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_8SC4", "25", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16UC1", "2", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16UC2", "10", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16UC3", "18", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16UC4", "26", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16SC1", "3", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16SC2", "11", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16SC3", "19", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_16SC4", "27", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32SC1", "4", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32SC2", "12", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32SC3", "20", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32SC4", "28", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32FC1", "5", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32FC2", "13", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32FC3", "21", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_32FC4", "29", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_64FC1", "6", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_64FC2", "14", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_64FC3", "22", TCL_GLOBAL_ONLY);
+    Tcl_SetVar(interp, "opencv::CV_64FC4", "30", TCL_GLOBAL_ONLY);
 } 

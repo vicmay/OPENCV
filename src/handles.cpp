@@ -35,6 +35,10 @@ VideoWriterHandle new_videowriter_handle(std::shared_ptr<cv::VideoWriter> writer
     return handle;
 }
 
+void register_mat_handle(const std::string& name, std::shared_ptr<cv::Mat> mat) {
+    mat_handles[name] = mat;
+}
+
 std::shared_ptr<cv::Mat> get_mat(const MatHandle& handle) {
     auto it = mat_handles.find(handle);
     if (it != mat_handles.end()) return it->second;

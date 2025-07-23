@@ -707,6 +707,11 @@ static int edgeboxes_counter = 0;
 
 // opencv::createEdgeBoxes
 TCL_CMD_IMPL(OpencvCreateEdgeBoxes) {
+    // Defensive: check for no extra arguments (should be called with no args for default construction)
+    if (objc > 1) {
+        Tcl_SetResult(interp, (char*)"createEdgeBoxes does not take any arguments", TCL_STATIC);
+        return TCL_ERROR;
+    }
     auto eb = cv::ximgproc::createEdgeBoxes();
     std::string handle = "edgeboxes_" + std::to_string(++edgeboxes_counter);
     edgeboxes_handles[handle] = eb;

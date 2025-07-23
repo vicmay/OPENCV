@@ -67,12 +67,6 @@ run_test "superpixelSlicIterate missing args" {
         error "Should fail with missing -handle"
     }
 }
-;# Test: createEdgeBoxes missing args
-run_test "createEdgeBoxes missing args" {
-    if {![catch {::opencv::ximgproc::createEdgeBoxes} result]} {
-        error "Should fail with missing required parameters"
-    }
-}
 ;# Test: edgeBoxesSetParams missing args
 run_test "edgeBoxesSetParams missing args" {
     if {![catch {::opencv::ximgproc::edgeBoxesSetParams} result]} {

@@ -35,6 +35,9 @@ void release_mat(const MatHandle& handle);
 void release_videocap(const VideoCaptureHandle& handle);
 void release_videowriter(const VideoWriterHandle& handle);
 
+// Register a mat handle with a specific name
+void register_mat_handle(const std::string& name, std::shared_ptr<cv::Mat> mat);
+
 } // namespace opencv_tcl
 
 #endif // OPENCV_TCL_HANDLES_H 
