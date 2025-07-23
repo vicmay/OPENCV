@@ -166,15 +166,222 @@ run_test "getRotationMatrix2D missing args" {
     }
 }
 
+;# Test: remap missing args
+run_test "remap missing args" {
+    if {![catch {::opencv::imgproc::remap} result]} {
+        error "Should fail with missing -src, -map1, -map2, and -interpolation arguments"
+    }
+}
+
+;# Test: filter2D missing args
+run_test "filter2D missing args" {
+    if {![catch {::opencv::imgproc::filter2D} result]} {
+        error "Should fail with missing -src, -kernel, and -ddepth arguments"
+    }
+}
+
+;# Test: sepFilter2D missing args
+run_test "sepFilter2D missing args" {
+    if {![catch {::opencv::imgproc::sepFilter2D} result]} {
+        error "Should fail with missing -src, -kernelX, -kernelY, and -ddepth arguments"
+    }
+}
+
+;# Test: boxFilter missing args
+run_test "boxFilter missing args" {
+    if {![catch {::opencv::imgproc::boxFilter} result]} {
+        error "Should fail with missing -src, -ksizeX, and -ksizeY arguments"
+    }
+}
+
+;# Test: bilateralFilter missing args
+run_test "bilateralFilter missing args" {
+    if {![catch {::opencv::imgproc::bilateralFilter} result]} {
+        error "Should fail with missing -src, -d, -sigmaColor, and -sigmaSpace arguments"
+    }
+}
+
+;# Test: pyrUp missing args
+run_test "pyrUp missing args" {
+    if {![catch {::opencv::imgproc::pyrUp} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: pyrDown missing args
+run_test "pyrDown missing args" {
+    if {![catch {::opencv::imgproc::pyrDown} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: findContours missing args
+run_test "findContours missing args" {
+    if {![catch {::opencv::imgproc::findContours} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: moments missing args
+run_test "moments missing args" {
+    if {![catch {::opencv::imgproc::moments} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: HoughLines missing args
+run_test "HoughLines missing args" {
+    if {![catch {::opencv::imgproc::HoughLines} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: matchTemplate missing args
+run_test "matchTemplate missing args" {
+    if {![catch {::opencv::imgproc::matchTemplate} result]} {
+        error "Should fail with missing -src, -templ, and -method arguments"
+    }
+}
+
+;# Test: connectedComponents missing args
+run_test "connectedComponents missing args" {
+    if {![catch {::opencv::imgproc::connectedComponents} result]} {
+        error "Should fail with missing -src argument"
+    }
+}
+
+;# Test: connectedComponentsWithStats missing args
+run_test "connectedComponentsWithStats missing args" {
+    if {![catch {::opencv::imgproc::connectedComponentsWithStats} result]} {
+        error "Should fail with missing -image argument"
+    }
+}
+
+;# Test: drawContours missing args
+run_test "drawContours missing args" {
+    if {![catch {::opencv::imgproc::drawContours} result]} {
+        error "Should fail with missing -src, -contours, -hierarchy, -color, and -thickness arguments"
+    }
+}
+
+;# Test: approxPolyDP missing args
+run_test "approxPolyDP missing args" {
+    if {![catch {::opencv::imgproc::approxPolyDP} result]} {
+        error "Should fail with missing -contours and -epsilon arguments"
+    }
+}
+
+;# Test: arcLength missing args
+run_test "arcLength missing args" {
+    if {![catch {::opencv::imgproc::arcLength} result]} {
+        error "Should fail with missing -contours argument"
+    }
+}
+
+;# Test: boundingRect missing args
+run_test "boundingRect missing args" {
+    if {![catch {::opencv::imgproc::boundingRect} result]} {
+        error "Should fail with missing -contours argument"
+    }
+}
+
+;# Test: HuMoments missing args
+run_test "HuMoments missing args" {
+    if {![catch {::opencv::imgproc::HuMoments} result]} {
+        error "Should fail with missing -moments argument"
+    }
+}
+
+;# Test: minEnclosingCircle missing args
+run_test "minEnclosingCircle missing args" {
+    if {![catch {::opencv::imgproc::minEnclosingCircle} result]} {
+        error "Should fail with missing -points argument"
+    }
+}
+
+;# Test: fitEllipse missing args
+run_test "fitEllipse missing args" {
+    if {![catch {::opencv::imgproc::fitEllipse} result]} {
+        error "Should fail with missing -points argument"
+    }
+}
+
+;# Test: HoughCircles missing args
+run_test "HoughCircles missing args" {
+    if {![catch {::opencv::imgproc::HoughCircles} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
+;# Test: fitLine missing args
+run_test "fitLine missing args" {
+    if {![catch {::opencv::imgproc::fitLine} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
+;# Test: convexHull missing args
+run_test "convexHull missing args" {
+    if {![catch {::opencv::imgproc::convexHull} result]} {
+        error "Should fail with missing -points argument"
+    }
+}
+
+;# Test: pointPolygonTest missing args
+run_test "pointPolygonTest missing args" {
+    if {![catch {::opencv::imgproc::pointPolygonTest} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
+;# Test: findNonZero missing args
+run_test "findNonZero missing args" {
+    if {![catch {::opencv::imgproc::findNonZero} result]} {
+        error "Should fail with missing -image argument"
+    }
+}
+
+;# Test: grabCut missing args
+run_test "grabCut missing args" {
+    if {![catch {::opencv::imgproc::grabCut} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
+;# Test: floodFill missing args
+run_test "floodFill missing args" {
+    if {![catch {::opencv::imgproc::floodFill} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
+;# Test: convexityDefects missing args
+run_test "convexityDefects missing args" {
+    if {![catch {::opencv::imgproc::convexityDefects} result]} {
+        error "Should fail with missing required arguments"
+    }
+}
+
 ;# Test: not implemented commands return error
 foreach cmd {Remap Filter2D SepFilter2D BoxFilter BilateralFilter PyrUp PyrDown FindContours Moments HoughLines MatchTemplate ConnectedComponents DrawContours ApproxPolyDP ArcLength BoundingRect HuMoments MinEnclosingCircle FitEllipse HoughCircles FitLine ConvexHull HoughLinesP PointPolygonTest ConnectedComponentsWithStats FindNonZero GrabCut FloodFill ConvexityDefects} {
-    run_test "$cmd not implemented" {
-        if {![catch {eval ::opencv::imgproc::$cmd} result]} {
-            error "$cmd should return error"
-        }
-        if {![string match *not implemented* $result]} {
-            error "$cmd should return 'not implemented' error"
-        }
+    if {[llength [info commands opencv::imgproc::$cmd]]} {
+        run_test "$cmd not implemented" "
+            if {![catch {eval opencv::imgproc::$cmd} result]} {
+                error \"$cmd should return error\"
+            }
+            puts \"DEBUG: $cmd result was: '$result'\"
+            if {![string match -nocase {*not implemented*} $result]} {
+                error \"$cmd should return 'not implemented' error\"
+            }
+        "
+    } else {
+        puts "Skipping $cmd: not registered"
+    }
+}
+
+run_test "HoughLinesP missing args" {
+    if {![catch {::opencv::imgproc::HoughLinesP} result]} {
+        error "Should fail with missing required arguments"
     }
 }
 

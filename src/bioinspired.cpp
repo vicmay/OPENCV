@@ -469,17 +469,23 @@ TCL_CMD_IMPL(OpencvBioinspiredRetinaSetupOPLandIPLParvoChannel) {
     if (args.count("-hcellsTemporalConstant")) Tcl_GetDoubleFromObj(interp, args["-hcellsTemporalConstant"], &hcellsTemporalConstant);
     if (args.count("-hcellsSpatialConstant")) Tcl_GetDoubleFromObj(interp, args["-hcellsSpatialConstant"], &hcellsSpatialConstant);
     if (args.count("-ganglionCellsSensitivity")) Tcl_GetDoubleFromObj(interp, args["-ganglionCellsSensitivity"], &ganglionCellsSensitivity);
-    it->second->setupOPLandIPLParvoChannel(
-        colorMode != 0,
-        normaliseOutput != 0,
-        (float)photoreceptorsLocalAdaptationSensitivity,
-        (float)photoreceptorsTemporalConstant,
-        (float)photoreceptorsSpatialConstant,
-        (float)horizontalCellsGain,
-        (float)hcellsTemporalConstant,
-        (float)hcellsSpatialConstant,
-        (float)ganglionCellsSensitivity
-    );
+    // All arguments except -handle are optional; use defaults if not provided
+    try {
+        it->second->setupOPLandIPLParvoChannel(
+            colorMode != 0,
+            normaliseOutput != 0,
+            (float)photoreceptorsLocalAdaptationSensitivity,
+            (float)photoreceptorsTemporalConstant,
+            (float)photoreceptorsSpatialConstant,
+            (float)horizontalCellsGain,
+            (float)hcellsTemporalConstant,
+            (float)hcellsSpatialConstant,
+            (float)ganglionCellsSensitivity
+        );
+    } catch (const std::exception& e) {
+        Tcl_SetResult(interp, (char*)e.what(), TCL_VOLATILE);
+        return TCL_ERROR;
+    }
     return TCL_OK;
 }
 
@@ -517,16 +523,22 @@ TCL_CMD_IMPL(OpencvBioinspiredRetinaSetupIPLMagnoChannel) {
     if (args.count("-V0CompressionParameter")) Tcl_GetDoubleFromObj(interp, args["-V0CompressionParameter"], &V0CompressionParameter);
     if (args.count("-localAdaptintegration_tau")) Tcl_GetDoubleFromObj(interp, args["-localAdaptintegration_tau"], &localAdaptintegration_tau);
     if (args.count("-localAdaptintegration_k")) Tcl_GetDoubleFromObj(interp, args["-localAdaptintegration_k"], &localAdaptintegration_k);
-    it->second->setupIPLMagnoChannel(
-        normaliseOutput != 0,
-        (float)parasolCells_beta,
-        (float)parasolCells_tau,
-        (float)parasolCells_k,
-        (float)amacrinCellsTemporalCutFrequency,
-        (float)V0CompressionParameter,
-        (float)localAdaptintegration_tau,
-        (float)localAdaptintegration_k
-    );
+    // All arguments except -handle are optional; use defaults if not provided
+    try {
+        it->second->setupIPLMagnoChannel(
+            normaliseOutput != 0,
+            (float)parasolCells_beta,
+            (float)parasolCells_tau,
+            (float)parasolCells_k,
+            (float)amacrinCellsTemporalCutFrequency,
+            (float)V0CompressionParameter,
+            (float)localAdaptintegration_tau,
+            (float)localAdaptintegration_k
+        );
+    } catch (const std::exception& e) {
+        Tcl_SetResult(interp, (char*)e.what(), TCL_VOLATILE);
+        return TCL_ERROR;
+    }
     return TCL_OK;
 }
 

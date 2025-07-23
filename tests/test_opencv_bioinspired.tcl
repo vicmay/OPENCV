@@ -169,15 +169,19 @@ run_test "retinaSetColorSaturation missing args" {
 ;# Test: retinaSetupOPLandIPLParvoChannel argument validation
 run_test "retinaSetupOPLandIPLParvoChannel missing args" {
     set handle [create_retina]
-    if {![catch {::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel -handle $handle} result]} {
-        error "Should not fail with only -handle argument (all others optional)"}
+    if {[catch {::opencv::bioinspired::retinaSetupOPLandIPLParvoChannel -handle $handle} result]} {
+        puts "  ERROR MSG: $result"
+        error "Should not fail with only -handle argument (all others optional)"
+    }
 }
 
 ;# Test: retinaSetupIPLMagnoChannel argument validation
 run_test "retinaSetupIPLMagnoChannel missing args" {
     set handle [create_retina]
-    if {![catch {::opencv::bioinspired::retinaSetupIPLMagnoChannel -handle $handle} result]} {
-        error "Should not fail with only -handle argument (all others optional)"}
+    if {[catch {::opencv::bioinspired::retinaSetupIPLMagnoChannel -handle $handle} result]} {
+        puts "  ERROR MSG: $result"
+        error "Should not fail with only -handle argument (all others optional)"
+    }
 }
 
 puts "==============================================="
