@@ -468,24 +468,24 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::videoio::VideoWriterCreate | Pending | Pending |
-| ::opencv::videoio::VideoCaptureIsOpened | Pending | Pending |
-| ::opencv::videoio::VideoWriterIsOpened | Pending | Pending |
-| ::opencv::videoio::VideoCaptureGetBackendName | Pending | Pending |
-| ::opencv::videoio::VideoWriterGetBackendName | Pending | Pending |
-| ::opencv::videoio::VideoWriterRelease | Pending | Pending |
-| ::opencv::videoio::VideoWriterWrite | Pending | Pending |
-| ::opencv::videoio::VideoCaptureSet | Pending | Pending |
-| ::opencv::videoio::VideoCaptureGrab | Pending | Pending |
-| ::opencv::videoio::VideoCaptureRetrieve | Pending | Pending |
-| ::opencv::videoio::VideoCaptureGet | Pending | Pending |
-| ::opencv::videoio::VideoCaptureSetExceptionMode | Pending | Pending |
-| ::opencv::videoio::VideoCaptureRelease | Pending | Pending |
-| ::opencv::videoio::VideoCaptureOpen | Pending | Pending |
-| ::opencv::videoio::VideoWriterOpen | Pending | Pending |
-| ::opencv::videoio::VideoCaptureCreate | Pending | Pending |
-| ::opencv::videoio::VideoCaptureRead | Pending | Pending |
-| ::opencv::videoio::VideoCaptureGetExceptionMode | Pending | Pending |
+| ::opencv::videoio::VideoCaptureCreate | Complete | Complete |
+| ::opencv::videoio::VideoCaptureRead | Complete | Complete |
+| ::opencv::videoio::VideoCaptureRelease | Complete | Complete |
+| ::opencv::videoio::VideoCaptureIsOpened | Complete | Complete |
+| ::opencv::videoio::VideoCaptureGet | Complete | Complete |
+| ::opencv::videoio::VideoCaptureSet | Complete | Complete |
+| ::opencv::videoio::VideoCaptureGrab | Complete | Complete |
+| ::opencv::videoio::VideoCaptureRetrieve | Complete | Complete |
+| ::opencv::videoio::VideoCaptureOpen | Complete | Complete |
+| ::opencv::videoio::VideoCaptureGetBackendName | Complete | Complete |
+| ::opencv::videoio::VideoCaptureSetExceptionMode | Complete | Complete |
+| ::opencv::videoio::VideoCaptureGetExceptionMode | Complete | Complete |
+| ::opencv::videoio::VideoWriterCreate | Complete | Complete |
+| ::opencv::videoio::VideoWriterWrite | Complete | Complete |
+| ::opencv::videoio::VideoWriterRelease | Complete | Complete |
+| ::opencv::videoio::VideoWriterIsOpened | Complete | Complete |
+| ::opencv::videoio::VideoWriterOpen | Complete | Complete |
+| ::opencv::videoio::VideoWriterGetBackendName | Complete | Complete |
 
 ## ::opencv::ximgproc
 
