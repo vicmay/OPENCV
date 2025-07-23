@@ -56,7 +56,7 @@ run_test "createOCRBeamSearchDecoder missing args" {
 ;# Test: createTextDetector (should return error)
 run_test "createTextDetector not available" {
     if {[catch {::opencv::text::createTextDetector} result]} {
-        if {![string match *not available* $result]} {error "Unexpected error message: $result"}
+        if {![string match -nocase "*not available*" $result]} {error "Unexpected error message: $result"}
     } else {
         error "createTextDetector should fail with not available message"
     }

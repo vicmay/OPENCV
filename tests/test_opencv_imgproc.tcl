@@ -363,7 +363,7 @@ run_test "convexityDefects missing args" {
 }
 
 ;# Test: not implemented commands return error
-foreach cmd {Remap Filter2D SepFilter2D BoxFilter BilateralFilter PyrUp PyrDown FindContours Moments HoughLines MatchTemplate ConnectedComponents DrawContours ApproxPolyDP ArcLength BoundingRect HuMoments MinEnclosingCircle FitEllipse HoughCircles FitLine ConvexHull HoughLinesP PointPolygonTest ConnectedComponentsWithStats FindNonZero GrabCut FloodFill ConvexityDefects} {
+foreach cmd {Remap Filter2D SepFilter2D BoxFilter BilateralFilter PyrUp PyrDown FindContours Moments MatchTemplate ConnectedComponents DrawContours ApproxPolyDP ArcLength BoundingRect MinEnclosingCircle FitEllipse FitLine ConvexHull PointPolygonTest ConnectedComponentsWithStats FindNonZero GrabCut FloodFill ConvexityDefects} {
     if {[llength [info commands opencv::imgproc::$cmd]]} {
         run_test "$cmd not implemented" "
             if {![catch {eval opencv::imgproc::$cmd} result]} {

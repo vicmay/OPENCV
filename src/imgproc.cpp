@@ -684,9 +684,14 @@ static int HoughLines_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* con
     auto src = get_mat(Tcl_GetString(args["-src"]));
     std::vector<cv::Vec2f> lines;
     cv::HoughLines(*src, lines, 1, CV_PI/180, 100, 0, 0); // Default parameters
-    // For now, just return the input handle (real implementation would serialize lines)
-    auto handle = new_mat_handle(src);
-    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& l : lines) {
+        Tcl_Obj* pair = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, pair, Tcl_NewDoubleObj(l[0]));
+        Tcl_ListObjAppendElement(interp, pair, Tcl_NewDoubleObj(l[1]));
+        Tcl_ListObjAppendElement(interp, result, pair);
+    }
+    Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
 // opencv::matchTemplate src templ method
@@ -840,10 +845,13 @@ static int HuMoments_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* cons
     m.nu21 = data[4];
     m.nu12 = data[5];
     m.nu03 = data[6];
-    cv::Mat hu(1, 7, CV_64F);
+    double hu[7];
     cv::HuMoments(m, hu);
-    auto handle = new_mat_handle(std::make_shared<cv::Mat>(hu));
-    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (int i = 0; i < 7; ++i) {
+        Tcl_ListObjAppendElement(interp, result, Tcl_NewDoubleObj(hu[i]));
+    }
+    Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
 // opencv::minEnclosingCircle points
@@ -961,14 +969,15 @@ static int HoughCircles_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* c
     if (args.count("-maxRadius")) Tcl_GetIntFromObj(interp, args["-maxRadius"], &maxRadius);
     std::vector<cv::Vec3f> circles;
     cv::HoughCircles(*image, circles, method, dp, minDist, param1, param2, minRadius, maxRadius);
-    cv::Mat result((int)circles.size(), 3, CV_32F);
-    for (size_t i = 0; i < circles.size(); ++i) {
-        result.at<float>(i,0) = circles[i][0];
-        result.at<float>(i,1) = circles[i][1];
-        result.at<float>(i,2) = circles[i][2];
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& c : circles) {
+        Tcl_Obj* triplet = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, triplet, Tcl_NewDoubleObj(c[0]));
+        Tcl_ListObjAppendElement(interp, triplet, Tcl_NewDoubleObj(c[1]));
+        Tcl_ListObjAppendElement(interp, triplet, Tcl_NewDoubleObj(c[2]));
+        Tcl_ListObjAppendElement(interp, result, triplet);
     }
-    auto handle = new_mat_handle(std::make_shared<cv::Mat>(result));
-    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
 // opencv::fitLine points distType ?param? ?reps? ?aeps?
@@ -1107,14 +1116,16 @@ static int HoughLinesP_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
     if (args.count("-maxLineGap")) Tcl_GetDoubleFromObj(interp, args["-maxLineGap"], &maxLineGap);
     std::vector<cv::Vec4i> lines;
     cv::HoughLinesP(*src, lines, rho, theta, threshold, minLineLength, maxLineGap);
-    cv::Mat result((int)lines.size(), 4, CV_32S);
-    for (size_t i = 0; i < lines.size(); ++i) {
-        for (int j = 0; j < 4; ++j) {
-            result.at<int>((int)i,j) = lines[i][j];
-        }
+    Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+    for (const auto& l : lines) {
+        Tcl_Obj* quad = Tcl_NewListObj(0, nullptr);
+        Tcl_ListObjAppendElement(interp, quad, Tcl_NewIntObj(l[0]));
+        Tcl_ListObjAppendElement(interp, quad, Tcl_NewIntObj(l[1]));
+        Tcl_ListObjAppendElement(interp, quad, Tcl_NewIntObj(l[2]));
+        Tcl_ListObjAppendElement(interp, quad, Tcl_NewIntObj(l[3]));
+        Tcl_ListObjAppendElement(interp, result, quad);
     }
-    auto handle = new_mat_handle(std::make_shared<cv::Mat>(result));
-    Tcl_SetResult(interp, (char*)handle.c_str(), TCL_VOLATILE);
+    Tcl_SetObjResult(interp, result);
     return TCL_OK;
 }
 // opencv::pointPolygonTest contour pt ?measureDist?
