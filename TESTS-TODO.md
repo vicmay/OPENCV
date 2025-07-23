@@ -602,17 +602,17 @@ This file lists all OpenCV Tcl commands to be tested and documented. For each co
 
 | Command | Test Status | Doc Status |
 |---|---|---|
-| ::opencv::calib3d::initUndistortRectifyMap | Pending | Pending |
-| ::opencv::calib3d::stereoRectify | Pending | Pending |
-| ::opencv::calib3d::projectPoints | Pending | Pending |
-| ::opencv::calib3d::calibrateCamera | Pending | Pending |
-| ::opencv::calib3d::undistortPoints | Pending | Pending |
-| ::opencv::calib3d::stereoCalibrate | Pending | Pending |
-| ::opencv::calib3d::triangulatePoints | Pending | Pending |
-| ::opencv::calib3d::findFundamentalMat | Pending | Pending |
-| ::opencv::calib3d::reprojectImageTo3D | Pending | Pending |
-| ::opencv::calib3d::findHomography | Pending | Pending |
-| ::opencv::calib3d::solvePnP | Pending | Pending |
+| ::opencv::calib3d::calibrateCamera | Complete | Complete |
+| ::opencv::calib3d::solvePnP | Complete | Complete |
+| ::opencv::calib3d::findFundamentalMat | Complete | Complete |
+| ::opencv::calib3d::findHomography | Complete | Complete |
+| ::opencv::calib3d::projectPoints | Complete | Complete |
+| ::opencv::calib3d::triangulatePoints | Complete | Complete |
+| ::opencv::calib3d::stereoCalibrate | Complete | Complete |
+| ::opencv::calib3d::stereoRectify | Complete | Complete |
+| ::opencv::calib3d::undistortPoints | Complete | Complete |
+| ::opencv::calib3d::initUndistortRectifyMap | Complete | Complete |
+| ::opencv::calib3d::reprojectImageTo3D | Complete | Complete |
 
 ## ::opencv::photo
 
