@@ -38,6 +38,10 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
 static int Line_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt1")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt1", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt2")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt2", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point pt1 = parse_point(interp, args["-pt1"]);
     cv::Point pt2 = parse_point(interp, args["-pt2"]);
@@ -51,6 +55,10 @@ static int Line_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const obj
 static int Rectangle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt1")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt1", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt2")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt2", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point pt1 = parse_point(interp, args["-pt1"]);
     cv::Point pt2 = parse_point(interp, args["-pt2"]);
@@ -64,6 +72,10 @@ static int Rectangle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* cons
 static int Circle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-center")) { Tcl_SetResult(interp, (char*)"Missing required argument: -center", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-radius")) { Tcl_SetResult(interp, (char*)"Missing required argument: -radius", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point center = parse_point(interp, args["-center"]);
     int radius; Tcl_GetIntFromObj(interp, args["-radius"], &radius);
@@ -77,6 +89,13 @@ static int Circle_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const o
 static int Ellipse_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-center")) { Tcl_SetResult(interp, (char*)"Missing required argument: -center", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-axes")) { Tcl_SetResult(interp, (char*)"Missing required argument: -axes", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-angle")) { Tcl_SetResult(interp, (char*)"Missing required argument: -angle", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-startAngle")) { Tcl_SetResult(interp, (char*)"Missing required argument: -startAngle", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-endAngle")) { Tcl_SetResult(interp, (char*)"Missing required argument: -endAngle", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point center = parse_point(interp, args["-center"]);
     cv::Size axes = parse_point(interp, args["-axes"]);
@@ -94,6 +113,12 @@ static int Ellipse_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const 
 static int PutText_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-text")) { Tcl_SetResult(interp, (char*)"Missing required argument: -text", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-org")) { Tcl_SetResult(interp, (char*)"Missing required argument: -org", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-font")) { Tcl_SetResult(interp, (char*)"Missing required argument: -font", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-scale")) { Tcl_SetResult(interp, (char*)"Missing required argument: -scale", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     const char* text = Tcl_GetString(args["-text"]);
     cv::Point org = parse_point(interp, args["-org"]);
@@ -110,6 +135,10 @@ static int PutText_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const 
 static int Polylines_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-points")) { Tcl_SetResult(interp, (char*)"Missing required argument: -points", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-isClosed")) { Tcl_SetResult(interp, (char*)"Missing required argument: -isClosed", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
     if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
@@ -127,6 +156,9 @@ static int Polylines_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* cons
 static int FillPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-points")) { Tcl_SetResult(interp, (char*)"Missing required argument: -points", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
     if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
@@ -146,6 +178,9 @@ static int FillPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const
 static int DrawMarker_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-position")) { Tcl_SetResult(interp, (char*)"Missing required argument: -position", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point pos = parse_point(interp, args["-position"]);
     cv::Scalar color = parse_scalar(interp, args["-color"]);
@@ -160,6 +195,10 @@ static int DrawMarker_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* con
 static int ArrowedLine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt1")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt1", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-pt2")) { Tcl_SetResult(interp, (char*)"Missing required argument: -pt2", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Point pt1 = parse_point(interp, args["-pt1"]);
     cv::Point pt2 = parse_point(interp, args["-pt2"]);
@@ -173,6 +212,9 @@ static int ArrowedLine_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* co
 static int FillConvexPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-points")) { Tcl_SetResult(interp, (char*)"Missing required argument: -points", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** plist;
     if (Tcl_ListObjGetElements(interp, args["-points"], &len, &plist) != TCL_OK) return TCL_ERROR;
@@ -187,6 +229,10 @@ static int FillConvexPoly_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj*
 static int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-contours")) { Tcl_SetResult(interp, (char*)"Missing required argument: -contours", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-contourIdx")) { Tcl_SetResult(interp, (char*)"Missing required argument: -contourIdx", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** clist;
     if (Tcl_ListObjGetElements(interp, args["-contours"], &len, &clist) != TCL_OK) return TCL_ERROR;
@@ -210,6 +256,10 @@ static int DrawContours_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* c
 static int DrawChessboardCorners_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-patternSize")) { Tcl_SetResult(interp, (char*)"Missing required argument: -patternSize", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-corners")) { Tcl_SetResult(interp, (char*)"Missing required argument: -corners", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-patternWasFound")) { Tcl_SetResult(interp, (char*)"Missing required argument: -patternWasFound", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     cv::Size patternSize = parse_point(interp, args["-patternSize"]);
     int len; Tcl_Obj** plist;
@@ -230,6 +280,10 @@ static int DrawChessboardCorners_Cmd(ClientData, Tcl_Interp* interp, int objc, T
 static int DrawKeypoints_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-keypoints")) { Tcl_SetResult(interp, (char*)"Missing required argument: -keypoints", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-out_mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -out_mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto mat = get_mat(Tcl_GetString(args["-mat"]));
     int len; Tcl_Obj** klist;
     if (Tcl_ListObjGetElements(interp, args["-keypoints"], &len, &klist) != TCL_OK) return TCL_ERROR;
@@ -259,6 +313,13 @@ static int DrawKeypoints_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* 
 static int DrawMatches_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj* const objv[]) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-img1")) { Tcl_SetResult(interp, (char*)"Missing required argument: -img1", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-keypoints1")) { Tcl_SetResult(interp, (char*)"Missing required argument: -keypoints1", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-img2")) { Tcl_SetResult(interp, (char*)"Missing required argument: -img2", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-keypoints2")) { Tcl_SetResult(interp, (char*)"Missing required argument: -keypoints2", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-matches")) { Tcl_SetResult(interp, (char*)"Missing required argument: -matches", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-out_mat")) { Tcl_SetResult(interp, (char*)"Missing required argument: -out_mat", TCL_STATIC); return TCL_ERROR; }
+    if (!args.count("-color")) { Tcl_SetResult(interp, (char*)"Missing required argument: -color", TCL_STATIC); return TCL_ERROR; }
     auto img1 = get_mat(Tcl_GetString(args["-img1"]));
     int len1; Tcl_Obj** klist1;
     if (Tcl_ListObjGetElements(interp, args["-keypoints1"], &len1, &klist1) != TCL_OK) return TCL_ERROR;

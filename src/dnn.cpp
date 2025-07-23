@@ -26,6 +26,10 @@ static int parse_named_args(Tcl_Interp* interp, int objc, Tcl_Obj *const objv[],
 TCL_CMD_IMPL(OpencvDnnReadNet) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-model")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -model", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string model = Tcl_GetString(args["-model"]);
     std::string config = (args.count("-config")) ? Tcl_GetString(args["-config"]) : "";
     std::string framework = (args.count("-framework")) ? Tcl_GetString(args["-framework"]) : "";
@@ -40,9 +44,20 @@ TCL_CMD_IMPL(OpencvDnnReadNet) {
 TCL_CMD_IMPL(OpencvDnnSetInput) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-blob")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -blob", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
+    if (it == net_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid net handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
     cv::Mat blob = MatWrapper::GetMatFromObj(interp, args["-blob"]);
     it->second.setInput(blob);
     return TCL_OK;
@@ -52,9 +67,16 @@ TCL_CMD_IMPL(OpencvDnnSetInput) {
 TCL_CMD_IMPL(OpencvDnnForward) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
+    if (it == net_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid net handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
     cv::Mat out;
     if (args.count("-outputName")) {
         std::string outName = Tcl_GetString(args["-outputName"]);
@@ -70,9 +92,16 @@ TCL_CMD_IMPL(OpencvDnnForward) {
 TCL_CMD_IMPL(OpencvDnnGetLayerNames) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
+    if (it == net_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid net handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<std::string> names = it->second.getLayerNames();
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     for (const auto& n : names) Tcl_ListObjAppendElement(interp, result, Tcl_NewStringObj(n.c_str(), -1));
@@ -84,9 +113,16 @@ TCL_CMD_IMPL(OpencvDnnGetLayerNames) {
 TCL_CMD_IMPL(OpencvDnnGetUnconnectedOutLayers) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
-    if (it == net_handles.end()) return TCL_ERROR;
+    if (it == net_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid net handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::vector<int> idxs = it->second.getUnconnectedOutLayers();
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     for (int i : idxs) Tcl_ListObjAppendElement(interp, result, Tcl_NewIntObj(i));
@@ -98,6 +134,14 @@ TCL_CMD_IMPL(OpencvDnnGetUnconnectedOutLayers) {
 TCL_CMD_IMPL(OpencvDnnSetPreferableBackend) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-backendId")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -backendId", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     int backend;
     if (Tcl_GetIntFromObj(interp, args["-backendId"], &backend) != TCL_OK) return TCL_ERROR;
@@ -111,6 +155,14 @@ TCL_CMD_IMPL(OpencvDnnSetPreferableBackend) {
 TCL_CMD_IMPL(OpencvDnnSetPreferableTarget) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-targetId")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -targetId", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     int target;
     if (Tcl_GetIntFromObj(interp, args["-targetId"], &target) != TCL_OK) return TCL_ERROR;
@@ -124,6 +176,22 @@ TCL_CMD_IMPL(OpencvDnnSetPreferableTarget) {
 TCL_CMD_IMPL(OpencvDnnBlobFromImage) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-image")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -image", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-scalefactor")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -scalefactor", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-size")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -size", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-mean")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -mean", TCL_STATIC);
+        return TCL_ERROR;
+    }
     cv::Mat img = MatWrapper::GetMatFromObj(interp, args["-image"]);
     double scalefactor; if (Tcl_GetDoubleFromObj(interp, args["-scalefactor"], &scalefactor) != TCL_OK) return TCL_ERROR;
     int szlen; Tcl_Obj** szlist;
@@ -147,6 +215,22 @@ TCL_CMD_IMPL(OpencvDnnBlobFromImage) {
 TCL_CMD_IMPL(OpencvDnnBlobFromImages) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-imageList")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -imageList", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-scalefactor")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -scalefactor", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-size")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -size", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-mean")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -mean", TCL_STATIC);
+        return TCL_ERROR;
+    }
     int listLen; Tcl_Obj** listElems;
     if (Tcl_ListObjGetElements(interp, args["-imageList"], &listLen, &listElems) != TCL_OK || listLen < 1) return TCL_ERROR;
     std::vector<cv::Mat> images;
@@ -177,6 +261,10 @@ TCL_CMD_IMPL(OpencvDnnBlobFromImages) {
 TCL_CMD_IMPL(OpencvDnnReadNetFromCaffe) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-prototxt")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -prototxt", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string prototxt = Tcl_GetString(args["-prototxt"]);
     std::string caffemodel = (args.count("-caffemodel")) ? Tcl_GetString(args["-caffemodel"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromCaffe(prototxt, caffemodel);
@@ -189,6 +277,10 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromCaffe) {
 TCL_CMD_IMPL(OpencvDnnReadNetFromTensorflow) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-pb")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -pb", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string pb = Tcl_GetString(args["-pb"]);
     std::string pbtxt = (args.count("-pbtxt")) ? Tcl_GetString(args["-pbtxt"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromTensorflow(pb, pbtxt);
@@ -201,6 +293,10 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromTensorflow) {
 TCL_CMD_IMPL(OpencvDnnReadNetFromONNX) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-onnxfile")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -onnxfile", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string onnxfile = Tcl_GetString(args["-onnxfile"]);
     cv::dnn::Net net = cv::dnn::readNetFromONNX(onnxfile);
     std::string handle = "dnn_" + std::to_string(++net_counter);
@@ -212,6 +308,10 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromONNX) {
 TCL_CMD_IMPL(OpencvDnnReadNetFromDarknet) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-cfg")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -cfg", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string cfg = Tcl_GetString(args["-cfg"]);
     std::string weights = (args.count("-weights")) ? Tcl_GetString(args["-weights"]) : "";
     cv::dnn::Net net = cv::dnn::readNetFromDarknet(cfg, weights);
@@ -224,6 +324,14 @@ TCL_CMD_IMPL(OpencvDnnReadNetFromDarknet) {
 TCL_CMD_IMPL(OpencvDnnGetLayer) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-id_or_name")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -id_or_name", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
@@ -243,6 +351,10 @@ TCL_CMD_IMPL(OpencvDnnGetLayer) {
 TCL_CMD_IMPL(OpencvDnnGetPerfProfile) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
@@ -260,6 +372,18 @@ TCL_CMD_IMPL(OpencvDnnGetPerfProfile) {
 TCL_CMD_IMPL(OpencvDnnSetInputShape) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-layerName")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -layerName", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-shapeList")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -shapeList", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
@@ -278,6 +402,14 @@ TCL_CMD_IMPL(OpencvDnnSetInputShape) {
 TCL_CMD_IMPL(OpencvDnnSetHalideScheduler) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-scheduler")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -scheduler", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     std::string sched = Tcl_GetString(args["-scheduler"]);
     auto it = net_handles.find(handle);
@@ -289,6 +421,18 @@ TCL_CMD_IMPL(OpencvDnnSetHalideScheduler) {
 TCL_CMD_IMPL(OpencvDnnGetParam) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-layerName")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -layerName", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-paramId")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -paramId", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     std::string lname = Tcl_GetString(args["-layerName"]);
     int pid;
@@ -303,6 +447,22 @@ TCL_CMD_IMPL(OpencvDnnGetParam) {
 TCL_CMD_IMPL(OpencvDnnSetParam) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-layerName")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -layerName", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-paramId")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -paramId", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-valueMat")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -valueMat", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     std::string lname = Tcl_GetString(args["-layerName"]);
     int pid;
@@ -317,6 +477,14 @@ TCL_CMD_IMPL(OpencvDnnSetParam) {
 TCL_CMD_IMPL(OpencvDnnGetFLOPS) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (!args.count("-inputShapes")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -inputShapes", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
@@ -341,6 +509,10 @@ TCL_CMD_IMPL(OpencvDnnGetFLOPS) {
 TCL_CMD_IMPL(OpencvDnnNetEmpty) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
@@ -351,6 +523,10 @@ TCL_CMD_IMPL(OpencvDnnNetEmpty) {
 TCL_CMD_IMPL(OpencvDnnNetDump) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-net")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -net", TCL_STATIC);
+        return TCL_ERROR;
+    }
     std::string handle = Tcl_GetString(args["-net"]);
     auto it = net_handles.find(handle);
     if (it == net_handles.end()) return TCL_ERROR;
