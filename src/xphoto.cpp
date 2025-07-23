@@ -170,14 +170,14 @@ static void removeWhiteBalancer(const std::string& handle) {
 // TCL: xphoto::createSimpleWB
 int XphotoCreateSimpleWB_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
     auto ptr = createSimpleWB();
-    std::string handle = newWhiteBalancerHandle("simplewb_", ptr);
+    std::string handle = newWhiteBalancerHandle("wb_simple_", ptr);
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
 // TCL: xphoto::createGrayworldWB
 int XphotoCreateGrayworldWB_Cmd(ClientData, Tcl_Interp* interp, int objc, Tcl_Obj *const objv[]) {
     auto ptr = createGrayworldWB();
-    std::string handle = newWhiteBalancerHandle("grayworldwb_", ptr);
+    std::string handle = newWhiteBalancerHandle("wb_grayworld_", ptr);
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
@@ -186,7 +186,7 @@ int XphotoCreateLearningBasedWB_Cmd(ClientData, Tcl_Interp* interp, int objc, Tc
     std::string modelPath;
     if (objc > 1) modelPath = Tcl_GetString(objv[1]);
     auto ptr = createLearningBasedWB(modelPath);
-    std::string handle = newWhiteBalancerHandle("learningbasedwb_", ptr);
+    std::string handle = newWhiteBalancerHandle("wb_learning_", ptr);
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
 }
