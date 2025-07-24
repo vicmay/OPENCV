@@ -26,34 +26,81 @@ proc run_test {test_name test_body} {
 puts "Starting TCL OpenCV G-API module tests..."
 puts "========================================="
 
-set imgfile "../examples/drawing_demo.tcl"
 if {![file exists "lena.jpg"]} {
     puts "Test image 'lena.jpg' not found, skipping image-based tests."
     exit 0
 }
 
-;# Test: createGraph
-run_test "createGraph" {
+;# Test: createGraph (single input/output)
+run_test "createGraph (single input/output)" {
     set graph [::opencv::gapi::createGraph]
     if {$graph eq ""} { error "No graph handle returned" }
+    ::opencv::gapi::destroyGraph -graph $graph
 }
 
-;# Test: addBlur
-run_test "addBlur" {
+;# Test: createGraph (multi input/output)
+run_test "createGraph (multi input/output)" {
+    set graph [::opencv::gapi::createGraph -inputs {in1 in2} -outputs {out1 out2}]
+    if {$graph eq ""} { error "No graph handle returned" }
+    ::opencv::gapi::destroyGraph -graph $graph
+}
+
+;# Test: addBlur, addCvtColor, run (single input/output)
+run_test "addBlur, addCvtColor, run (single input/output)" {
     set graph [::opencv::gapi::createGraph]
-    set rc [::opencv::gapi::addBlur -graph $graph -ksize 5]
-    if {$rc ne "OK"} { error "addBlur did not return OK" }
-}
-
-;# Test: run (blur image)
-run_test "run (blur image)" {
+    ::opencv::gapi::addBlur -graph $graph -ksize 5
+    ::opencv::gapi::addCvtColor -graph $graph -code 6
     set img [::opencv::imgcodecs::imread "lena.jpg"]
+    set outs [::opencv::gapi::run -graph $graph -inputs [list $img]]
+    if {[llength $outs] != 1} { error "Expected 1 output, got [llength $outs]" }
+    ::opencv::imgcodecs::imwrite "gapi_blur_gray.jpg" [lindex $outs 0]
+    ::opencv::gapi::destroyGraph -graph $graph
+}
+
+;# Test: multi-input, multi-output graph
+run_test "multi-input, multi-output graph" {
+    set graph [::opencv::gapi::createGraph -inputs {in1 in2} -outputs {out1 out2}]
+    ::opencv::gapi::addBlur -graph $graph -ksize 5 -inputIndex 0
+    ::opencv::gapi::addCvtColor -graph $graph -code 6 -inputIndex 1
+    set img1 [::opencv::imgcodecs::imread "lena.jpg"]
+    set img2 [::opencv::imgcodecs::imread "lena.jpg"]
+    set outs [::opencv::gapi::run -graph $graph -inputs [list $img1 $img2]]
+    if {[llength $outs] != 2} { error "Expected 2 outputs, got [llength $outs]" }
+    ::opencv::imgcodecs::imwrite "gapi_blur_multi.jpg" [lindex $outs 0]
+    ::opencv::imgcodecs::imwrite "gapi_gray_multi.jpg" [lindex $outs 1]
+    ::opencv::gapi::destroyGraph -graph $graph
+}
+
+;# Test: advanced graph topology (branching)
+run_test "advanced graph topology (branching)" {
+    set graph [::opencv::gapi::createGraph -inputs {in1} -outputs {out1 out2}]
+    ::opencv::gapi::addBlur -graph $graph -ksize 5 -inputIndex 0
+    ::opencv::gapi::addCvtColor -graph $graph -code 6 -inputIndex 1
+    set img [::opencv::imgcodecs::imread "lena.jpg"]
+    set outs [::opencv::gapi::run -graph $graph -inputs [list $img]]
+    if {[llength $outs] != 2} { error "Expected 2 outputs, got [llength $outs]" }
+    ::opencv::imgcodecs::imwrite "gapi_blur_branch.jpg" [lindex $outs 0]
+    ::opencv::imgcodecs::imwrite "gapi_gray_branch.jpg" [lindex $outs 1]
+    ::opencv::gapi::destroyGraph -graph $graph
+}
+
+;# Test: backend selection
+run_test "backend selection (ocl)" {
     set graph [::opencv::gapi::createGraph]
-    set rc [::opencv::gapi::addBlur -graph $graph -ksize 5]
-    set out [::opencv::gapi::run -graph $graph -input $img]
-    if {$out eq ""} { error "No output image returned" }
-    ::opencv::imgcodecs::imwrite "gapi_blur_result.jpg" $out
-    if {![file exists "gapi_blur_result.jpg"]} { error "Output file not created" }
+    ::opencv::gapi::addBlur -graph $graph -ksize 5
+    ::opencv::gapi::setBackend -graph $graph -backend ocl
+    set img [::opencv::imgcodecs::imread "lena.jpg"]
+    set outs [::opencv::gapi::run -graph $graph -inputs [list $img]]
+    if {[llength $outs] != 1} { error "Expected 1 output, got [llength $outs]" }
+    ::opencv::imgcodecs::imwrite "gapi_blur_ocl.jpg" [lindex $outs 0]
+    ::opencv::gapi::destroyGraph -graph $graph
+}
+
+;# Test: error handling (invalid handle)
+run_test "error handling (invalid handle)" {
+    if {![catch {::opencv::gapi::destroyGraph -graph bogus_handle}]} {
+        error "Expected error for invalid handle"
+    }
 }
 
 puts "========================================="
