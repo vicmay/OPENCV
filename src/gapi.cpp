@@ -4,6 +4,7 @@
 #include <opencv2/gapi/core.hpp>
 #include <opencv2/gapi/imgproc.hpp>
 #include <opencv2/gapi/cpu/gcpukernel.hpp>
+#include <opencv2/gapi/ocl/goclkernel.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -67,6 +68,7 @@ struct GapiGraph {
     GMat output;
     GComputation comp;
     bool compiled = false;
+    std::string backend = "cpu"; // default backend
 };
 static std::unordered_map<std::string, std::shared_ptr<GapiGraph>> gapi_graph_handles;
 static int gapi_graph_counter = 0;
@@ -545,6 +547,31 @@ static void BuildGapiComputation(GapiGraph& graph) {
     graph.compiled = true;
 }
 
+// opencv::gapi::setBackend -graph <handle> -backend <string>
+TCL_CMD_IMPL(OpencvGapiSetBackend) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-backend")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -backend", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    std::string backend = Tcl_GetString(args["-backend"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    if (backend != "cpu" && backend != "ocl") {
+        Tcl_SetResult(interp, (char*)"Unsupported backend (supported: cpu, ocl)", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    it->second->backend = backend;
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+
 // opencv::gapi::run -graph <handle> -input <mat>
 TCL_CMD_IMPL(OpencvGapiRun) {
     std::map<std::string, Tcl_Obj*> args;
@@ -571,7 +598,14 @@ TCL_CMD_IMPL(OpencvGapiRun) {
     }
     if (!graph.compiled) BuildGapiComputation(graph);
     cv::Mat outMat;
-    graph.comp.apply(inMat, outMat, cv::compile_args(cv::gapi::core::cpu::kernels(), cv::gapi::imgproc::cpu::kernels()));
+    if (graph.backend == "cpu") {
+        graph.comp.apply(inMat, outMat, cv::compile_args(cv::gapi::core::cpu::kernels(), cv::gapi::imgproc::cpu::kernels()));
+    } else if (graph.backend == "ocl") {
+        graph.comp.apply(inMat, outMat, cv::compile_args(cv::gapi::core::ocl::kernels(), cv::gapi::imgproc::ocl::kernels()));
+    } else {
+        Tcl_SetResult(interp, (char*)"Unknown backend", TCL_STATIC);
+        return TCL_ERROR;
+    }
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(outMat));
     return TCL_OK;
 }
@@ -628,6 +662,7 @@ extern "C" DLLEXPORT void RegisterGapiCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseOr", OpencvGapiAddBitwiseOr_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseXor", OpencvGapiAddBitwiseXor_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseNot", OpencvGapiAddBitwiseNot_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::setBackend", OpencvGapiSetBackend_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::run", OpencvGapiRun_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::destroyGraph", OpencvGapiDestroyGraph_Cmd, nullptr, nullptr);
 } 
