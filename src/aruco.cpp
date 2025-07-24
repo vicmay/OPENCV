@@ -1,6 +1,8 @@
 #include "opencv_tcl.h"
 #include <tcl.h>
 #include <opencv2/aruco.hpp>
+#include <opencv2/objdetect/aruco_dictionary.hpp>
+#include <opencv2/objdetect/aruco_board.hpp>
 #include <unordered_map>
 #include <string>
 
@@ -8,8 +10,8 @@ using namespace cv;
 using namespace cv::aruco;
 
 // Handle management for dictionaries, detectors, boards, etc.
-static std::unordered_map<std::string, Ptr<Dictionary>> dict_handles;
-static std::unordered_map<std::string, Ptr<GridBoard>> board_handles;
+static std::unordered_map<std::string, cv::aruco::Dictionary> dict_handles;
+static std::unordered_map<std::string, cv::Ptr<cv::aruco::GridBoard>> board_handles;
 static int dict_counter = 0, board_counter = 0;
 
 // Helper: parse named arguments (add if not present)
@@ -86,7 +88,7 @@ TCL_CMD_IMPL(OpencvArucoGetPredefinedDictionary) {
     }
     int dictId;
     if (Tcl_GetIntFromObj(interp, args["-dictId"], &dictId) != TCL_OK) return TCL_ERROR;
-    auto dict = getPredefinedDictionary(dictId);
+    auto dict = cv::aruco::getPredefinedDictionary(dictId);
     std::string handle = "dict_" + std::to_string(++dict_counter);
     dict_handles[handle] = dict;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
@@ -110,7 +112,7 @@ TCL_CMD_IMPL(OpencvArucoDrawMarker) {
     if (Tcl_GetIntFromObj(interp, args["-id"], &id) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIntFromObj(interp, args["-sidePixels"], &sidePixels) != TCL_OK) return TCL_ERROR;
     cv::Mat markerImg;
-    drawMarker(it->second, id, sidePixels, markerImg);
+    it->second.generateImageMarker(id, sidePixels, markerImg);
     Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(markerImg));
     return TCL_OK;
 }
@@ -131,7 +133,7 @@ TCL_CMD_IMPL(OpencvArucoDetectMarkers) {
     cv::Mat image = MatWrapper::GetMatFromObj(interp, args["-image"]);
     std::vector<std::vector<cv::Point2f>> corners;
     std::vector<int> ids;
-    detectMarkers(image, it->second, corners, ids);
+    cv::aruco::detectMarkers(image, cv::makePtr<cv::aruco::Dictionary>(it->second), corners, ids);
     Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
     Tcl_ListObjAppendElement(interp, result, CornersVecToObj(interp, corners));
     Tcl_Obj* idsObj = Tcl_NewListObj(0, nullptr);
@@ -257,7 +259,7 @@ TCL_CMD_IMPL(OpencvArucoCreateGridBoard) {
         Tcl_SetResult(interp, (char*)"Invalid dictionary handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    auto board = GridBoard::create(markersX, markersY, markerLength, markerSeparation, it->second);
+    cv::Ptr<cv::aruco::GridBoard> board = cv::makePtr<cv::aruco::GridBoard>(cv::Size(markersX, markersY), markerLength, markerSeparation, it->second);
     std::string handle = "board_" + std::to_string(++board_counter);
     board_handles[handle] = board;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
