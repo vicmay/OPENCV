@@ -18,7 +18,7 @@
 - [x] photo       - Computational photography (denoise, HDR, etc.)
 - [x] stitching   - Image stitching (panorama)
 - [x] dnn         - Deep neural networks
-- [ ] gapi        - Graph API
+- [skeleton] gapi        - Graph API
 
 ## Contrib/Extra Modules (optional)
 - [ ] xfeatures2d     - Extra 2D features (SURF, etc.)
