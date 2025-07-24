@@ -20,6 +20,22 @@ enum class GapiOpType {
     Resize,
     Threshold,
     Canny,
+    Erode,
+    Dilate,
+    MorphologyEx,
+    Sobel,
+    Laplacian,
+    Scharr,
+    EqualizeHist,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    AbsDiff,
+    BitwiseAnd,
+    BitwiseOr,
+    BitwiseXor,
+    BitwiseNot,
     // Add more as needed
 };
 
@@ -27,13 +43,19 @@ struct GapiOp {
     GapiOpType type;
     // Parameters for each op type
     int ksize = 0; // for blur/medianBlur
-    int ksizeX = 0, ksizeY = 0; // for GaussianBlur
+    int ksizeX = 0, ksizeY = 0; // for GaussianBlur, Sobel, Scharr
     double sigmaX = 0.0, sigmaY = 0.0;
     int code = 0; // for cvtColor
     int width = 0, height = 0; // for resize
     int interpolation = 1; // for resize (default INTER_LINEAR)
     double thresh = 0.0, maxval = 0.0; int threshType = 0; // for threshold
     double threshold1 = 0.0, threshold2 = 0.0; // for canny
+    int morphType = 0, morphKsize = 0, morphIterations = 1; // for morphologyEx
+    int sobelDx = 0, sobelDy = 0, sobelDdepth = -1; double sobelScale = 1.0, sobelDelta = 0.0;
+    int laplacianDdepth = -1; double laplacianScale = 1.0, laplacianDelta = 0.0;
+    int scharrDx = 0, scharrDy = 0, scharrDdepth = -1;
+    // For binary ops (add, subtract, multiply, divide, absdiff, bitwise ops)
+    bool isBinary = false;
     // Add more fields for other ops
 };
 
@@ -236,6 +258,210 @@ TCL_CMD_IMPL(OpencvGapiAddCanny) {
     return TCL_OK;
 }
 
+// opencv::gapi::addErode -graph <handle> -ksize <int> ?-iterations <int>?
+TCL_CMD_IMPL(OpencvGapiAddErode) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-ksize")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -ksize", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int ksize, iterations = 1;
+    if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) return TCL_ERROR;
+    if (args.count("-iterations")) {
+        if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
+    }
+    GapiOp op; op.type = GapiOpType::Erode; op.ksize = ksize; op.morphIterations = iterations;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addDilate -graph <handle> -ksize <int> ?-iterations <int>?
+TCL_CMD_IMPL(OpencvGapiAddDilate) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-ksize")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -ksize", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int ksize, iterations = 1;
+    if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) return TCL_ERROR;
+    if (args.count("-iterations")) {
+        if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
+    }
+    GapiOp op; op.type = GapiOpType::Dilate; op.ksize = ksize; op.morphIterations = iterations;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addMorphologyEx -graph <handle> -op <int> -ksize <int> ?-iterations <int>?
+TCL_CMD_IMPL(OpencvGapiAddMorphologyEx) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-op") || !args.count("-ksize")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -op -ksize", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int opType, ksize, iterations = 1;
+    if (Tcl_GetIntFromObj(interp, args["-op"], &opType) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) return TCL_ERROR;
+    if (args.count("-iterations")) {
+        if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
+    }
+    GapiOp op; op.type = GapiOpType::MorphologyEx; op.morphType = opType; op.morphKsize = ksize; op.morphIterations = iterations;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addSobel -graph <handle> -dx <int> -dy <int> -ksize <int> ?-ddepth <int>? ?-scale <float>? ?-delta <float>?
+TCL_CMD_IMPL(OpencvGapiAddSobel) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-dx") || !args.count("-dy") || !args.count("-ksize")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -dx -dy -ksize", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int dx, dy, ksize, ddepth = -1; double scale = 1.0, delta = 0.0;
+    if (Tcl_GetIntFromObj(interp, args["-dx"], &dx) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-dy"], &dy) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) return TCL_ERROR;
+    if (args.count("-ddepth")) Tcl_GetIntFromObj(interp, args["-ddepth"], &ddepth);
+    if (args.count("-scale")) Tcl_GetDoubleFromObj(interp, args["-scale"], &scale);
+    if (args.count("-delta")) Tcl_GetDoubleFromObj(interp, args["-delta"], &delta);
+    GapiOp op; op.type = GapiOpType::Sobel; op.sobelDx = dx; op.sobelDy = dy; op.ksize = ksize; op.sobelDdepth = ddepth; op.sobelScale = scale; op.sobelDelta = delta;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addLaplacian -graph <handle> -ksize <int> ?-ddepth <int>? ?-scale <float>? ?-delta <float>?
+TCL_CMD_IMPL(OpencvGapiAddLaplacian) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-ksize")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -ksize", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int ksize, ddepth = -1; double scale = 1.0, delta = 0.0;
+    if (Tcl_GetIntFromObj(interp, args["-ksize"], &ksize) != TCL_OK) return TCL_ERROR;
+    if (args.count("-ddepth")) Tcl_GetIntFromObj(interp, args["-ddepth"], &ddepth);
+    if (args.count("-scale")) Tcl_GetDoubleFromObj(interp, args["-scale"], &scale);
+    if (args.count("-delta")) Tcl_GetDoubleFromObj(interp, args["-delta"], &delta);
+    GapiOp op; op.type = GapiOpType::Laplacian; op.ksize = ksize; op.laplacianDdepth = ddepth; op.laplacianScale = scale; op.laplacianDelta = delta;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addScharr -graph <handle> -dx <int> -dy <int> ?-ddepth <int>?
+TCL_CMD_IMPL(OpencvGapiAddScharr) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph") || !args.count("-dx") || !args.count("-dy")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -dx -dy", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    int dx, dy, ddepth = -1;
+    if (Tcl_GetIntFromObj(interp, args["-dx"], &dx) != TCL_OK) return TCL_ERROR;
+    if (Tcl_GetIntFromObj(interp, args["-dy"], &dy) != TCL_OK) return TCL_ERROR;
+    if (args.count("-ddepth")) Tcl_GetIntFromObj(interp, args["-ddepth"], &ddepth);
+    GapiOp op; op.type = GapiOpType::Scharr; op.scharrDx = dx; op.scharrDy = dy; op.scharrDdepth = ddepth;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// opencv::gapi::addEqualizeHist -graph <handle>
+TCL_CMD_IMPL(OpencvGapiAddEqualizeHist) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -graph", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    GapiOp op; op.type = GapiOpType::EqualizeHist;
+    it->second->ops.push_back(op);
+    it->second->compiled = false;
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+// For binary and unary core ops, we will treat them as unary for now (single input)
+#define GAPI_CORE_UNARY_OP_IMPL(NAME, TYPE) \
+TCL_CMD_IMPL(OpencvGapiAdd##NAME) { \
+    std::map<std::string, Tcl_Obj*> args; \
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR; \
+    if (!args.count("-graph")) { \
+        Tcl_SetResult(interp, (char*)"Missing required argument: -graph", TCL_STATIC); \
+        return TCL_ERROR; \
+    } \
+    std::string handle = Tcl_GetString(args["-graph"]); \
+    auto it = gapi_graph_handles.find(handle); \
+    if (it == gapi_graph_handles.end()) { \
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC); \
+        return TCL_ERROR; \
+    } \
+    GapiOp op; op.type = GapiOpType::TYPE; \
+    it->second->ops.push_back(op); \
+    it->second->compiled = false; \
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC); \
+    return TCL_OK; \
+}
+GAPI_CORE_UNARY_OP_IMPL(Add, Add)
+GAPI_CORE_UNARY_OP_IMPL(Subtract, Subtract)
+GAPI_CORE_UNARY_OP_IMPL(Multiply, Multiply)
+GAPI_CORE_UNARY_OP_IMPL(Divide, Divide)
+GAPI_CORE_UNARY_OP_IMPL(AbsDiff, AbsDiff)
+GAPI_CORE_UNARY_OP_IMPL(BitwiseAnd, BitwiseAnd)
+GAPI_CORE_UNARY_OP_IMPL(BitwiseOr, BitwiseOr)
+GAPI_CORE_UNARY_OP_IMPL(BitwiseXor, BitwiseXor)
+GAPI_CORE_UNARY_OP_IMPL(BitwiseNot, BitwiseNot)
+#undef GAPI_CORE_UNARY_OP_IMPL
+
 // Helper: build the computation graph from the op list
 static void BuildGapiComputation(GapiGraph& graph) {
     graph.input = GMat();
@@ -262,6 +488,54 @@ static void BuildGapiComputation(GapiGraph& graph) {
                 break;
             case GapiOpType::Canny:
                 cur = cv::gapi::Canny(cur, op.threshold1, op.threshold2);
+                break;
+            case GapiOpType::Erode:
+                cur = cv::gapi::erode(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
+                break;
+            case GapiOpType::Dilate:
+                cur = cv::gapi::dilate(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
+                break;
+            case GapiOpType::MorphologyEx:
+                cur = cv::gapi::morphologyEx(cur, op.morphType, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.morphKsize, op.morphKsize)), cv::Point(-1,-1), op.morphIterations);
+                break;
+            case GapiOpType::Sobel:
+                cur = cv::gapi::Sobel(cur, op.sobelDdepth, op.sobelDx, op.sobelDy, op.ksize, op.sobelScale, op.sobelDelta);
+                break;
+            case GapiOpType::Laplacian:
+                cur = cv::gapi::Laplacian(cur, op.laplacianDdepth, op.ksize, op.laplacianScale, op.laplacianDelta);
+                break;
+            case GapiOpType::Scharr:
+                cur = cv::gapi::Scharr(cur, op.scharrDdepth, op.scharrDx, op.scharrDy);
+                break;
+            case GapiOpType::EqualizeHist:
+                cur = cv::gapi::equalizeHist(cur);
+                break;
+            case GapiOpType::Add:
+                cur = cv::gapi::add(cur, cur);
+                break;
+            case GapiOpType::Subtract:
+                cur = cv::gapi::subtract(cur, cur);
+                break;
+            case GapiOpType::Multiply:
+                cur = cv::gapi::multiply(cur, cur);
+                break;
+            case GapiOpType::Divide:
+                cur = cv::gapi::divide(cur, cur);
+                break;
+            case GapiOpType::AbsDiff:
+                cur = cv::gapi::absDiff(cur, cur);
+                break;
+            case GapiOpType::BitwiseAnd:
+                cur = cv::gapi::bitwise_and(cur, cur);
+                break;
+            case GapiOpType::BitwiseOr:
+                cur = cv::gapi::bitwise_or(cur, cur);
+                break;
+            case GapiOpType::BitwiseXor:
+                cur = cv::gapi::bitwise_xor(cur, cur);
+                break;
+            case GapiOpType::BitwiseNot:
+                cur = cv::gapi::bitwise_not(cur);
                 break;
             // Add more cases for other ops
         }
@@ -319,5 +593,21 @@ extern "C" DLLEXPORT void RegisterGapiCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::gapi::addResize", OpencvGapiAddResize_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::addThreshold", OpencvGapiAddThreshold_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::addCanny", OpencvGapiAddCanny_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addErode", OpencvGapiAddErode_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addDilate", OpencvGapiAddDilate_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addMorphologyEx", OpencvGapiAddMorphologyEx_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addSobel", OpencvGapiAddSobel_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addLaplacian", OpencvGapiAddLaplacian_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addScharr", OpencvGapiAddScharr_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addEqualizeHist", OpencvGapiAddEqualizeHist_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addAdd", OpencvGapiAddAdd_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addSubtract", OpencvGapiAddSubtract_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addMultiply", OpencvGapiAddMultiply_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addDivide", OpencvGapiAddDivide_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addAbsDiff", OpencvGapiAddAbsDiff_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseAnd", OpencvGapiAddBitwiseAnd_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseOr", OpencvGapiAddBitwiseOr_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseXor", OpencvGapiAddBitwiseXor_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseNot", OpencvGapiAddBitwiseNot_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::run", OpencvGapiRun_Cmd, nullptr, nullptr);
 } 
