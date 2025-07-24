@@ -57,15 +57,19 @@ struct GapiOp {
     int scharrDx = 0, scharrDy = 0, scharrDdepth = -1;
     // For binary ops (add, subtract, multiply, divide, absdiff, bitwise ops)
     bool isBinary = false;
-    // Add more fields for other ops
+    // New: input/output indices for graph topology
+    int inputIndex = -1; // -1 means "last output"
+    int outputIndex = -1; // -1 means "first output" (for future use)
 };
 
 // Handle management for G-API graphs and compiled pipelines
 struct GapiGraph {
     std::vector<GapiOp> ops;
     // For execution
-    GMat input;
-    GMat output;
+    std::vector<std::string> inputNames;
+    std::vector<std::string> outputNames;
+    std::vector<GMat> inputs;
+    std::vector<GMat> outputs;
     GComputation comp;
     bool compiled = false;
     std::string backend = "cpu"; // default backend
@@ -73,10 +77,37 @@ struct GapiGraph {
 static std::unordered_map<std::string, std::shared_ptr<GapiGraph>> gapi_graph_handles;
 static int gapi_graph_counter = 0;
 
-// opencv::gapi::createGraph
+// Macro to add inputIndex/outputIndex parsing to op-adding commands
+#define GAPI_PARSE_IO_INDEX \
+    int inputIndex = -1, outputIndex = -1; \
+    if (args.count("-inputIndex")) { Tcl_GetIntFromObj(interp, args["-inputIndex"], &inputIndex); } \
+    if (args.count("-outputIndex")) { Tcl_GetIntFromObj(interp, args["-outputIndex"], &outputIndex); }
+
+// opencv::gapi::createGraph -inputs {in1 in2 ...} -outputs {out1 out2 ...}
 TCL_CMD_IMPL(OpencvGapiCreateGraph) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    std::vector<std::string> inputNames, outputNames;
+    if (args.count("-inputs")) {
+        Tcl_Obj** elems; int len;
+        if (Tcl_ListObjGetElements(interp, args["-inputs"], &len, &elems) != TCL_OK) return TCL_ERROR;
+        for (int i = 0; i < len; ++i) inputNames.push_back(Tcl_GetString(elems[i]));
+    } else {
+        inputNames.push_back("input"); // default single input
+    }
+    if (args.count("-outputs")) {
+        Tcl_Obj** elems; int len;
+        if (Tcl_ListObjGetElements(interp, args["-outputs"], &len, &elems) != TCL_OK) return TCL_ERROR;
+        for (int i = 0; i < len; ++i) outputNames.push_back(Tcl_GetString(elems[i]));
+    } else {
+        outputNames.push_back("output"); // default single output
+    }
     std::string handle = "gapi_graph_" + std::to_string(++gapi_graph_counter);
     auto graph = std::make_shared<GapiGraph>();
+    graph->inputNames = inputNames;
+    graph->outputNames = outputNames;
+    graph->inputs.resize(inputNames.size());
+    graph->outputs.resize(outputNames.size());
     gapi_graph_handles[handle] = graph;
     Tcl_SetObjResult(interp, Tcl_NewStringObj(handle.c_str(), -1));
     return TCL_OK;
@@ -105,6 +136,9 @@ TCL_CMD_IMPL(OpencvGapiAddBlur) {
     GapiOp op;
     op.type = GapiOpType::Blur;
     op.ksize = ksize;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -133,6 +167,9 @@ TCL_CMD_IMPL(OpencvGapiAddGaussianBlur) {
         if (Tcl_GetDoubleFromObj(interp, args["-sigmaY"], &sy) != TCL_OK) return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::GaussianBlur; op.ksizeX = kx; op.ksizeY = ky; op.sigmaX = sx; op.sigmaY = sy;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -159,6 +196,9 @@ TCL_CMD_IMPL(OpencvGapiAddMedianBlur) {
         return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::MedianBlur; op.ksize = ksize;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -181,6 +221,9 @@ TCL_CMD_IMPL(OpencvGapiAddCvtColor) {
     int code;
     if (Tcl_GetIntFromObj(interp, args["-code"], &code) != TCL_OK) return TCL_ERROR;
     GapiOp op; op.type = GapiOpType::CvtColor; op.code = code;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -207,6 +250,9 @@ TCL_CMD_IMPL(OpencvGapiAddResize) {
         if (Tcl_GetIntFromObj(interp, args["-interpolation"], &interp) != TCL_OK) return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::Resize; op.width = width; op.height = height; op.interpolation = interp;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -231,6 +277,9 @@ TCL_CMD_IMPL(OpencvGapiAddThreshold) {
     if (Tcl_GetDoubleFromObj(interp, args["-maxval"], &maxval) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetIntFromObj(interp, args["-type"], &ttype) != TCL_OK) return TCL_ERROR;
     GapiOp op; op.type = GapiOpType::Threshold; op.thresh = thresh; op.maxval = maxval; op.threshType = ttype;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -254,6 +303,9 @@ TCL_CMD_IMPL(OpencvGapiAddCanny) {
     if (Tcl_GetDoubleFromObj(interp, args["-threshold1"], &t1) != TCL_OK) return TCL_ERROR;
     if (Tcl_GetDoubleFromObj(interp, args["-threshold2"], &t2) != TCL_OK) return TCL_ERROR;
     GapiOp op; op.type = GapiOpType::Canny; op.threshold1 = t1; op.threshold2 = t2;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -280,6 +332,9 @@ TCL_CMD_IMPL(OpencvGapiAddErode) {
         if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::Erode; op.ksize = ksize; op.morphIterations = iterations;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -305,6 +360,9 @@ TCL_CMD_IMPL(OpencvGapiAddDilate) {
         if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::Dilate; op.ksize = ksize; op.morphIterations = iterations;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -331,6 +389,9 @@ TCL_CMD_IMPL(OpencvGapiAddMorphologyEx) {
         if (Tcl_GetIntFromObj(interp, args["-iterations"], &iterations) != TCL_OK) return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::MorphologyEx; op.morphType = opType; op.morphKsize = ksize; op.morphIterations = iterations;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -358,6 +419,9 @@ TCL_CMD_IMPL(OpencvGapiAddSobel) {
     if (args.count("-scale")) Tcl_GetDoubleFromObj(interp, args["-scale"], &scale);
     if (args.count("-delta")) Tcl_GetDoubleFromObj(interp, args["-delta"], &delta);
     GapiOp op; op.type = GapiOpType::Sobel; op.sobelDx = dx; op.sobelDy = dy; op.ksize = ksize; op.sobelDdepth = ddepth; op.sobelScale = scale; op.sobelDelta = delta;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -383,6 +447,9 @@ TCL_CMD_IMPL(OpencvGapiAddLaplacian) {
     if (args.count("-scale")) Tcl_GetDoubleFromObj(interp, args["-scale"], &scale);
     if (args.count("-delta")) Tcl_GetDoubleFromObj(interp, args["-delta"], &delta);
     GapiOp op; op.type = GapiOpType::Laplacian; op.ksize = ksize; op.laplacianDdepth = ddepth; op.laplacianScale = scale; op.laplacianDelta = delta;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -407,6 +474,9 @@ TCL_CMD_IMPL(OpencvGapiAddScharr) {
     if (Tcl_GetIntFromObj(interp, args["-dy"], &dy) != TCL_OK) return TCL_ERROR;
     if (args.count("-ddepth")) Tcl_GetIntFromObj(interp, args["-ddepth"], &ddepth);
     GapiOp op; op.type = GapiOpType::Scharr; op.scharrDx = dx; op.scharrDy = dy; op.scharrDdepth = ddepth;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -427,6 +497,9 @@ TCL_CMD_IMPL(OpencvGapiAddEqualizeHist) {
         return TCL_ERROR;
     }
     GapiOp op; op.type = GapiOpType::EqualizeHist;
+    GAPI_PARSE_IO_INDEX
+    op.inputIndex = inputIndex;
+    op.outputIndex = outputIndex;
     it->second->ops.push_back(op);
     it->second->compiled = false;
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
@@ -448,6 +521,9 @@ TCL_CMD_IMPL(OpencvGapiAdd##NAME) { \
         return TCL_ERROR; \
     } \
     GapiOp op; op.type = GapiOpType::TYPE; \
+    GAPI_PARSE_IO_INDEX \
+    op.inputIndex = inputIndex; \
+    op.outputIndex = outputIndex; \
     it->second->ops.push_back(op); \
     it->second->compiled = false; \
     Tcl_SetResult(interp, (char*)"OK", TCL_STATIC); \
@@ -466,84 +542,98 @@ GAPI_CORE_UNARY_OP_IMPL(BitwiseNot, BitwiseNot)
 
 // Helper: build the computation graph from the op list
 static void BuildGapiComputation(GapiGraph& graph) {
-    graph.input = GMat();
-    GMat cur = graph.input;
+    graph.inputs.clear();
+    graph.outputs.clear();
+    for (const auto& name : graph.inputNames) {
+        graph.inputs.push_back(GMat()); // Placeholder for now
+    }
+    for (const auto& name : graph.outputNames) {
+        graph.outputs.push_back(GMat()); // Placeholder for now
+    }
+    std::vector<GMat> intermediates = graph.inputs;
     for (const auto& op : graph.ops) {
+        int idx = (op.inputIndex >= 0 && op.inputIndex < (int)intermediates.size()) ? op.inputIndex : (int)intermediates.size() - 1;
+        GMat cur = intermediates[idx];
+        GMat result;
         switch (op.type) {
             case GapiOpType::Blur:
-                cur = cv::gapi::blur(cur, cv::Size(op.ksize, op.ksize));
+                result = cv::gapi::blur(cur, cv::Size(op.ksize, op.ksize));
                 break;
             case GapiOpType::GaussianBlur:
-                cur = cv::gapi::gaussianBlur(cur, cv::Size(op.ksizeX, op.ksizeY), op.sigmaX, op.sigmaY);
+                result = cv::gapi::gaussianBlur(cur, cv::Size(op.ksizeX, op.ksizeY), op.sigmaX, op.sigmaY);
                 break;
             case GapiOpType::MedianBlur:
-                cur = cv::gapi::medianBlur(cur, op.ksize);
+                result = cv::gapi::medianBlur(cur, op.ksize);
                 break;
             case GapiOpType::CvtColor:
-                cur = cv::gapi::cvtColor(cur, op.code);
+                result = cv::gapi::cvtColor(cur, op.code);
                 break;
             case GapiOpType::Resize:
-                cur = cv::gapi::resize(cur, cv::Size(op.width, op.height), 0, 0, op.interpolation);
+                result = cv::gapi::resize(cur, cv::Size(op.width, op.height), 0, 0, op.interpolation);
                 break;
             case GapiOpType::Threshold:
-                cur = cv::gapi::threshold(cur, op.thresh, op.maxval, op.threshType);
+                result = cv::gapi::threshold(cur, op.thresh, op.maxval, op.threshType);
                 break;
             case GapiOpType::Canny:
-                cur = cv::gapi::Canny(cur, op.threshold1, op.threshold2);
+                result = cv::gapi::Canny(cur, op.threshold1, op.threshold2);
                 break;
             case GapiOpType::Erode:
-                cur = cv::gapi::erode(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
+                result = cv::gapi::erode(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
                 break;
             case GapiOpType::Dilate:
-                cur = cv::gapi::dilate(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
+                result = cv::gapi::dilate(cur, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.ksize, op.ksize)), cv::Point(-1,-1), op.morphIterations);
                 break;
             case GapiOpType::MorphologyEx:
-                cur = cv::gapi::morphologyEx(cur, op.morphType, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.morphKsize, op.morphKsize)), cv::Point(-1,-1), op.morphIterations);
+                result = cv::gapi::morphologyEx(cur, op.morphType, cv::getStructuringElement(cv::MORPH_RECT, cv::Size(op.morphKsize, op.morphKsize)), cv::Point(-1,-1), op.morphIterations);
                 break;
             case GapiOpType::Sobel:
-                cur = cv::gapi::Sobel(cur, op.sobelDdepth, op.sobelDx, op.sobelDy, op.ksize, op.sobelScale, op.sobelDelta);
+                result = cv::gapi::Sobel(cur, op.sobelDdepth, op.sobelDx, op.sobelDy, op.ksize, op.sobelScale, op.sobelDelta);
                 break;
             case GapiOpType::Laplacian:
-                cur = cv::gapi::Laplacian(cur, op.laplacianDdepth, op.ksize, op.laplacianScale, op.laplacianDelta);
+                result = cv::gapi::Laplacian(cur, op.laplacianDdepth, op.ksize, op.laplacianScale, op.laplacianDelta);
                 break;
             case GapiOpType::Scharr:
-                cur = cv::gapi::Scharr(cur, op.scharrDdepth, op.scharrDx, op.scharrDy);
+                result = cv::gapi::Scharr(cur, op.scharrDdepth, op.scharrDx, op.scharrDy);
                 break;
             case GapiOpType::EqualizeHist:
-                cur = cv::gapi::equalizeHist(cur);
+                result = cv::gapi::equalizeHist(cur);
                 break;
             case GapiOpType::Add:
-                cur = cv::gapi::add(cur, cur);
+                result = cv::gapi::add(cur, cur);
                 break;
             case GapiOpType::Subtract:
-                cur = cv::gapi::subtract(cur, cur);
+                result = cv::gapi::subtract(cur, cur);
                 break;
             case GapiOpType::Multiply:
-                cur = cv::gapi::multiply(cur, cur);
+                result = cv::gapi::multiply(cur, cur);
                 break;
             case GapiOpType::Divide:
-                cur = cv::gapi::divide(cur, cur);
+                result = cv::gapi::divide(cur, cur);
                 break;
             case GapiOpType::AbsDiff:
-                cur = cv::gapi::absDiff(cur, cur);
+                result = cv::gapi::absDiff(cur, cur);
                 break;
             case GapiOpType::BitwiseAnd:
-                cur = cv::gapi::bitwise_and(cur, cur);
+                result = cv::gapi::bitwise_and(cur, cur);
                 break;
             case GapiOpType::BitwiseOr:
-                cur = cv::gapi::bitwise_or(cur, cur);
+                result = cv::gapi::bitwise_or(cur, cur);
                 break;
             case GapiOpType::BitwiseXor:
-                cur = cv::gapi::bitwise_xor(cur, cur);
+                result = cv::gapi::bitwise_xor(cur, cur);
                 break;
             case GapiOpType::BitwiseNot:
-                cur = cv::gapi::bitwise_not(cur);
+                result = cv::gapi::bitwise_not(cur);
                 break;
             // Add more cases for other ops
         }
+        intermediates.push_back(result);
     }
-    graph.output = cur;
-    graph.comp = GComputation(graph.input, graph.output);
+    // Assign the last N intermediates to outputs
+    for (size_t i = 0; i < graph.outputs.size(); ++i) {
+        graph.outputs[i] = intermediates[intermediates.size() - graph.outputs.size() + i];
+    }
+    graph.comp = GComputation(graph.inputs, graph.outputs);
     graph.compiled = true;
 }
 
@@ -572,12 +662,12 @@ TCL_CMD_IMPL(OpencvGapiSetBackend) {
     return TCL_OK;
 }
 
-// opencv::gapi::run -graph <handle> -input <mat>
+// opencv::gapi::run -graph <handle> -inputs {mat1 mat2 ...}
 TCL_CMD_IMPL(OpencvGapiRun) {
     std::map<std::string, Tcl_Obj*> args;
     if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
-    if (!args.count("-graph") || !args.count("-input")) {
-        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -input", TCL_STATIC);
+    if (!args.count("-graph") || !args.count("-inputs")) {
+        Tcl_SetResult(interp, (char*)"Missing required arguments: -graph -inputs", TCL_STATIC);
         return TCL_ERROR;
     }
     std::string handle = Tcl_GetString(args["-graph"]);
@@ -586,27 +676,41 @@ TCL_CMD_IMPL(OpencvGapiRun) {
         Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
         return TCL_ERROR;
     }
-    cv::Mat inMat = MatWrapper::GetMatFromObj(interp, args["-input"]);
-    if (inMat.empty()) {
-        Tcl_SetResult(interp, (char*)"Input matrix is empty", TCL_STATIC);
-        return TCL_ERROR;
-    }
+    Tcl_Obj** elems; int len;
+    if (Tcl_ListObjGetElements(interp, args["-inputs"], &len, &elems) != TCL_OK) return TCL_ERROR;
     auto& graph = *it->second;
     if (graph.ops.empty()) {
         Tcl_SetResult(interp, (char*)"No operations defined in graph", TCL_STATIC);
         return TCL_ERROR;
     }
+    if (len != (int)graph.inputNames.size()) {
+        Tcl_SetResult(interp, (char*)"Number of input matrices does not match graph inputs", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::vector<cv::Mat> inMats;
+    for (int i = 0; i < len; ++i) {
+        cv::Mat m = MatWrapper::GetMatFromObj(interp, elems[i]);
+        if (m.empty()) {
+            Tcl_SetResult(interp, (char*)"One or more input matrices are empty", TCL_STATIC);
+            return TCL_ERROR;
+        }
+        inMats.push_back(m);
+    }
     if (!graph.compiled) BuildGapiComputation(graph);
-    cv::Mat outMat;
+    std::vector<cv::Mat> outMats(graph.outputNames.size());
     if (graph.backend == "cpu") {
-        graph.comp.apply(inMat, outMat, cv::compile_args(cv::gapi::core::cpu::kernels(), cv::gapi::imgproc::cpu::kernels()));
+        graph.comp.apply(inMats, outMats, cv::compile_args(cv::gapi::core::cpu::kernels(), cv::gapi::imgproc::cpu::kernels()));
     } else if (graph.backend == "ocl") {
-        graph.comp.apply(inMat, outMat, cv::compile_args(cv::gapi::core::ocl::kernels(), cv::gapi::imgproc::ocl::kernels()));
+        graph.comp.apply(inMats, outMats, cv::compile_args(cv::gapi::core::ocl::kernels(), cv::gapi::imgproc::ocl::kernels()));
     } else {
         Tcl_SetResult(interp, (char*)"Unknown backend", TCL_STATIC);
         return TCL_ERROR;
     }
-    Tcl_SetObjResult(interp, MatWrapper::NewObjFromMat(outMat));
+    Tcl_Obj* resultList = Tcl_NewListObj(0, nullptr);
+    for (const auto& m : outMats) {
+        Tcl_ListObjAppendElement(interp, resultList, MatWrapper::NewObjFromMat(m));
+    }
+    Tcl_SetObjResult(interp, resultList);
     return TCL_OK;
 }
 
