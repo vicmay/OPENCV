@@ -576,6 +576,25 @@ TCL_CMD_IMPL(OpencvGapiRun) {
     return TCL_OK;
 }
 
+// opencv::gapi::destroyGraph -graph <handle>
+TCL_CMD_IMPL(OpencvGapiDestroyGraph) {
+    std::map<std::string, Tcl_Obj*> args;
+    if (parse_named_args(interp, objc, objv, args) != TCL_OK) return TCL_ERROR;
+    if (!args.count("-graph")) {
+        Tcl_SetResult(interp, (char*)"Missing required argument: -graph", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    std::string handle = Tcl_GetString(args["-graph"]);
+    auto it = gapi_graph_handles.find(handle);
+    if (it == gapi_graph_handles.end()) {
+        Tcl_SetResult(interp, (char*)"Invalid G-API graph handle", TCL_STATIC);
+        return TCL_ERROR;
+    }
+    gapi_graph_handles.erase(it);
+    Tcl_SetResult(interp, (char*)"OK", TCL_STATIC);
+    return TCL_OK;
+}
+
 // TCL: opencv::gapi::info
 TCL_CMD_IMPL(OpencvGapiInfo) {
     Tcl_SetObjResult(interp, Tcl_NewStringObj("OpenCV G-API TCL binding loaded (multi-op graph)", -1));
@@ -610,4 +629,5 @@ extern "C" DLLEXPORT void RegisterGapiCommands(Tcl_Interp* interp) {
     Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseXor", OpencvGapiAddBitwiseXor_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::addBitwiseNot", OpencvGapiAddBitwiseNot_Cmd, nullptr, nullptr);
     Tcl_CreateObjCommand(interp, "opencv::gapi::run", OpencvGapiRun_Cmd, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "opencv::gapi::destroyGraph", OpencvGapiDestroyGraph_Cmd, nullptr, nullptr);
 } 
