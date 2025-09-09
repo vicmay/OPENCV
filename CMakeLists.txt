@@ -7,12 +7,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Find required packages
 find_package(TCL REQUIRED)
-find_package(OpenCV REQUIRED)
 find_package(PkgConfig REQUIRED)
+
+# Use custom OpenCV build instead of system package
+set(OpenCV_DIR "/home/user/OPENCV-GIT/opencv/build")
+find_package(OpenCV REQUIRED PATHS "/home/user/OPENCV-GIT/opencv/build" NO_DEFAULT_PATH)
 
 # Include directories
 include_directories(${TCL_INCLUDE_PATH})
 include_directories(${OpenCV_INCLUDE_DIRS})
+include_directories(${OpenCV_INCLUDE_DIRS}/opencv2/gapi/include)
 include_directories(include)
 
 # Source files
@@ -39,6 +43,7 @@ set(SOURCES
     src/dnn.cpp
     src/ximgproc.cpp
     src/xphoto.cpp
+    src/xfeatures2d.cpp
     src/face.cpp
     src/text.cpp
     src/tracking.cpp
@@ -51,13 +56,14 @@ set(SOURCES
     src/structured_light.cpp
     src/surface_matching.cpp
     src/plot.cpp
+    src/gapi.cpp
 )
 
 # Create shared library
 add_library(opencv_tcl SHARED ${SOURCES})
 
 # Link libraries
-target_link_libraries(opencv_tcl ${TCL_LIBRARY} ${OpenCV_LIBS})
+target_link_libraries(opencv_tcl ${TCL_LIBRARY} ${OpenCV_LIBS} opencv_gapi)
 
 # Set output name
 set_target_properties(opencv_tcl PROPERTIES

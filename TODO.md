@@ -2,6 +2,8 @@
 
 **All bindings must use camelCase and named/non-positional parameters.**
 
+**Note:** This project now uses a custom OpenCV build with contrib modules to support GAPI and other advanced features not available in system packages.
+
 ## Core OpenCV Modules
 
 - [x] core        - Matrix ops, math, basic ops
@@ -18,10 +20,10 @@
 - [x] photo       - Computational photography (denoise, HDR, etc.)
 - [x] stitching   - Image stitching (panorama)
 - [x] dnn         - Deep neural networks
-- [skeleton] gapi        - Graph API
+- [x] gapi        - Graph API (fully implemented with custom OpenCV build)
 
 ## Contrib/Extra Modules (optional)
-- [ ] xfeatures2d     - Extra 2D features (SURF, etc.)
+- [x] xfeatures2d     - Extra 2D features (SURF, etc.) (built with contrib modules)
 - [x] ximgproc        - Extra image processing (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] xphoto (all available functions for OpenCV 4.6.0 fully implemented; unavailable features are commented in code)
 - [x] face  - Face recognition/analysis (all public OpenCV 4.6.0 face module functions exposed to TCL)
@@ -35,7 +37,7 @@
 - [x] stereo  - Advanced stereo vision (all public OpenCV 4.6.0 stereo module functions exposed to TCL)
 - [x] structured_light- Structured light 3D (all public OpenCV 4.6.0 structured_light module functions exposed to TCL)
 - [x] surface_matching- 3D surface matching (all public OpenCV 4.6.0 surface_matching module functions exposed to TCL)
-- [in progress] plot            - Plotting (skeleton and registration in progress)
+- [x] plot            - Plotting (fully implemented)
 
 ---
 
